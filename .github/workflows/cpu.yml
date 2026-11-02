@@ -1,0 +1,47 @@
+name: CPU runtime parity
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '19 3 * * *'
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      STATE: ${{ runner.temp }}/integration-cpu
+      JITTOR_SOURCE_ROOT: ${{ runner.temp }}/jittor-source
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare independent environments
+        run: |
+          git clone https://github.com/Jittor/jittor.git "$JITTOR_SOURCE_ROOT"
+          git -C "$JITTOR_SOURCE_ROOT" checkout "$(python -c 'import json; print(json.load(open("upstream/lock.json"))["core_commit"])')"
+          for role in candidate oracle; do
+            python -m venv "$STATE/$role"
+            "$STATE/$role/bin/python" -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cpu
+            "$STATE/$role/bin/python" -m pip install -r requirements.txt
+          done
+          "$STATE/candidate/bin/python" -m pip install "$JITTOR_SOURCE_ROOT" "$JITTOR_SOURCE_ROOT/compat"
+      - name: Official CPU regression scope
+        run: |
+          export JITTOR_HOME="$STATE/cache/candidate"
+          "$STATE/candidate/bin/python" tools/run_upstream_tests.py --backend jittor --output "$STATE/official-candidate.json" --node tests/test_utils.py::UtilsTester::test_send_to_device --node tests/test_utils.py::UtilsTester::test_listify --node tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling --node tests/test_utils.py::UtilsTester::test_honor_type --node tests/test_utils.py::UtilsTester::test_find_device
+          export JITTOR_HOME="$STATE/cache/oracle"
+          "$STATE/oracle/bin/python" tools/run_upstream_tests.py --backend torch --output "$STATE/official-oracle.json" --node tests/test_utils.py::UtilsTester::test_send_to_device --node tests/test_utils.py::UtilsTester::test_listify --node tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling --node tests/test_utils.py::UtilsTester::test_honor_type --node tests/test_utils.py::UtilsTester::test_find_device
+      - name: Three-step numerical comparison
+        run: |
+          export JITTOR_HOME="$STATE/cache/candidate"
+          "$STATE/candidate/bin/python" examples/offline_training.py --backend jittor --output "$STATE/candidate.json"
+          export JITTOR_HOME="$STATE/cache/oracle"
+          "$STATE/oracle/bin/python" examples/offline_training.py --backend torch --output "$STATE/oracle.json"
+          "$STATE/oracle/bin/python" tools/compare.py --candidate "$STATE/candidate.json" --oracle "$STATE/oracle.json" --output "$STATE/comparison.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpu-execution-records
+          path: ${{ runner.temp }}/integration-cpu/*.json

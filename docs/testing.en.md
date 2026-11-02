@@ -1,0 +1,43 @@
+# Tests and acceptance
+
+[中文](testing.md)
+
+Run the original official tests in each environment:
+
+```bash
+python tools/run_upstream_tests.py --backend jittor --output "$STATE/official-jittor.json"
+python tools/run_upstream_tests.py --backend torch --output "$STATE/official-torch.json"
+```
+
+`--node` selects a locked official node and may be repeated. Default nodes are listed below. Official configuration and conftest files are retained; installed runtime module hashes must match the upstream pin.
+
+- `tests/test_utils.py::UtilsTester::test_send_to_device`
+- `tests/test_utils.py::UtilsTester::test_listify`
+- `tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling`
+- `tests/test_utils.py::UtilsTester::test_honor_type`
+- `tests/test_utils.py::UtilsTester::test_find_device`
+- `tests/test_utils.py::UtilsTester::test_pad_across_processes`
+- `tests/test_utils.py::UtilsTester::test_convert_to_fp32`
+
+
+
+<a id="acceptance-criteria"></a>
+
+## Acceptance criteria
+
+| Level | Evidence |
+|---|---|
+| L1 | Selected official API completes; setup/call/teardown all pass. |
+| L2 | Independent native reference, identical weights/inputs/dtype/device; outputs, all parameter/input gradients; declared atol/rtol. |
+| L3 | Three-step loss, parameter and gradient trajectories; checkpoint restoration where applicable. |
+| L4 | Representative sizes, synchronized timing, memory and declared performance targets. |
+
+Select a runnable representative configuration per task, recording model/checkpoint, size, dtype, physical device, tolerances and target level. Other variants remain unverified. CPU, CUDA, ROCm and Ascend are validated separately. Record actual tensor placement and zero fallback for tested nodes and workers.
+
+The local example uses a Linear model, fixed weight 0.25 and bias 0.1, SGD lr=0.05, three steps, batch=4, width=2, float32; atol=1e-6 and rtol=1e-5. Accelerate runs prepare/backward/optimizer. All outputs, gradients and updated parameters are materialized and checked on CPU.
+
+Unverified: matching execution evidence is missing. Partially verified: listed configurations have passed. Blocked: a recorded prerequisite or failure remains. Skips and expected failures are recorded separately.
+
+[Current results](validation.en.md)
+
+The nightly CPU workflow reruns the five currently passing official nodes and the three-step numerical example. The default runner selection also includes the two documented nested/fullgraph limitations.

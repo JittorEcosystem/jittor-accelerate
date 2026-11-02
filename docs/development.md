@@ -1,0 +1,19 @@
+# 维护说明
+
+[English](development.en.md)
+
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q
+python tools/support_matrix.py
+python tools/upstream_inventory.py --checkout "$UPSTREAM_SOURCE"
+```
+
+更新上游时，从固定提交的干净 checkout 重新生成文件/运行模块哈希并发现可执行示例。保留许可证，复核任务分组，在两个环境重跑受影响官方节点。原始产物保存在仓库外，再将源码身份、选定节点、可读结果与产物哈希写入 `support/results.json`。通过 `python tools/support_matrix.py --update` 生成双语页面。
+
+CI 检查源码完整性、证据拒绝规则与文档一致性。首次 JIT 编译串行，每次执行使用独立缓存。生成页统一由生成器维护，中英文同步更新。
+
+```bash
+python tools/record_results.py --candidate-tests "$STATE/official-jittor.json" --oracle-tests "$STATE/official-torch.json" --candidate-example "$STATE/candidate.json" --oracle-example "$STATE/oracle.json"
+python tools/support_matrix.py --update
+```

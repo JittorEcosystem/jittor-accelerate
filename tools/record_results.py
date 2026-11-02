@@ -1,0 +1,44 @@
+"""Import validated external executions into the maintained support record."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from runtime import ROOT, verify_sources
+from compare import compare
+from support_matrix import validate
+
+
+def read(path):
+    raw=Path(path).read_bytes()
+    return json.loads(raw),hashlib.sha256(raw).hexdigest()
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--candidate-tests',required=True);p.add_argument('--oracle-tests',required=True)
+    p.add_argument('--candidate-example');p.add_argument('--oracle-example');a=p.parse_args()
+    config=verify_sources();results={'runs':[],'comparison':None,'limitations':json.loads((ROOT/'support/results.json').read_text()).get('limitations',[])}
+    for backend,path in [('jittor',a.candidate_tests),('torch',a.oracle_tests)]:
+        run,digest=read(path)
+        if run['backend']!=backend or run['kind']!='official-tests':raise ValueError('Wrong official execution role')
+        if backend=='jittor' and run.get('core_commit')!=config['core_commit']:raise ValueError('Wrong framework source')
+        if run['selected']!=config['official_nodes']:raise ValueError('Expected default selected official nodes')
+        for node in run['selected']:
+            name=node.split('::')[0]
+            if run['test_source_sha256'].get(name)!=config['files'][name]:raise ValueError('Test source mismatch')
+        for key in ['torch_file','library_file','jittor_file']:run.pop(key,None)
+        for report in run['reports']:
+            detail=report.pop('detail','')
+            if report['outcome']=='failed':
+                report['error']=next((line[2:].strip() for line in reversed(detail.splitlines()) if line.startswith('E ')), 'Failed').split('; running it')[0]
+        run['raw_sha256']=digest;results['runs'].append(run)
+    if bool(a.candidate_example)!=bool(a.oracle_example):raise ValueError('Both example records required')
+    if a.candidate_example:
+        candidate,cd=read(a.candidate_example);oracle,od=read(a.oracle_example)
+        if candidate.get('core_commit')!=config['core_commit']:raise ValueError('Wrong example framework source')
+        comparison=compare(candidate,oracle);comparison['input_sha256']={'candidate':cd,'oracle':od};results['comparison']=comparison
+    validate(results,config)
+    (ROOT/'support/results.json').write_text(json.dumps(results,indent=2)+'\n')
+
+
+if __name__=='__main__':main()

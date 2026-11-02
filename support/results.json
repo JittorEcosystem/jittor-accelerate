@@ -1,0 +1,386 @@
+{
+  "runs": [
+    {
+      "hardware": "AMD EPYC 9554 64-Core Processor",
+      "python_version": "3.11.16",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "009b7b8a06112fbd79efa59673ef74e7b5b6b4829b9962f65fae2a2936f52dd0",
+        "tools/run_upstream_tests.py": "4c65d14373209133f95fb4b2dc3d1af332af43dde4a443884fc9b6e4e9f50667",
+        "examples/offline_training.py": "8482e041ac79f4f7a7b3e4af2765d58c981e21316a9d384e553c3f710cbcc318"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "CPU probe in the test process; selected nodes have explicit CPU inputs",
+      "backend": "jittor",
+      "device": "cpu",
+      "torch_version": "2.0.2",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "framework_payload_digest": "1e4daa1cbe0a8354e4490da2367674ff67d98da0354ca76d67ff2d9380c79914",
+      "framework_payload_files": 1343,
+      "jittor_version": "2.0.2",
+      "fallback_delta": 0,
+      "kind": "official-tests",
+      "selected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "collected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "reports": [
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "error": "TypeError: Unsupported types (<class 'jittor.compat.torch.nested._NestedTensor'>) passed to `_pad_across_processes`. Only nested list/tuple/dicts of objects that are valid for `is_torch_tensor` should be passed."
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "error": "NotImplementedError: Jittor's torch compatibility layer does not implement torch.compile(fullgraph=True)"
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "exit_code": 1,
+      "test_source_sha256": {
+        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+      },
+      "raw_sha256": "89f8f02c577699a8fd77530ea8a239005736fcd88f13f63f621fd55e3d11a142"
+    },
+    {
+      "hardware": "AMD EPYC 9554 64-Core Processor",
+      "python_version": "3.11.16",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "009b7b8a06112fbd79efa59673ef74e7b5b6b4829b9962f65fae2a2936f52dd0",
+        "tools/run_upstream_tests.py": "4c65d14373209133f95fb4b2dc3d1af332af43dde4a443884fc9b6e4e9f50667",
+        "examples/offline_training.py": "8482e041ac79f4f7a7b3e4af2765d58c981e21316a9d384e553c3f710cbcc318"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "CPU probe in the test process; selected nodes have explicit CPU inputs",
+      "backend": "torch",
+      "device": "cpu",
+      "torch_version": "2.11.0+cpu",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "fallback_delta": null,
+      "kind": "official-tests",
+      "selected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "collected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "reports": [
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "exit_code": 0,
+      "test_source_sha256": {
+        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+      },
+      "raw_sha256": "e07ca692815e718ad494b059d92b165992835ca33e6850e642f9e1f61a706813"
+    }
+  ],
+  "comparison": {
+    "status": "passed",
+    "device": "cpu",
+    "case": "offline-training",
+    "level": "L3",
+    "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+    "atol": 1e-06,
+    "rtol": 1e-05,
+    "max_abs_error": 0.0,
+    "scalar_observations": 57,
+    "batch": 4,
+    "width": 2,
+    "dtype": "float32",
+    "input_sha256": {
+      "candidate": "5eb04368001e7e4527b6c69a698ece12c32be6b16f083b97812a90d910bf89ea",
+      "oracle": "d882392ce3b0bd07f7ef0c2c31c0ab95a53ecca3775caac543a2cee39610eacb"
+    }
+  },
+  "limitations": [
+    {
+      "node": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+      "zh": "嵌套张量尚不具备完整 Tensor 身份（KI-COMPAT-003）",
+      "en": "Nested tensors lack full Tensor identity (KI-COMPAT-003)",
+      "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/agent/manuals/known-issues.md#ki-compat-003-a-nested-tensor-is-not-a-tensor"
+    },
+    {
+      "node": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+      "zh": "torch.compile(fullgraph=True) 尚未实现",
+      "en": "torch.compile(fullgraph=True) is not implemented",
+      "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/compat/torch/installers/compiler.py#L48"
+    }
+  ]
+}
