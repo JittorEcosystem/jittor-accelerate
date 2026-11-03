@@ -115,13 +115,21 @@ def patch_manifest(path, config):
     manifest_path = pathlib.Path(path).expanduser().resolve()
     raw = manifest_path.read_bytes()
     data = json.loads(raw)
-    for key in ('base_commit', 'source', 'files'):
+    for key in ('base_commit', 'files'):
         if key not in data:
             raise ValueError('Patch manifest is missing ' + key)
     if data['base_commit'] != config['core_commit']:
         raise ValueError('Patch base commit differs from the pinned core commit')
-    if not re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', data['source']):
-        raise ValueError('Patch manifest must name the upstream fix pull request')
+    sources = data.get('sources')
+    if sources is None:
+        sources = [data['source']] if data.get('source') else []
+    if not isinstance(sources, list) or not sources or not all(
+            isinstance(item, str) and re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', item)
+            for item in sources):
+        raise ValueError('Patch manifest must name the upstream fix pull requests')
+    patched_from = data.get('patched_from')
+    if patched_from is not None and not re.match(r'^[0-9a-f]{40}$', str(patched_from)):
+        raise ValueError('Patch manifest records an invalid source commit')
     if not isinstance(data['files'], list) or not data['files']:
         raise ValueError('Patch manifest must list the patched files')
     source = source_root()
@@ -141,9 +149,17 @@ def patch_manifest(path, config):
             raise ValueError('Pinned framework file differs from the manifest base digest: ' + path_value)
         if sha256(installed) != item.get('sha256'):
             raise ValueError('Installed framework file differs from the declared patch: ' + path_value)
-        files.append(dict(path=path_value, sha256=item['sha256'], base_sha256=item['base_sha256']))
-    return dict(base_commit=data['base_commit'], source=data['source'], files=files,
-                manifest_sha256=hashlib.sha256(raw).hexdigest())
+        entry = dict(path=path_value, sha256=item['sha256'], base_sha256=item['base_sha256'])
+        if 'from' in item:
+            if not re.match(r'^[0-9a-f]{40}$', str(item['from'])):
+                raise ValueError('Patched file records an invalid source commit: ' + path_value)
+            entry['from'] = item['from']
+        files.append(entry)
+    result = dict(base_commit=data['base_commit'], sources=list(sources), files=files,
+                  manifest_sha256=hashlib.sha256(raw).hexdigest())
+    if patched_from is not None:
+        result['patched_from'] = patched_from
+    return result
 
 
 def installed_version(python, library):

@@ -1017,21 +1017,21 @@
         "--mixed_precision",
         "no"
       ],
-      "exit_code": 1,
-      "outcome": "failed",
+      "exit_code": 0,
+      "outcome": "passed",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "library_version": "1.10.1",
       "script_sha256": "94d8e006ef693bad79877d03bc35a522e96e1b9afee919d6e46093d18e544b73",
-      "log_sha256": "5d1e741f1db884541e34aa2c7968fc7ac5bc6d6207c39430268f4c54f3d457bb",
+      "log_sha256": "cbc9f51b245e77978f7bb34d557b3244d07884e6334fb5ae7a66bf9956d01965",
       "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-schedule_free-jittor-cpu.log",
-      "duration_seconds": 74.475,
-      "hostname": "cscg-qh10",
+      "duration_seconds": 405.951,
+      "hostname": "cscg-qh04",
       "placement": [
         "cpu"
       ],
       "reports": [
         {
-          "pid": 2673027,
+          "pid": 2769345,
           "fallback": 0,
           "jittor_version": "2.0.2",
           "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
@@ -1044,14 +1044,45 @@
       ],
       "core_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
       "fallback_delta": 0,
-      "error": "process exited with 1",
-      "detail": "KeyError: 'train_mode'",
-      "slurm_job_id": "152533",
-      "gpu": "0",
       "mixed_precision": "no",
       "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
       "environment": {
         "TESTING_MOCKED_DATALOADERS": "1"
+      },
+      "framework_patch": {
+        "base_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
+        "sources": [
+          "https://github.com/Jittor/jittor/pull/18088",
+          "https://github.com/Jittor/jittor/pull/18090",
+          "https://github.com/Jittor/jittor/pull/18091"
+        ],
+        "files": [
+          {
+            "path": "compat/torch/optimizer_api.py",
+            "sha256": "e0d5a59aa2869694b29a5046de87b9489ce313f1d9438a5d252cc9951dea7fec",
+            "base_sha256": "1629053e4ba7f6048a74b149f58c54eb6f49997436c66483f44a47ef67fbb8f7",
+            "from": "f9da77c85166cbe9d2a8a444a8f61377639db91a"
+          },
+          {
+            "path": "compat/torch/optimizer_state.py",
+            "sha256": "e7a125220a3723120acefcaec068a179fb4be5fab829a898ee51aaf7b8c99a1c",
+            "base_sha256": "d89c71906d65f94cfd78bef38097ef1563fdc0b924b9fb3c593188c193deb88d",
+            "from": "f9da77c85166cbe9d2a8a444a8f61377639db91a"
+          },
+          {
+            "path": "compat/torch/installers/tensor/method_api.py",
+            "sha256": "d2350c256d42bb47141337b7adb9bfd0494918b5287553fdb8f69086e126b7e2",
+            "base_sha256": "596316676deea527590b3a7ed26a9d264e9ca2785eaf8a66117b599d5153c2b8",
+            "from": "6ff70ca3ef909784b5236112983b72dcba9b292a"
+          },
+          {
+            "path": "compat/torch/installers/tensor/methods.py",
+            "sha256": "f14b3ed992a3daf34aa5af029d817b5b7e659a218d476527a7d87bde14b206b1",
+            "base_sha256": "10bc41871a5b5b13a60be1b214fcc0ceee1e7513498647ef60dc7415c1bc43c2",
+            "from": "6ff70ca3ef909784b5236112983b72dcba9b292a"
+          }
+        ],
+        "manifest_sha256": "da64bed9b5c72b26ec997ae74fcc549901defda60b8d877b73122ba25c4032dd"
       }
     },
     {
@@ -2354,21 +2385,21 @@
         "--num_folds",
         "2"
       ],
-      "exit_code": 1,
-      "outcome": "failed",
+      "exit_code": 0,
+      "outcome": "passed",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "library_version": "1.10.1",
       "script_sha256": "f98deefe381881b981ca27ceda9d8fe2978da0c4b71296b7c2caba84de5b97c2",
-      "log_sha256": "d9a688a85260bf224e4c099d627fa403c6836a5ffe14c1c97c2cf57fce1997e5",
+      "log_sha256": "88d3db5201f33535a0a2220160fd2a8ea94ac4f9b5e34186f4ac49534a0b2d7f",
       "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-cross_validation-jittor-cpu.log",
-      "duration_seconds": 31.43,
-      "hostname": "cscg-qh09",
+      "duration_seconds": 2398.973,
+      "hostname": "cscg-qh10",
       "placement": [
         "cpu"
       ],
       "reports": [
         {
-          "pid": 2769029,
+          "pid": 2820003,
           "fallback": 0,
           "jittor_version": "2.0.2",
           "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
@@ -2381,9 +2412,7 @@
       ],
       "core_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
       "fallback_delta": 0,
-      "error": "process exited with 1",
-      "detail": "TypeError: type '_Sampler' is not subscriptable",
-      "slurm_job_id": "152599",
+      "slurm_job_id": "153068",
       "gpu": "0",
       "mixed_precision": "no",
       "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"

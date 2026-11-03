@@ -197,7 +197,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -206,7 +206,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **failed**; 31.4s; log `d9a688a85260bf224e4c099d627fa403c6836a5ffe14c1c97c2cf57fce1997e5`; error `TypeError: type '_Sampler' is not subscriptable`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
+- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **passed**; 2399.0s; log `88d3db5201f33535a0a2220160fd2a8ea94ac4f9b5e34186f4ac49534a0b2d7f`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
 - `examples/by_feature/cross_validation.py` (torch, cpu, world_size 1, no): **passed**; 1778.9s; log `9b239dba0df883908c29c2fc6c49dfe29614109a3217ac5e7b5c7592983701e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
 
 <a id="task-86bf164d410a"></a>
@@ -315,7 +315,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -324,7 +324,13 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **failed**; 74.5s; log `5d1e741f1db884541e34aa2c7968fc7ac5bc6d6207c39430268f4c54f3d457bb`; error `KeyError: 'train_mode'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
+- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **passed**; 406.0s; log `cbc9f51b245e77978f7bb34d557b3244d07884e6334fb5ae7a66bf9956d01965`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
+
+- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18088 (patched: compat/torch/installers/tensor/method_api.py, compat/torch/installers/tensor/methods.py, compat/torch/optimizer_api.py, compat/torch/optimizer_state.py); re-pin and rerun after merge.
+
+- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18090 (patched: compat/torch/installers/tensor/method_api.py, compat/torch/installers/tensor/methods.py, compat/torch/optimizer_api.py, compat/torch/optimizer_state.py); re-pin and rerun after merge.
+
+- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18091 (patched: compat/torch/installers/tensor/method_api.py, compat/torch/installers/tensor/methods.py, compat/torch/optimizer_api.py, compat/torch/optimizer_state.py); re-pin and rerun after merge.
 
 <a id="task-49a7112ea6c8"></a>
 

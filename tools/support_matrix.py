@@ -196,21 +196,29 @@ def validate_examples(results, config):
                 raise ValueError('Passing example requires zero backend fallback')
             patch = run.get('framework_patch')
             if patch is not None:
-                for key in ('base_commit', 'source', 'files', 'manifest_sha256'):
+                for key in ('base_commit', 'files', 'manifest_sha256'):
                     if key not in patch:
                         raise ValueError('Declared framework patch is missing ' + key)
                 if patch['base_commit'] != config['core_commit']:
                     raise ValueError('Declared framework patch has a different base commit')
-                if not re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', patch['source']):
-                    raise ValueError('Declared framework patch must name the upstream fix pull request')
+                sources = patch.get('sources') or ([patch['source']] if patch.get('source') else [])
+                if not isinstance(sources, list) or not sources or not all(
+                        isinstance(item, str) and re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', item)
+                        for item in sources):
+                    raise ValueError('Declared framework patch must name the upstream fix pull requests')
+                if 'patched_from' in patch and not re.match(r'^[0-9a-f]{40}$', str(patch['patched_from'])):
+                    raise ValueError('Declared framework patch records an invalid source commit')
                 if not _digest(patch['manifest_sha256']):
                     raise ValueError('Declared framework patch requires a manifest digest')
                 if not isinstance(patch['files'], list) or not patch['files']:
                     raise ValueError('Declared framework patch must list patched files')
                 paths = set()
                 for item in patch['files']:
-                    if set(item) != {'path', 'sha256', 'base_sha256'}:
+                    required = {'path', 'sha256', 'base_sha256'}
+                    if not required <= set(item) or set(item) - required - {'from'}:
                         raise ValueError('Declared framework patch file is incomplete')
+                    if 'from' in item and not re.match(r'^[0-9a-f]{40}$', str(item['from'])):
+                        raise ValueError('Declared framework patch records an invalid file commit')
                     if not item['path'] or item['path'] in paths:
                         raise ValueError('Declared framework patch paths must be unique and non-empty')
                     paths.add(item['path'])
@@ -326,7 +334,9 @@ def render(config,results,en):
             for r in records:
                 patch=r.get('framework_patch')
                 if patch:
-                    patches.setdefault(patch['source'],set()).update(item['path'] for item in patch['files'])
+                    for source in (patch.get('sources') or [patch.get('source')]):
+                        if source:
+                            patches.setdefault(source,set()).update(item['path'] for item in patch['files'])
             for source,paths in sorted(patches.items()):
                 if en:
                     validation += ['- Bounded by pending Jittor fix '+source+' (patched: '+', '.join(sorted(paths))+'); re-pin and rerun after merge.', '']
