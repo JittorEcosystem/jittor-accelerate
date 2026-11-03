@@ -10,8 +10,12 @@
 - Stage task files explicitly and commit with a concise English message.
 
 - Follow the vLLM support/validation template: one unit-test row first, then official example task directories. Never manufacture a directory from a script filename or add a row per model/device variant. Keep all discovered scripts assigned exactly once.
-- Keep bilingual semantic task names only in `support/tasks.json`. Each row has four device links to its stable validation section. Show representative selections and results there; keep acceptance rules in testing docs.
+- Keep bilingual semantic task names only in `support/tasks.json`. Each row has three accelerator links to its stable validation section. Show representative selections and results there; keep acceptance rules in testing docs.
 - Local integration examples retain their own validation anchors and evidence, outside the official-example support table. Preserve actual selected test nodes, failed assertions and source identities when regrouping. Never promote an official directory from a local example result.
 - Run generated-page checks and template host regressions after changes; preserve upstream source snapshots and licenses in release archives.
 
 - Implementation priority: keep unit tests first; `support/tasks.json` key order is the sole manual order for the remaining tasks in both support and validation pages. Review priorities by common workflows, mainstream extensions, distributed scaling, then specialist performance/integrations. Explicitly place each new task; never sort alphabetically or by validation status. Keep states, evidence, grouping and anchors unchanged when reordering.
+
+- Display and evidence devices are separate: support pages show CUDA, ROCm and Ascend; validation records, scopes and runners retain CPU. CPU is an internal regression/numerical reference path, not a per-example prerequisite for accelerator acceptance. Compare directly with independent native PyTorch on the same accelerator, preserving numerical, gradient, device-placement and zero-fallback criteria.
+
+- Validation pages show a CPU row only when that task has a recorded CPU selection, state or run. Omit empty CPU placeholders; preserve recorded CPU tests and comparisons.

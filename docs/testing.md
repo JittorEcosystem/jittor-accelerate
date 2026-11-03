@@ -41,3 +41,5 @@ python tools/run_upstream_tests.py --backend torch --output "$STATE/official-tor
 [当前结果](validation.md)
 
 CPU nightly 重跑当前通过的 5 个官方节点及三步数值示例。默认运行器另外保留两个已记录的 nested/fullgraph 限制节点。
+
+支持表仅展示 NVIDIA / CUDA、AMD / ROCm、Ascend。CPU 用于内部回归和数值对拍，已有 CPU 证据保留在验证记录中；每个示例无需先通过 CPU 验收。CUDA 可直接与同一设备上的独立原生 PyTorch 对拍，ROCm、Ascend 同理；前向、相关参数与输入梯度、容差、实际设备放置及零 fallback 要求保持不变。
