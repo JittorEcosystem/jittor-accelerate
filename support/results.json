@@ -372,15 +372,1524 @@
   "limitations": [
     {
       "node": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-      "zh": "嵌套张量尚不具备完整 Tensor 身份（KI-COMPAT-003）",
+      "zh": "\u5d4c\u5957\u5f20\u91cf\u5c1a\u4e0d\u5177\u5907\u5b8c\u6574 Tensor \u8eab\u4efd\uff08KI-COMPAT-003\uff09",
       "en": "Nested tensors lack full Tensor identity (KI-COMPAT-003)",
       "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/agent/manuals/known-issues.md#ki-compat-003-a-nested-tensor-is-not-a-tensor"
     },
     {
       "node": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-      "zh": "torch.compile(fullgraph=True) 尚未实现",
+      "zh": "torch.compile(fullgraph=True) \u5c1a\u672a\u5b9e\u73b0",
       "en": "torch.compile(fullgraph=True) is not implemented",
       "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/compat/torch/installers/compiler.py#L48"
     }
-  ]
+  ],
+  "examples": [
+    {
+      "task": "examples/by_feature/checkpointing.py",
+      "script": "examples/by_feature/checkpointing.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/checkpointing.py",
+        "--cpu",
+        "--mixed_precision",
+        "no",
+        "--checkpointing_steps",
+        "epoch",
+        "--output_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/output/checkpointing"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "d63088b98564db6b71ccf5794fe603d924eba83a833f1f2e9a5771cbbf4bd11b",
+      "log_sha256": "78b648eaa115fc706466e0186219a57c0f7b7c31d21da1387ec03b01f072198b",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-checkpointing-jittor-cpu.log",
+      "duration_seconds": 1.567,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4079326,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151857",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/cross_validation.py",
+      "script": "examples/by_feature/cross_validation.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/cross_validation.py",
+        "--cpu",
+        "--mixed_precision",
+        "no",
+        "--num_folds",
+        "2"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "f98deefe381881b981ca27ceda9d8fe2978da0c4b71296b7c2caba84de5b97c2",
+      "log_sha256": "6eed1b08a4a563ec2aa6a6fdf90d12e5dc891c3277ab5167065a54acf87798d8",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-cross_validation-jittor-cpu.log",
+      "duration_seconds": 1.567,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4079713,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151853",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/by_feature/ddp_comm_hook.py",
+      "script": "examples/by_feature/ddp_comm_hook.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/ddp_comm_hook.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "13f273f9d706f4329ed000f744dfd28b916511ca8e4dff0efeef7fea606ef4d5",
+      "log_sha256": "2e90a33cbb1ceaf7f7bf86bd2213faa522b3a0c1766c6612b7eb44858c6f8be4",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-ddp_comm_hook-jittor-cpu.log",
+      "duration_seconds": 2.719,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 851848,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151892",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/deepspeed_with_config_support.py",
+      "script": "examples/by_feature/deepspeed_with_config_support.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/deepspeed_with_config_support.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "98956156724ee1fbd4b52696d05715b564b3510b875c17177c6c43e285e1ab17",
+      "log_sha256": "ae3e241c3c697614f4f67b8593a490a604f2a027571e386afe1bd081c811e432",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-deepspeed_with_config_support-jittor-cpu.log",
+      "duration_seconds": 2.868,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1544110,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151889",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/by_feature/early_stopping.py",
+      "script": "examples/by_feature/early_stopping.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/early_stopping.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "b8933f44c0994f1bf058141bdafc77eb2ca9309d6bfdd32e09ebc8c31a56dce9",
+      "log_sha256": "cf222ac356dd70d42ce073b535618f755c625c64238186e113de0da6961202cb",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-early_stopping-jittor-cpu.log",
+      "duration_seconds": 1.567,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4079619,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151860",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "script": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "da9d54b144fddabf45b8f8d2e18dbaa9571424806cd87f7e85972c8a561fff91",
+      "log_sha256": "36b55f998927c7441cee7ab5eef65c3551c094c914812d6c449bcf7a03b17455",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-fsdp_with_peak_mem_tracking-jittor-cpu.log",
+      "duration_seconds": 2.919,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1544109,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151890",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/gradient_accumulation.py",
+      "script": "examples/by_feature/gradient_accumulation.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/gradient_accumulation.py",
+        "--cpu",
+        "--mixed_precision",
+        "no",
+        "--gradient_accumulation_steps",
+        "2"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "23de882098dbfde12d06ef4229f75c8d0e40ae4b429b8952c8d924ef67b7e420",
+      "log_sha256": "26c8dd7207ee14c77ac0ca9a1d096630d8d0c4c1e10ce44b5600fd889826676c",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-gradient_accumulation-jittor-cpu.log",
+      "duration_seconds": 322.069,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4055814,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        },
+        {
+          "pid": 4055888,
+          "fallback": null,
+          "jittor_version": null,
+          "jittor_file": null,
+          "torch_version": null,
+          "torch_file": null,
+          "cuda_available": null,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151662",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/local_sgd.py",
+      "script": "examples/by_feature/local_sgd.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/local_sgd.py",
+        "--cpu",
+        "--mixed_precision",
+        "no",
+        "--local_sgd_steps",
+        "2"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "13812b7353c62832ad8fee1eb7c802693dcc0208bbc5e210183f92f02a781e48",
+      "log_sha256": "60589a33668d1e4603a91ce0b441eed2b52c47655a925fe7792da1ad0e64d4eb",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-local_sgd-jittor-cpu.log",
+      "duration_seconds": 2.719,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 851849,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151891",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/memory.py",
+      "script": "examples/by_feature/memory.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/memory.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "af888b215242ee0d51eb14be8e5f68c10514c4b0e9c472ada15850cf3199bc1e",
+      "log_sha256": "0386c224e238cfe111465b9ace84c0ca7035671a1a667a09694b07d66f17b7d3",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-memory-jittor-cpu.log",
+      "duration_seconds": 58.866,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 851513,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151885",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/multi_process_metrics.py",
+      "script": "examples/by_feature/multi_process_metrics.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/multi_process_metrics.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "57e4adf8d7cf2b703941aa4bedf7d301b71ec59aba906783104f3a33eb4ee33d",
+      "log_sha256": "428539e9eeefc02c7e195b270e7550dfaea17ad488031ca0f75fb3ea224648db",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-multi_process_metrics-jittor-cpu.log",
+      "duration_seconds": 1.567,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4079513,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151859",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/schedule_free.py",
+      "script": "examples/by_feature/schedule_free.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/schedule_free.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "94d8e006ef693bad79877d03bc35a522e96e1b9afee919d6e46093d18e544b73",
+      "log_sha256": "81fbe15aa05ae81f297aa9f5f1ec5212dcf379e20d285e6aa67c7468ec3dc84f",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-schedule_free-jittor-cpu.log",
+      "duration_seconds": 2.768,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1544341,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151893",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/by_feature/tracking.py",
+      "script": "examples/by_feature/tracking.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/tracking.py",
+        "--cpu",
+        "--mixed_precision",
+        "no",
+        "--with_tracking",
+        "--project_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/output/tracking"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "2cd00d0019c466efedfddb0de0a3da40a76f279a6e852843c826ebcc7f4aef3c",
+      "log_sha256": "529e89a146313798070626fc7c98194d6a9d5a2812bac0128c38db5a5595ae4e",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-tracking-jittor-cpu.log",
+      "duration_seconds": 1.566,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4079419,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151858",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/config_yaml_templates",
+      "script": "examples/config_yaml_templates/run_me.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "--config_file",
+        "/home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml",
+        "examples/config_yaml_templates/run_me.py"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e434356cd45fa6a92f509d1c6ab326f679bbe3df94827c31476e983e74f3ff8c",
+      "log_sha256": "76a2b1fb32cc1c458a145c467809aefd3ef488cf754e3df9873a4c08cf69eab9",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/config_yaml_templates-jittor-cpu.log",
+      "duration_seconds": 58.833,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 851512,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151884",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    },
+    {
+      "task": "examples/cv_example.py",
+      "script": "examples/cv_example.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/cv_example.py",
+        "--data_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/extras/beans",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
+      "log_sha256": "6c7a91de4af1451be9c7d28950b7b18ae2d9d3a87fd6247be5e9e15d86beb4ab",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv_example-jittor-cpu.log",
+      "duration_seconds": 61.776,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 850631,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151855",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    },
+    {
+      "task": "examples/fsdp2/nd_parallel.py",
+      "script": "examples/fsdp2/nd_parallel.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/fsdp2/nd_parallel.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "c6acea5948d21a8bad04f86fab3917267e5d9303024e3f1dab206aab7e8b4b6d",
+      "log_sha256": "6ad69bcd3bfddc8a7ace86e7e72ed88d86271ebbcb663583b85b9c493d834093",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/fsdp2-nd_parallel-jittor-cpu.log",
+      "duration_seconds": 2.769,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1544340,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151883",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/nlp_example.py",
+      "script": "examples/nlp_example.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/nlp_example.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "95d32ac4ceda6ca3dd350ffb21231d0aa1ebcf7e28bb20a7f088d800c39285eb",
+      "log_sha256": "98e745df41a7cf7b0b8e01ceede506fb31faa3ae08d69d3689b316b7580f4569",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/nlp_example-jittor-cpu.log",
+      "duration_seconds": 2.42,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4079167,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151854",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/by_feature/gradient_accumulation.py",
+      "script": "examples/by_feature/gradient_accumulation.py",
+      "backend": "torch",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/gradient_accumulation.py",
+        "--cpu",
+        "--mixed_precision",
+        "no",
+        "--gradient_accumulation_steps",
+        "2"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "23de882098dbfde12d06ef4229f75c8d0e40ae4b429b8952c8d924ef67b7e420",
+      "log_sha256": "3c1707efa39b17cd51b584813c10daf82bc81f37ae791118c2f7d8736b3aaf1f",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-gradient_accumulation-torch-cpu.log",
+      "duration_seconds": 1699.392,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 4058016,
+          "fallback": null,
+          "jittor_version": null,
+          "jittor_file": null,
+          "torch_version": "2.11.0+cpu",
+          "torch_file": "/home/yizhang/.local/state/jittor-accelerate/oracle/lib/python3.11/site-packages/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        },
+        {
+          "pid": 4058032,
+          "fallback": null,
+          "jittor_version": null,
+          "jittor_file": null,
+          "torch_version": "2.11.0+cpu",
+          "torch_file": "/home/yizhang/.local/state/jittor-accelerate/oracle/lib/python3.11/site-packages/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": "cpu"
+        }
+      ],
+      "slurm_job_id": "151662",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    },
+    {
+      "task": "examples/by_feature/megatron_lm_gpt_pretraining.py",
+      "script": "examples/by_feature/megatron_lm_gpt_pretraining.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/megatron_lm_gpt_pretraining.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e2e984ccf3321bac9ed5c5fdfa5f098bfa0e8cc2cca60572de2f6a92fb57d122",
+      "log_sha256": "761100c79123e59aad375f1403362107e52ee7d396abe84e97b070cf7bbe0773",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-megatron_lm_gpt_pretraining-jittor-cpu.log",
+      "duration_seconds": 48.212,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 852774,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151918",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/multigpu_remote_launcher.py",
+      "script": "examples/multigpu_remote_launcher.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/multigpu_remote_launcher.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "6785bb2aacee655a4824f9e08bca890f013472e38df3b196c676c53c4e9b6c40",
+      "log_sha256": "c1266d38f47685350ec4dc89b96c99e6277e6a633efedb6ceb13d0c74eec107f",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/multigpu_remote_launcher-jittor-cpu.log",
+      "duration_seconds": 48.208,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 852775,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151917",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    },
+    {
+      "task": "examples/inference/distributed/distributed_image_generation.py",
+      "script": "examples/inference/distributed/distributed_image_generation.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/inference/distributed/distributed_image_generation.py"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "a8d8b8789054b07be2c328afa25c3dc1094cdff957cae9fb60f523f76d9a88a4",
+      "log_sha256": "593fc2274e2dcf272d23dc6e804796017f1697c51d8949ff9dd6a1884885a987",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-distributed-distributed_image_generation-jittor-cpu.log",
+      "duration_seconds": 3.019,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1545255,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151921",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    },
+    {
+      "task": "examples/inference/distributed/phi2.py",
+      "script": "examples/inference/distributed/phi2.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/inference/distributed/phi2.py"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "0b7f24a7226fa2da796de631f3a873f1741115739aeca98d023d578eb69f132b",
+      "log_sha256": "4b9d8640b8e324869861f6d211ab9a493b0e2e89896e81ac30265be19d31f9f4",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-distributed-phi2-jittor-cpu.log",
+      "duration_seconds": 3.019,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1545254,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151920",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/inference/distributed/distributed_speech_generation.py",
+      "script": "examples/inference/distributed/distributed_speech_generation.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/inference/distributed/distributed_speech_generation.py"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "4ab9350c9b481ff4c55e5e8bb692f9906179d4c924ae880090a30c138eb5a908",
+      "log_sha256": "282e1333130307bc600150284fb00d3c2ae6912bfeb20c469807656a5ba07717",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-distributed-distributed_speech_generation-jittor-cpu.log",
+      "duration_seconds": 2.77,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 853230,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151922",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    },
+    {
+      "task": "examples/inference/distributed/florence2.py",
+      "script": "examples/inference/distributed/florence2.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/inference/distributed/florence2.py"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "4b188299546e40cbcd80853e4012ca2ba56a3ff473f9021515026592ac19dc2a",
+      "log_sha256": "c8821f657516bceabf415044f13ad79779f9936d82f3ae8f4758d5e6ff4dc6f3",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-distributed-florence2-jittor-cpu.log",
+      "duration_seconds": 2.819,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 853231,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151923",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/inference/distributed/llava_next_video.py",
+      "script": "examples/inference/distributed/llava_next_video.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/inference/distributed/llava_next_video.py"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "bfe27703ee8f0850bfa47f550cbaaa840882fab9aa35d55c3febe85c88855971",
+      "log_sha256": "39cd8ff9853f1d6895c2aadc3b08757ff28fd44d0feeec07c34206ef939701c3",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-distributed-llava_next_video-jittor-cpu.log",
+      "duration_seconds": 2.769,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1545447,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151924",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/inference/pippy",
+      "script": "examples/inference/pippy/bert.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/inference/pippy/bert.py"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "bd272f3f0a3bf6f4066f5542788ba0b354280843a91a77b7a22880a20e79b494",
+      "log_sha256": "9483d7db590c2f83faf709f8777ae4bfafb0029a254466140fbaf73106f3c61c",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-pippy-jittor-cpu.log",
+      "duration_seconds": 2.77,
+      "hostname": "cscg-qh08",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 1545446,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151925",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    },
+    {
+      "task": "examples/by_feature/profiler.py",
+      "script": "examples/by_feature/profiler.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/profiler.py",
+        "--cpu",
+        "--mixed_precision",
+        "no",
+        "--output_trace_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/output/profiler",
+        "--profile_memory"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "5bb635183f2f42e2da380b80e46fe8ac7ea287395c1ef5e523b5b706ce2250ca",
+      "log_sha256": "4842c5209195c28e6c6b2588e7da1d53d83110e97613aeb96e147cc244298326",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/by_feature-profiler-jittor-cpu.log",
+      "duration_seconds": 2.568,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 853454,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151916",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "environment": {
+        "TESTING_MOCKED_DATALOADERS": "1"
+      }
+    },
+    {
+      "task": "examples/fsdp2/fsdp2_fp8.py",
+      "script": "examples/fsdp2/fsdp2_fp8.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/fsdp2/fsdp2_fp8.py",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "7057a05a6d062e5710d5defa464eb20783f241ad238cb608223c8f4657f4727b",
+      "log_sha256": "e96685aa88bc73f80baa2498eb26f3cdb592febea0e6c6a1ee98a24b5fecd153",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/fsdp2-fsdp2_fp8-jittor-cpu.log",
+      "duration_seconds": 2.769,
+      "hostname": "cscg-qh07",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 853453,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "0a23c2410cf3571e15200466b4caf4019f90d8cf",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)",
+      "slurm_job_id": "151927",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+    }
+  ],
+  "example_comparisons": []
 }

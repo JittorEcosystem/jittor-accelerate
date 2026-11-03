@@ -65,6 +65,38 @@ def test_bilingual_local_links_and_anchors():
             if anchor:assert 'id="'+anchor+'"' in target.read_text(),(p,link)
 
 
+def example_record(config):
+    return dict(task='examples/nlp_example.py', script='examples/nlp_example.py', backend='jittor',
+                device='cpu', world_size=1, precision='no',
+                command=['accelerate','launch','--cpu','examples/nlp_example.py'],
+                exit_code=0, outcome='passed', upstream_commit=config['commit'],
+                library_version=config['version'], script_sha256='0'*64, log_sha256='1'*64,
+                log_path='/tmp/example.log', duration_seconds=1.0, hostname='host',
+                placement=['cpu'], core_commit=config['core_commit'], fallback_delta=0)
+
+
+def test_example_evidence_requires_pin_fallback_and_placement(monkeypatch):
+    config=verify_sources();results={'runs':[],'comparison':None,'examples':[example_record(config)],'example_comparisons':[]}
+    validate(results,config)
+    for change in [dict(fallback_delta=1), dict(upstream_commit='0'*40), dict(outcome='failed'), dict(placement=['cuda']), dict(script_sha256='0')]:
+        broken=deepcopy(results);broken['examples'][0].update(change)
+        with pytest.raises(ValueError):validate(broken,config)
+
+
+def test_example_state_requires_recorded_execution(monkeypatch):
+    from support_matrix import tasks
+    config=verify_sources();results={'runs':[],'comparison':None,'examples':[],'example_comparisons':[]}
+    task=[item for item in tasks(config)[1:] if item['directory']=='examples/nlp_example.py'][0]
+    assert state(task,'CPU',results)=='unverified'
+    results['examples']=[example_record(config)]
+    assert state(task,'CPU',results)=='partial'
+    results['examples'][0]['outcome']='failed';results['examples'][0]['error']='boom'
+    assert state(task,'CPU',results)=='blocked'
+    results['examples']=[example_record(config)]
+    results['example_comparisons']=[dict(task='examples/nlp_example.py',device='cpu',backend_pair=['jittor','torch'],upstream_commit=config['commit'],atol=1e-6,rtol=1e-5,status='passed',candidate_log_sha256='1'*64,oracle_log_sha256='2'*64,metrics={'loss':{'candidate':1.0,'oracle':1.0,'abs_delta':0.0}},max_abs_delta=0.0)]
+    assert state(task,'CPU',results)=='verified'
+
+
 def records():
     config=verify_sources();step={'output':[[1.]],'loss':1.,'input_grad':[[1.,2.]],'parameter_grad':{'weight':[[1.,2.]],'bias':[1.]},'parameters':{'weight':[[.2,.3]],'bias':[.1]}}
     candidate=dict(measurement_sha256=measurement_hashes(),core_commit=config['core_commit'],backend='jittor',device='cpu',torch_file='candidate/torch',library_version=config['version'],upstream_commit=config['commit'],runtime_payload_digest=payload_digest(config),batch=1,width=2,dtype='float32',kind='example',case='offline-training',fallback_delta=0,steps=[deepcopy(step) for _ in range(3)],checkpoint_parameters=step['parameters'])
@@ -137,7 +169,8 @@ def test_template_three_links_and_preserved_cpu_comparison():
             assert item['node'] in ledger
         for node in config['official_nodes']:
             assert node in ledger
-        assert all(state(row,'CPU',results)=='unverified' for row in tasks(config)[1:])
+        cuda_tasks={run['task'] for run in results.get('examples',[]) if run['device']=='cuda'}
+        assert all((state(row,'CUDA',results)!='unverified')==(row['directory'] in cuda_tasks) for row in tasks(config)[1:])
 
 
 def test_missing_or_invented_task_names_fail(monkeypatch):
@@ -156,9 +189,10 @@ def test_missing_or_invented_task_names_fail(monkeypatch):
 def test_example_sections_omit_empty_cpu_rows(en):
     config=verify_sources();results=json.loads((ROOT/'support/results.json').read_text())
     _,ledger=render(config,results,en)
+    from support_matrix import example_runs
     for task in tasks(config)[1:]:
         section=ledger.split('<a id="'+task['id']+'"></a>')[1].split('<a id="',1)[0]
-        assert '| CPU |' not in section
+        assert ('| CPU |' in section)==bool(example_runs(task,'CPU',results))
     assert '| CPU |' in ledger.split('<a id="'+tasks(config)[1]['id']+'"></a>')[0]
 
 

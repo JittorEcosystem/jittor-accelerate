@@ -17,7 +17,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--candidate-tests',required=True);p.add_argument('--oracle-tests',required=True)
     p.add_argument('--candidate-example');p.add_argument('--oracle-example');a=p.parse_args()
-    config=verify_sources();results={'runs':[],'comparison':None,'limitations':json.loads((ROOT/'support/results.json').read_text()).get('limitations',[])}
+    config=verify_sources();previous=json.loads((ROOT/'support/results.json').read_text());results={'runs':[],'comparison':None,'limitations':previous.get('limitations',[]),'examples':previous.get('examples',[]),'example_comparisons':previous.get('example_comparisons',[])}
     for backend,path in [('jittor',a.candidate_tests),('torch',a.oracle_tests)]:
         run,digest=read(path)
         if run['backend']!=backend or run['kind']!='official-tests':raise ValueError('Wrong official execution role')

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import re
 from runtime import ROOT, verify_sources, measurement_hashes, payload_digest
@@ -10,6 +11,8 @@ from runtime import ROOT, verify_sources, measurement_hashes, payload_digest
 
 EVIDENCE_DEVICES = ('CPU', 'CUDA', 'ROCm', 'Ascend')
 DISPLAY_DEVICES = ('CUDA', 'ROCm', 'Ascend')
+EXAMPLE_DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
+OUTCOMES = ('passed', 'failed', 'skipped')
 
 def tasks(config):
     from task_groups import GROUPS
@@ -49,36 +52,161 @@ def validate(results,config):
     if comp:
         if comp['status']!='passed' or comp['device']!='cpu' or comp['upstream_commit']!=config['commit'] or comp['level']!='L3':raise ValueError('Invalid comparison')
         if set(comp['input_sha256'])!={'candidate','oracle'} or comp['scalar_observations']<=0:raise ValueError('Incomplete comparison')
+    validate_examples(results,config)
+
+
+def _digest(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in '0123456789abcdef' for c in value)
+
+
+def _finite(value):
+    return isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def example_runs(task, device, results):
+    return [run for run in results.get('examples', [])
+            if run['task'] == task['directory'] and run['device'] == device.lower()
+            and run['backend'] == 'jittor']
+
+
+def example_comparisons(task, device, results):
+    return [item for item in results.get('example_comparisons', [])
+            if item['task'] == task['directory'] and item['device'] == device.lower()]
+
+
+def validate_examples(results, config):
+    from task_groups import GROUPS
+    runs = results.get('examples', [])
+    comparisons = results.get('example_comparisons', [])
+    if not isinstance(runs, list) or not isinstance(comparisons, list):
+        raise ValueError('Example evidence must be lists')
+    seen = set()
+    for run in runs:
+        for key in ('task', 'script', 'backend', 'device', 'world_size', 'precision', 'command',
+                    'exit_code', 'outcome', 'upstream_commit', 'library_version', 'script_sha256',
+                    'log_sha256', 'log_path', 'duration_seconds', 'hostname', 'placement'):
+            if key not in run:
+                raise ValueError('Missing example field: ' + key)
+        if run['task'] not in GROUPS or run['script'] not in GROUPS[run['task']]:
+            raise ValueError('Example is outside the reviewed task catalog')
+        if run['backend'] not in ('jittor', 'torch') or run['device'] not in EXAMPLE_DEVICES:
+            raise ValueError('Unknown example runtime identity')
+        if run['outcome'] not in OUTCOMES:
+            raise ValueError('Unknown example outcome')
+        if run['upstream_commit'] != config['commit'] or run['library_version'] != config['version']:
+            raise ValueError('Stale example evidence')
+        if not _digest(run['script_sha256']) or not _digest(run['log_sha256']):
+            raise ValueError('Example evidence requires source and log digests')
+        if not isinstance(run['command'], list) or not run['command'] or not all(isinstance(item, str) for item in run['command']):
+            raise ValueError('Example evidence requires the executed command')
+        if run['script'] not in ' '.join(run['command']):
+            raise ValueError('Recorded command does not execute the example')
+        if not isinstance(run['world_size'], int) or run['world_size'] < 1:
+            raise ValueError('Example world size must be positive')
+        if not isinstance(run['exit_code'], int) or not isinstance(run['duration_seconds'], (int, float)) or run['duration_seconds'] <= 0:
+            raise ValueError('Example evidence requires a real execution')
+        if run['outcome'] == 'failed' and not run.get('error'):
+            raise ValueError('Failed example requires a recorded error')
+        if run['backend'] == 'jittor':
+            if run.get('core_commit') != config['core_commit']:
+                raise ValueError('Example framework source differs from the pin')
+            if not isinstance(run.get('fallback_delta'), int):
+                raise ValueError('Example fallback evidence missing')
+            if run['outcome'] == 'passed' and run['fallback_delta'] != 0:
+                raise ValueError('Passing example requires zero backend fallback')
+        if run['device'] == 'cpu':
+            if run['placement'] != ['cpu']:
+                raise ValueError('CPU example must report CPU placement')
+        elif run['outcome'] == 'passed' and run['device'] not in run['placement']:
+            raise ValueError('Accelerator example must report its device placement')
+        key = (run['task'], run['script'], run['backend'], run['device'], run['world_size'], run['precision'])
+        if key in seen:
+            raise ValueError('Duplicate example execution record')
+        seen.add(key)
+    for item in comparisons:
+        for key in ('task', 'device', 'backend_pair', 'upstream_commit', 'atol', 'rtol',
+                    'status', 'candidate_log_sha256', 'oracle_log_sha256', 'metrics', 'max_abs_delta'):
+            if key not in item:
+                raise ValueError('Missing comparison field: ' + key)
+        if item['backend_pair'] != ['jittor', 'torch'] or item['device'] not in EXAMPLE_DEVICES:
+            raise ValueError('Comparison requires independent Jittor and native Torch runs')
+        if item['task'] not in GROUPS or item['upstream_commit'] != config['commit']:
+            raise ValueError('Comparison is outside the pinned task catalog')
+        if item['status'] != 'passed' or not _finite(item['max_abs_delta']):
+            raise ValueError('Invalid comparison result')
+        for backend, digest in (('jittor', item['candidate_log_sha256']), ('torch', item['oracle_log_sha256'])):
+            matching = [run for run in runs if run['task'] == item['task'] and run['device'] == item['device']
+                        and run['backend'] == backend and run['log_sha256'] == digest and run['outcome'] == 'passed']
+            if not matching:
+                raise ValueError('Comparison requires recorded passing runs')
+        if not isinstance(item['metrics'], dict) or not item['metrics']:
+            raise ValueError('Comparison requires numeric observations')
+        for name, values in item['metrics'].items():
+            if set(values) != {'candidate', 'oracle', 'abs_delta'}:
+                raise ValueError('Incomplete comparison metric: ' + name)
+            if not all(_finite(float(values[key])) for key in ('candidate', 'oracle', 'abs_delta')):
+                raise ValueError('Invalid comparison metric: ' + name)
+            expected = abs(float(values['candidate']) - float(values['oracle']))
+            if abs(expected - float(values['abs_delta'])) > 1e-12:
+                raise ValueError('Comparison delta is inconsistent: ' + name)
+            if expected > item['atol'] + item['rtol'] * abs(float(values['oracle'])):
+                raise ValueError('Comparison tolerance exceeded: ' + name)
 
 
 def state(task,device,results):
-    if device!='CPU':return 'unverified'
     if task['id']=='unit-tests':
+        if device!='CPU':return 'unverified'
         candidates=[r for r in results['runs'] if r['backend']=='jittor' and r['kind']=='official-tests']
         if any(passed_nodes(r) for r in candidates):return 'partial'
         if candidates:return 'blocked'
-    return 'unverified'
+        return 'unverified'
+    runs=example_runs(task,device,results)
+    if not runs:return 'unverified'
+    if example_comparisons(task,device,results) and any(run['outcome']=='passed' for run in runs):return 'verified'
+    if any(run['outcome']=='passed' for run in runs):return 'partial'
+    return 'blocked'
 
 
 def render(config,results,en):
-    validate(results,config);items=tasks(config);suffix='.en' if en else '';states={'unverified':'Unverified' if en else '未验证','partial':'Partially verified' if en else '部分验证','blocked':'Blocked' if en else '阻塞'}
+    validate(results,config);items=tasks(config);suffix='.en' if en else '';states={'unverified':'Unverified' if en else '未验证','partial':'Partially verified' if en else '部分验证','verified':'Verified' if en else '已验证','blocked':'Blocked' if en else '阻塞'}
     support=[('# Function and device support' if en else '# 功能与芯片支持'),'','[中文](support.md) · [English](support.en.md)','',('Click a device status for tested configurations and results. Ordered by recommended implementation priority; complete the tasks above first.' if en else '点击芯片状态查看已测配置与结果。按建议实施优先级排序，优先完成上方任务。'),'',(f'[Testing](testing{suffix}.md) · [Validation](validation{suffix}.md) · [Official examples](upstream-guide{suffix}.md)' if en else '[测试验收](testing.md) · [验证记录](validation.md) · [官方示例](upstream-guide.md)'),'',('| Task | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en else '| 任务 | NVIDIA / CUDA | AMD / ROCm | Ascend |'),'|---|---|---|---|']
     validation=[('# Validation records' if en else '# 验证记录'),'','[中文](validation.md) · [English](validation.en.md)','',('Ordered by recommended implementation priority; complete the tasks above first.' if en else '按建议实施优先级排序，优先完成上方任务。'),'',(f'[Support](support{suffix}.md) · [Acceptance criteria](testing{suffix}.md#acceptance-criteria)' if en else '[功能支持](support.md) · [验收标准](testing.md#acceptance-criteria)'),'']
     for task in items:
         title=task['en' if en else 'zh'];url=f'testing{suffix}.md' if task['url']=='testing' else task['url'];support.append('| ['+title+']('+url+') | '+' | '.join('['+states[state(task,d,results)]+'](validation'+suffix+'.md#'+task['id']+')' for d in DISPLAY_DEVICES)+' |')
         validation += ['<a id="'+task['id']+'"></a>','',f'## {title}','',('| Device | Selected scope | Result | Evidence | Not covered |' if en else '| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |'),'|---|---|---|---|---|']
         for d in EVIDENCE_DEVICES:
-            if d=='CPU' and (task['id']!='unit-tests' or not any(run.get('device')=='cpu' and run.get('kind')=='official-tests' for run in results['runs'])):
+            cpu_runs=example_runs(task,'CPU',results) if task['id']!='unit-tests' else []
+            if d=='CPU' and (task['id']!='unit-tests' or not any(run.get('device')=='cpu' and run.get('kind')=='official-tests' for run in results['runs'])) and not cpu_runs:
                 continue
             status=state(task,d,results);scope='—';evidence='—';uncovered='Other configurations' if en else '其他配置'
             if d=='CPU' and task['id']=='unit-tests':
                 runs=[r for r in results['runs'] if r['kind']=='official-tests'];scope=f"{len(config['official_nodes'])} selected official nodes" if en else f"{len(config['official_nodes'])} 个官方节点";evidence='; '.join(r['backend']+': '+str(len(passed_nodes(r)))+'/'+str(len(r['collected']))+(' passed' if en else ' 通过') for r in runs) or '—';uncovered='Remaining official tests and distributed workers' if en else '其余官方测试及分布式 worker'
+            elif task['id']!='unit-tests' and example_runs(task,d,results):
+                runs=example_runs(task,d,results);passed=[r for r in runs if r['outcome']=='passed'];compared=example_comparisons(task,d,results)
+                scripts=sorted({r['script'] for r in runs});worlds=sorted({r['world_size'] for r in runs});precisions=sorted({r['precision'] for r in runs})
+                scope=('; '.join([f"{len(scripts)} official example"+('s' if len(scripts)>1 else '')+f", world_size {','.join(map(str,worlds))}, precision {','.join(precisions)}"] if en else [f"{len(scripts)} 个官方示例，world_size {','.join(map(str,worlds))}，精度 {','.join(precisions)}"]))
+                evidence=('jittor: '+str(len(passed))+'/'+str(len(runs))+(' passed' if en else ' 通过'))
+                if compared:evidence+=('; native Torch max abs delta '+f"{max(item['max_abs_delta'] for item in compared):.3g}" if en else '；原生 Torch 最大绝对误差 '+f"{max(item['max_abs_delta'] for item in compared):.3g}")
+                uncovered='Other variants and configurations' if en else '其他变体与配置'
             elif d!='CPU':uncovered='Hardware execution pending' if en else '待目标硬件执行'
             validation.append(f'| {d} | {scope} | {states[status]} | {evidence} | {uncovered} |')
         if task['id']=='unit-tests':
             validation += ['',('Selected nodes: ' if en else '选定节点：')+', '.join('`'+p+'`' for p in task['paths']),'']
         else:
             validation += ['', '['+('Official example' if en else '官方示例')+']('+url+')', '']
+            records=[r for r in results.get('examples',[]) if r['task']==task['directory']]
+            if records:
+                validation += [('Recorded runs:' if en else '执行记录：'), '']
+                for r in records:
+                    command=' '.join(r['command'])
+                    detail=''
+                    if r['outcome']!='passed' and r.get('detail'):
+                        text=r['detail'].replace('`','').replace('|','/')[:200]
+                        detail='; error `'+text+'`'
+                    validation += [f"- `{r['script']}` ({r['backend']}, {r['device']}, world_size {r['world_size']}, {r['precision']}): **{r['outcome']}**; {r['duration_seconds']:.1f}s; log `{r['log_sha256']}`{detail}; `{command}`"]
+                validation += ['']
+            for item in [c for c in results.get('example_comparisons',[]) if c['task']==task['directory']]:
+                validation += ['- '+('Native Torch comparison '+item['device']+': max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '原生 Torch 对拍 '+item['device']+'：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
         if task['id']=='unit-tests' and results.get('limitations'):
             for item in results['limitations']:
                 validation += ['- `'+item['node']+'`: ['+item['en' if en else 'zh']+']('+item['url']+')']
