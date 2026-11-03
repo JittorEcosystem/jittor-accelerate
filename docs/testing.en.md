@@ -24,6 +24,8 @@ Independent native PyTorch runs of the same configuration are recorded with `--b
 
 When an example must run on a declared patch, pass `--framework-patch <manifest.json>` to `run_example.py`. The manifest fixes the base core commit, the upstream fix pull request and the base and patched sha256 of every patched file; the runner verifies the base source and the installed framework before recording the manifest digest. Such passing records stay partially verified in the support table and name the pending Jittor pull request on the validation page; re-pin and rerun after that pull request merges.
 
+Example acceptance has two evidence layers: the official example runs end-to-end in a clean checkout of the pinned commit (L1), and an independent native PyTorch reference runs a first-step numerical parity check on the same model, identical weights and a fixed batch (L2), comparing outputs, every parameter gradient and the input gradient under declared atol/rtol. A task is verified when both the example and the parity check pass; an example that passes without numerical parity stays partially verified. Launch-configuration examples use a functional parity of the Accelerator state fields from the same configuration instead of a numerical check. Probe artifacts live outside the repository; records keep the source, batch, parameter count, digests and the maximum absolute delta.
+
 - `tests/test_utils.py::UtilsTester::test_send_to_device`
 - `tests/test_utils.py::UtilsTester::test_listify`
 - `tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling`

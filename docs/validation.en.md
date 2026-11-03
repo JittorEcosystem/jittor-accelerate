@@ -28,7 +28,7 @@ Selected nodes: `tests/test_utils.py::UtilsTester::test_send_to_device`, `tests/
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -37,10 +37,10 @@ Selected nodes: `tests/test_utils.py::UtilsTester::test_send_to_device`, `tests/
 
 Recorded runs:
 
-- `examples/nlp_example.py` (jittor, cpu, world_size 1, no): **passed**; 1748.0s; log `c968e6a8aa21104db44313780a32c75901d85c72bcbfaa5d6249c7ecd2f13493`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
-- `examples/nlp_example.py` (torch, cpu, world_size 1, no): **passed**; 1032.3s; log `92ec26dc2ab96f4e5ec5175fea428b80d575eb8c70f8a1d1a0fd6dc0e8c7b644`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
+- `examples/nlp_example.py` (jittor, cpu, world_size 1, no): **passed**; 2063.6s; log `12a9a83aaf25ac4eff21c559ac151cd445cc3ab1ec8f2a2e4e45d27f974d0427`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
+- `examples/nlp_example.py` (torch, cpu, world_size 1, no): **passed**; 1542.6s; log `8d36e93f518c65006e33d134ff9d33a4fc050a1a0f8c5c9966008a778b0be5e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-9f0ff3684dab"></a>
 
@@ -57,9 +57,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 93.4s; log `c9200782a0721e32e166b541a5379a95275fb0903bf434fc8f466c185342a14c`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/cv_example.py', '--data_dir', '/home/yizhang/.local/state/jittor-accelerate/extras/beans', '--cpu'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/beans --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 189.8s; log `f3b764467070236d719ec1d6696c2d8bdee519551be629e4a12bd3e528a7ddc8`; error `ModuleNotFoundError: No module named 'timm'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/beans --cpu --mixed_precision no`
 
 <a id="task-ebb201a6c982"></a>
 
@@ -67,7 +65,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; functional parity 5 state fields | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -76,10 +74,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/config_yaml_templates/run_me.py` (jittor, cpu, world_size 1, no): **passed**; 6.0s; log `c6b2fdd08e6a21e0da27af73b4bb51a0367ecbdf001e38aa1eed5085f4892b3c`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
-- `examples/config_yaml_templates/run_me.py` (torch, cpu, world_size 1, no): **passed**; 296.7s; log `0d4763dbadc8fbbb2f91c5862c285f98f42098ce039c5ce3d9f9e7bc9d731c86`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
+- `examples/config_yaml_templates/run_me.py` (jittor, cpu, world_size 1, no): **passed**; 4.0s; log `3a1cf41d4a81d18bb349d8e2b93473c5915c162079aa6a685874dffe66799322`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
+- `examples/config_yaml_templates/run_me.py` (torch, cpu, world_size 1, no): **passed**; 251.3s; log `0d4763dbadc8fbbb2f91c5862c285f98f42098ce039c5ce3d9f9e7bc9d731c86`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Functional parity (Accelerator state from the same launch config): 5 fields matched, output digest 3fbf272e0e349113dd7d8e8d300809d28c0b15a8d03f84287230bdc0e9e7c633
 
 <a id="task-4d78c33f6365"></a>
 
@@ -87,7 +85,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -96,10 +94,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/gradient_accumulation.py` (jittor, cpu, world_size 1, no): **passed**; 45.1s; log `7b5cd3e769d924d5efb369e62851174f934c7d84922e667b97f554ef7b63e74a`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
-- `examples/by_feature/gradient_accumulation.py` (torch, cpu, world_size 1, no): **passed**; 26.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
+- `examples/by_feature/gradient_accumulation.py` (jittor, cpu, world_size 1, no): **passed**; 37.2s; log `4acea821916d8812b0596b44175785d8ddc816590eedc12ac4f9c10dba34be0c`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
+- `examples/by_feature/gradient_accumulation.py` (torch, cpu, world_size 1, no): **passed**; 312.4s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-23ec68d05d8c"></a>
 
@@ -107,7 +105,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -116,10 +114,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/checkpointing.py` (jittor, cpu, world_size 1, no): **passed**; 232.9s; log `2b79fc3a395808bef7c6bc5d957f050df08301e710c1d5b1d5c3686fdb4d90a0`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
-- `examples/by_feature/checkpointing.py` (torch, cpu, world_size 1, no): **passed**; 276.7s; log `c243077a0588c74af616ff42e676a246b174fe6c044a605e3c28df3f3121180b`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
+- `examples/by_feature/checkpointing.py` (jittor, cpu, world_size 1, no): **passed**; 183.3s; log `d734d9d1d3896ac3218061d868406aafd2d9dc06383d732e3b12b2f9c8517345`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
+- `examples/by_feature/checkpointing.py` (torch, cpu, world_size 1, no): **passed**; 246.7s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-3d37e4862cb5"></a>
 
@@ -127,7 +125,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -136,10 +134,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/tracking.py` (jittor, cpu, world_size 1, no): **passed**; 199.3s; log `5539d7a137d3c644c9dc63ad328e5ca61ca6786cb9922ce3fe519a7c7c1b0839`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
-- `examples/by_feature/tracking.py` (torch, cpu, world_size 1, no): **passed**; 78.3s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
+- `examples/by_feature/tracking.py` (jittor, cpu, world_size 1, no): **passed**; 182.3s; log `9d67084af2899ee2d5de19fc9a67c1cf7c78b9c8da725a92f33d8cc610577160`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
+- `examples/by_feature/tracking.py` (torch, cpu, world_size 1, no): **passed**; 247.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-001b150cf380"></a>
 
@@ -147,7 +145,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -156,10 +154,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/multi_process_metrics.py` (jittor, cpu, world_size 1, no): **passed**; 45.8s; log `68adbf7bf9dee4dd4ef3fe4459c02bd6885aabe4a7ee9f9934fe82edd1ee18e5`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
-- `examples/by_feature/multi_process_metrics.py` (torch, cpu, world_size 1, no): **passed**; 273.1s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
+- `examples/by_feature/multi_process_metrics.py` (jittor, cpu, world_size 1, no): **passed**; 37.7s; log `df9913184d6684dc4eaf711dbe8b13edbcba9862d4004cfb30b9d502b030392c`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
+- `examples/by_feature/multi_process_metrics.py` (torch, cpu, world_size 1, no): **passed**; 23.1s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-623b36d9ba4d"></a>
 
@@ -167,7 +165,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -176,10 +174,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/early_stopping.py` (jittor, cpu, world_size 1, no): **passed**; 332.1s; log `e662bcb49f541fa4766cedc9eeec8610c665212ab9c1734a2e3148764fb761ad`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
-- `examples/by_feature/early_stopping.py` (torch, cpu, world_size 1, no): **passed**; 381.5s; log `7640997e5fe79e29c396d3466aa13278d0827cab9646e9c7922f047014e85854`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
+- `examples/by_feature/early_stopping.py` (jittor, cpu, world_size 1, no): **passed**; 120.1s; log `87e535213d0b622c1a1bd5b50343d7ccc129192325964f8631787996f6d1d5a3`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
+- `examples/by_feature/early_stopping.py` (torch, cpu, world_size 1, no): **passed**; 372.8s; log `76b0bca84e2173ce29b9f8b9ac283a7648d6feea4a1e30a41fd9ae82948b8a6a`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-3c2931c28157"></a>
 
@@ -187,7 +185,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -196,10 +194,8 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **passed**; 2798.1s; log `03678647a0876e1cf20a6770c4888ecedff5f8ec1ec8856353e21b5b17b0fdb7`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
+- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **failed**; 31.4s; log `d9a688a85260bf224e4c099d627fa403c6836a5ffe14c1c97c2cf57fce1997e5`; error `TypeError: type '_Sampler' is not subscriptable`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
 - `examples/by_feature/cross_validation.py` (torch, cpu, world_size 1, no): **passed**; 1778.9s; log `9b239dba0df883908c29c2fc6c49dfe29614109a3217ac5e7b5c7592983701e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
 
 <a id="task-86bf164d410a"></a>
 
@@ -207,7 +203,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -216,10 +212,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/memory.py` (jittor, cpu, world_size 1, no): **passed**; 47.9s; log `e868769d73be8826ad2fad1440b24e6ef4bce6f6bc014bc4b6e889f5aa1558e4`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
-- `examples/by_feature/memory.py` (torch, cpu, world_size 1, no): **passed**; 26.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
+- `examples/by_feature/memory.py` (jittor, cpu, world_size 1, no): **passed**; 38.9s; log `01473b160c2afb7fd68bfd23bf22295373e24152d1507aee433f3373a52f0214`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
+- `examples/by_feature/memory.py` (torch, cpu, world_size 1, no): **passed**; 22.7s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-7380eb5eb7ea"></a>
 
@@ -236,9 +232,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/deepspeed_with_config_support.py` (jittor, cpu, world_size 1, no): **failed**; 7.0s; log `b093bbdff39a7284118b1c18adf07d23c8c57d9192a4c5972bfe2aa7027990e7`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/deepspeed_with_config_support.py', '--cpu', '--mixed_precision', 'no']' returned non-ze`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/deepspeed_with_config_support.py --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/by_feature/deepspeed_with_config_support.py` (jittor, cpu, world_size 1, no): **failed**; 7.5s; log `f6b2423cdf3a11441c3c1f4303a56594878deb7572f78a61ff71ad6c1613f544`; error `ImportError: cannot import name 'DummyOptim' from 'accelerate.utils' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/accelerate/utils/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/deepspeed_with_config_support.py --cpu --mixed_precision no`
 
 <a id="task-2b5614e83908"></a>
 
@@ -255,9 +249,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cpu, world_size 1, no): **failed**; 6.1s; log `7dbc1cafe55ca97099904386809ee292a0f30988c4bbd4db3a26704e5771967e`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/fsdp_with_peak_mem_tracking.py', '--cpu', '--mixed_precision', 'no']' returned non-zero`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cpu, world_size 1, no): **failed**; 5.8s; log `f887d03e0214207f56df5334facdfabdbfe81bf822b4f07b75b5e3a25cb1c4de`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/fsdp_with_peak_mem_tracking.py', '--cpu', '--mixed_precision', 'no']' returned non-zero`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --cpu --mixed_precision no`
 
 <a id="task-4c87855a4d6a"></a>
 
@@ -265,7 +257,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -274,10 +266,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/local_sgd.py` (jittor, cpu, world_size 1, no): **passed**; 45.5s; log `6ff260db4a214ff0a123a12c2235cd8892887a453a381e8cf04c45f8fb69094e`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
-- `examples/by_feature/local_sgd.py` (torch, cpu, world_size 1, no): **passed**; 27.2s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
+- `examples/by_feature/local_sgd.py` (jittor, cpu, world_size 1, no): **passed**; 70.7s; log `39b3eb09b64049c2d79fc8c2bd75f8c9fdab93df4f1c5eb8cbb5c460f2c6b83b`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
+- `examples/by_feature/local_sgd.py` (torch, cpu, world_size 1, no): **passed**; 26.5s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-1ec97a9a830a"></a>
 
@@ -285,7 +277,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -294,10 +286,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/ddp_comm_hook.py` (jittor, cpu, world_size 1, no): **passed**; 45.6s; log `df672c50e853971b50b47c5805d8ce67d5e8cc856c4343b0f3f15cec36328bb0`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
-- `examples/by_feature/ddp_comm_hook.py` (torch, cpu, world_size 1, no): **passed**; 27.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
+- `examples/by_feature/ddp_comm_hook.py` (jittor, cpu, world_size 1, no): **passed**; 191.1s; log `c066f964d702268d0536ae5ff67b1a5a48dc49556f5cb3963dde8b2681ca1751`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
+- `examples/by_feature/ddp_comm_hook.py` (torch, cpu, world_size 1, no): **passed**; 319.1s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="task-7f52ce8b0a9e"></a>
 
@@ -314,9 +306,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **failed**; 9.4s; log `54b6bd8796661f12978789964a769b6307f2376abe6bb337f1f4b8fddbc58392`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/schedule_free.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 1`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **failed**; 74.5s; log `5d1e741f1db884541e34aa2c7968fc7ac5bc6d6207c39430268f4c54f3d457bb`; error `KeyError: 'train_mode'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
 
 <a id="task-49a7112ea6c8"></a>
 
@@ -333,9 +323,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/fsdp2/nd_parallel.py` (jittor, cpu, world_size 1, no): **failed**; 6.0s; log `44cc4a62ad1dc76f8d602286150713bd097b03350288f272a9651f0acb33dfdf`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/fsdp2/nd_parallel.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 2.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/nd_parallel.py --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/fsdp2/nd_parallel.py` (jittor, cpu, world_size 1, no): **failed**; 6.7s; log `63291b1197f3dc4079517c051c6d60c6222bbde79d28fe7eb1ba6c353f22811c`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/fsdp2/nd_parallel.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 2.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/nd_parallel.py --cpu --mixed_precision no`
 
 <a id="task-0344e22be5da"></a>
 
@@ -352,9 +340,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/multigpu_remote_launcher.py` (jittor, cpu, world_size 1, no): **failed**; 2.7s; log `fdab64ac56fde35407f79ad3d7cc60259cf3d198337d66922ad4985fc0c5bfff`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/multigpu_remote_launcher.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 1`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/multigpu_remote_launcher.py --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/multigpu_remote_launcher.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `1e7c0c152e1148baf214ba183ad1888ac882e093458af7c1a11d26365659ce64`; error `ModuleNotFoundError: No module named 'runhouse'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/multigpu_remote_launcher.py --cpu --mixed_precision no`
 
 <a id="task-4679193ca76a"></a>
 
@@ -371,9 +357,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/megatron_lm_gpt_pretraining.py` (jittor, cpu, world_size 1, no): **failed**; 208.7s; log `dd565c6b759bf04352ff572a37e88082b5e45564cd9a7cb447c8ed80af1b3aa0`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/megatron_lm_gpt_pretraining.py', '--cpu', '--mixed_precision', 'no']' returned non-zero`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/megatron_lm_gpt_pretraining.py --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/by_feature/megatron_lm_gpt_pretraining.py` (jittor, cpu, world_size 1, no): **failed**; 7.5s; log `a861863f509e96b857f2586b31e2f0c6d079f09151a802f603ede1ea1aeaffc6`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/megatron_lm_gpt_pretraining.py', '--cpu', '--mixed_precision', 'no']' returned non-zero`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/megatron_lm_gpt_pretraining.py --cpu --mixed_precision no`
 
 <a id="task-a1961a4bd7da"></a>
 
@@ -390,9 +374,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **failed**; 197.5s; log `391982038027049ef0cce220c4e6436fd33b492be4acf6de033bafb3de911959`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/phi2.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **failed**; 160.4s; log `09ec59c4e37b6c14eb71244d4e78e398ea18299a3a593fb53a8f6c4e3fef9a99`; error `OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
 
 <a id="task-53d4b7b93f49"></a>
 
@@ -409,9 +391,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/inference/distributed/distributed_image_generation.py` (jittor, cpu, world_size 1, no): **failed**; 3.5s; log `691fa69ef185a3b5e6d33b73895ce0389e2d8e830105414855490744db43bb9d`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/distributed_image_generation.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_image_generation.py`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/inference/distributed/distributed_image_generation.py` (jittor, cpu, world_size 1, no): **failed**; 124.7s; log `849586c15ff0c56125ab56bd4b05671b013732619e563c7418573004a591e556`; error `ModuleNotFoundError: No module named 'fire'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_image_generation.py`
 
 <a id="task-464ec7825ae2"></a>
 
@@ -428,9 +408,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/inference/distributed/distributed_speech_generation.py` (jittor, cpu, world_size 1, no): **failed**; 2.6s; log `f9768b6677811e72d7aaf2e039213d977887e53802120a661efda127dd544a87`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/distributed_speech_generation.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_speech_generation.py`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/inference/distributed/distributed_speech_generation.py` (jittor, cpu, world_size 1, no): **failed**; 6.6s; log `7a6adebc74e4e57c29c7105872301bafef0bb73e9caf8e49dc32d71346b790a8`; error `ModuleNotFoundError: No module named 'fire'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_speech_generation.py`
 
 <a id="task-a795cb3d2f46"></a>
 
@@ -447,9 +425,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/inference/distributed/florence2.py` (jittor, cpu, world_size 1, no): **failed**; 2.6s; log `5bc792ac8ac5ff0ea8f2e950f7cf6f1a7c4e2610d1c083e07a170b263b63b4d3`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/florence2.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/florence2.py`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/inference/distributed/florence2.py` (jittor, cpu, world_size 1, no): **failed**; 6.2s; log `bf19b339792c05dd50d81e957930343a079a3f5ae0349c7a0213da6d17a5f753`; error `ModuleNotFoundError: No module named 'fire'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/florence2.py`
 
 <a id="task-e740c0a25ef2"></a>
 
@@ -466,9 +442,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/inference/distributed/llava_next_video.py` (jittor, cpu, world_size 1, no): **failed**; 2.6s; log `b1f06a2e3a2d3c6968e9735319b3a4876892b25ce4d5b9a59f6f433b5ff8344f`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/llava_next_video.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/llava_next_video.py`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/inference/distributed/llava_next_video.py` (jittor, cpu, world_size 1, no): **failed**; 4.2s; log `8c5ee7b74f7dab7bd81340168832e3c9edcab8cd5cf9f87598f9d02b98f7183c`; error `ModuleNotFoundError: No module named 'av'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/llava_next_video.py`
 
 <a id="task-08407fa1e6f4"></a>
 
@@ -485,9 +459,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/inference/pippy/bert.py` (jittor, cpu, world_size 1, no): **failed**; 199.6s; log `7f6479e07b03bd0c6cec86c89ecc7dd8cce4371d9dc55807fa5b002a53b50963`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/pippy/bert.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/pippy/bert.py`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/inference/pippy/bert.py` (jittor, cpu, world_size 1, no): **failed**; 9.2s; log `0c7d8f57164a178e345e820ebedd79fe2118afc5aca6dc7f6d5dad2f2c7e54a0`; error `OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/pippy/bert.py`
 
 <a id="task-f8a0ebb425bf"></a>
 
@@ -504,9 +476,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/fsdp2/fsdp2_fp8.py` (jittor, cpu, world_size 1, no): **failed**; 4.3s; log `785c17450e9e21a6c957672c9bba417a3f3976b7b6b9eb024a33542841e2f1ea`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/fsdp2/fsdp2_fp8.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/fsdp2_fp8.py --cpu --mixed_precision no`
-
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- `examples/fsdp2/fsdp2_fp8.py` (jittor, cpu, world_size 1, no): **failed**; 16.4s; log `80f7fc1aba119094c664435c6d30a2792560af66784dd22171ab1b1583460a86`; error `ModuleNotFoundError: No module named 'torchao'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/fsdp2_fp8.py --cpu --mixed_precision no`
 
 <a id="task-379971ccd6ab"></a>
 
@@ -514,7 +484,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Partially verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -523,10 +493,10 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/by_feature/profiler.py` (jittor, cpu, world_size 1, no): **passed**; 46.5s; log `57e6e2ddf6b4b643914f273a46c8409169f1e5e18c0bcc429ced1ddd8727c235`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
-- `examples/by_feature/profiler.py` (torch, cpu, world_size 1, no): **passed**; 34.7s; log `ac6601ab7fbb4c9e1827ff077ef73cfe45ef1afd984ede4579bee8198eaa9bc0`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
+- `examples/by_feature/profiler.py` (jittor, cpu, world_size 1, no): **passed**; 243.9s; log `5ce6c1c2765c785b484945dce5c4787639103c76bf41bb55dd049bff5773652d`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
+- `examples/by_feature/profiler.py` (torch, cpu, world_size 1, no): **passed**; 289.1s; log `e5aa007be69f6c89ea8fd99d9bdb9482642f61cadc5be089c5e7e0e067e03b5c`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
 
-- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18069 (patched: compat/torch/installers/compiler.py); re-pin and rerun after merge.
+- Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
 <a id="offline-training"></a>
 
@@ -542,5 +512,5 @@ Recorded runs:
 
 ## Execution evidence
 
-- jittor CPU: 5/7 official nodes passed; upstream 1.10.1; framework 2.0.2; AMD EPYC 9554 64-Core Processor; SHA256 `89f8f02c577699a8fd77530ea8a239005736fcd88f13f63f621fd55e3d11a142`.
-- torch CPU: 7/7 official nodes passed; upstream 1.10.1; framework 2.11.0+cpu; AMD EPYC 9554 64-Core Processor; SHA256 `e07ca692815e718ad494b059d92b165992835ca33e6850e642f9e1f61a706813`.
+- jittor CPU: 5/7 official nodes passed; upstream 1.10.1; framework 2.0.2; AMD EPYC 7763 64-Core Processor; SHA256 `b90b5daf2a82768dc79d0ba197e4ff50ca13c3e4c7ea76e90dd4c1ed17a0722a`.
+- torch CPU: 7/7 official nodes passed; upstream 1.10.1; framework 2.11.0+cpu; AMD EPYC 9554 64-Core Processor; SHA256 `11d594ea85ff03b8223714a6721588d34061603187ce9318774ebfba7796b2f5`.

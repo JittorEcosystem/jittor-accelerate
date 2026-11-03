@@ -24,6 +24,8 @@ python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
 
 当示例必须在已声明补丁上执行时，向 `run_example.py` 传入 `--framework-patch <manifest.json>`。清单固定基线核心提交、上游修复 PR 与每个补丁文件在基线与安装后的 sha256；运行器校验基线源码和已安装框架后，把清单摘要写入记录。此类通过记录在支持表中只记为部分验证，并在验证页注明待合并的 Jittor PR；核心 PR 合并后需重新固定并重跑。
 
+示例验收由两层证据组成：官方示例在固定提交的干净 checkout 中完整执行（L1）；独立原生 PyTorch 在同一模型、相同权重与固定批次上做首步数值对拍（L2），比较输出、全部参数梯度与输入梯度，声明 atol/rtol。对拍通过且示例通过时任务记为已验证；仅示例通过而无数值对拍时保持部分验证。启动配置类示例以同一配置下的 Accelerator 状态字段功能对拍代替数值对拍。对拍产物保存在仓库外，记录保存来源、批次、参数数量、摘要与最大绝对误差。
+
 - `tests/test_utils.py::UtilsTester::test_send_to_device`
 - `tests/test_utils.py::UtilsTester::test_listify`
 - `tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling`

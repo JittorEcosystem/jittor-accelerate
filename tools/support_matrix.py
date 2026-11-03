@@ -53,6 +53,86 @@ def validate(results,config):
         if comp['status']!='passed' or comp['device']!='cpu' or comp['upstream_commit']!=config['commit'] or comp['level']!='L3':raise ValueError('Invalid comparison')
         if set(comp['input_sha256'])!={'candidate','oracle'} or comp['scalar_observations']<=0:raise ValueError('Incomplete comparison')
     validate_examples(results,config)
+    validate_parity(results,config)
+
+
+def example_parity(task, device, results):
+    return [item for item in results.get('example_parity', [])
+            if item['task'] == task['directory'] and item['device'] == device.lower()
+            and item['status'] == 'passed']
+
+
+def validate_parity(results, config):
+    from task_groups import GROUPS
+    items = results.get('example_parity', [])
+    if not isinstance(items, list):
+        raise ValueError('Parity evidence must be a list')
+    seen = set()
+    for item in items:
+        kind = item.get('kind', 'first-step')
+        if kind == 'functional-state':
+            for key in ('task', 'device', 'backend_pair', 'upstream_commit', 'core_commit', 'status',
+                        'kind', 'fields', 'observations', 'candidate_output_sha256', 'oracle_output_sha256'):
+                if key not in item:
+                    raise ValueError('Missing functional parity field: ' + key)
+            if item['task'] not in GROUPS or item['device'] not in EXAMPLE_DEVICES:
+                raise ValueError('Parity is outside the reviewed task catalog')
+            if item['backend_pair'] != ['jittor', 'torch'] or item['status'] != 'passed':
+                raise ValueError('Parity requires independent Jittor and native Torch evidence')
+            if item['upstream_commit'] != config['commit'] or item['core_commit'] != config['core_commit']:
+                raise ValueError('Parity evidence is stale')
+            if not isinstance(item['fields'], list) or not item['fields'] or len(set(item['fields'])) != len(item['fields']):
+                raise ValueError('Functional parity must list distinct fields')
+            if set(item['observations']) != set(item['fields']):
+                raise ValueError('Functional parity observations must cover the fields')
+            for name, values in item['observations'].items():
+                if set(values) != {'abs_delta', 'within'} or values['within'] is not True or float(values['abs_delta']) != 0.0:
+                    raise ValueError('Functional parity field did not match: ' + name)
+            if not _digest(item['candidate_output_sha256']) or item['candidate_output_sha256'] != item['oracle_output_sha256']:
+                raise ValueError('Functional parity requires equal output digests')
+        elif kind == 'first-step':
+            for key in ('task', 'device', 'backend_pair', 'upstream_commit', 'core_commit', 'atol', 'rtol',
+                        'status', 'parameters', 'input_grad', 'batch_sha256', 'init_digest',
+                        'candidate_artifact_sha256', 'oracle_artifact_sha256', 'observations', 'max_abs_delta'):
+                if key not in item:
+                    raise ValueError('Missing parity field: ' + key)
+            if item['task'] not in GROUPS or item['device'] not in EXAMPLE_DEVICES:
+                raise ValueError('Parity is outside the reviewed task catalog')
+            if item['backend_pair'] != ['jittor', 'torch'] or item['status'] != 'passed':
+                raise ValueError('Parity requires independent Jittor and native Torch evidence')
+            if item['upstream_commit'] != config['commit'] or item['core_commit'] != config['core_commit']:
+                raise ValueError('Parity evidence is stale')
+            if not _finite(float(item['atol'])) or not _finite(float(item['rtol'])) or item['atol'] <= 0 or item['rtol'] <= 0:
+                raise ValueError('Parity requires declared tolerances')
+            if not isinstance(item['parameters'], int) or item['parameters'] < 1 or item['input_grad'] is not True:
+                raise ValueError('Parity must compare parameters and input gradients')
+            for key in ('batch_sha256', 'init_digest', 'candidate_artifact_sha256', 'oracle_artifact_sha256'):
+                if not _digest(item[key]):
+                    raise ValueError('Parity requires source digests: ' + key)
+            if not isinstance(item['observations'], dict) or not item['observations']:
+                raise ValueError('Parity requires numeric observations')
+            worst = 0.0
+            for name, values in item['observations'].items():
+                if set(values) != {'scale', 'abs_delta', 'within'}:
+                    raise ValueError('Incomplete parity observation: ' + name)
+                if not all(_finite(float(values[key])) for key in ('scale', 'abs_delta')):
+                    raise ValueError('Invalid parity observation: ' + name)
+                if values['within'] is not True:
+                    raise ValueError('Parity observation is not within tolerance: ' + name)
+                if float(values['abs_delta']) > float(item['atol']) + float(item['rtol']) * max(float(values['scale']), 1e-12):
+                    raise ValueError('Parity tolerance exceeded: ' + name)
+                worst = max(worst, float(values['abs_delta']))
+            if abs(worst - float(item['max_abs_delta'])) > 1e-12:
+                raise ValueError('Parity maximum delta is inconsistent')
+        else:
+            raise ValueError('Unknown parity kind: ' + str(kind))
+        passing = example_runs({'directory': item['task']}, item['device'], results)
+        if not any(run['outcome'] == 'passed' and not run.get('framework_patch') for run in passing):
+            raise ValueError('Parity requires a recorded passing example run at the pinned framework')
+        key = (item['task'], item['device'])
+        if key in seen:
+            raise ValueError('Duplicate parity record')
+        seen.add(key)
 
 
 def _digest(value):
@@ -187,6 +267,7 @@ def state(task,device,results):
     passed=[run for run in runs if run['outcome']=='passed']
     if not passed:return 'blocked'
     if any(run.get('framework_patch') for run in passed):return 'partial'
+    if example_parity(task,device,results):return 'verified'
     if example_comparisons(task,device,results):return 'verified'
     return 'partial'
 
@@ -211,6 +292,11 @@ def render(config,results,en):
                 scope=('; '.join([f"{len(scripts)} official example"+('s' if len(scripts)>1 else '')+f", world_size {','.join(map(str,worlds))}, precision {','.join(precisions)}"] if en else [f"{len(scripts)} 个官方示例，world_size {','.join(map(str,worlds))}，精度 {','.join(precisions)}"]))
                 evidence=('jittor: '+str(len(passed))+'/'+str(len(runs))+(' passed' if en else ' 通过'))
                 if compared:evidence+=('; native Torch max abs delta '+f"{max(item['max_abs_delta'] for item in compared):.3g}" if en else '；原生 Torch 最大绝对误差 '+f"{max(item['max_abs_delta'] for item in compared):.3g}")
+                parity=example_parity(task,d,results)
+                numeric_parity=[item for item in parity if item.get('kind','first-step')=='first-step']
+                functional_parity=[item for item in parity if item.get('kind')=='functional-state']
+                if numeric_parity:evidence+=('; per-step parity max abs delta '+f"{max(item['max_abs_delta'] for item in numeric_parity):.3g}" if en else '；首步数值对拍最大绝对误差 '+f"{max(item['max_abs_delta'] for item in numeric_parity):.3g}")
+                if functional_parity:evidence+=('; functional parity '+str(sum(len(item['fields']) for item in functional_parity))+' state fields' if en else '；功能对拍 '+str(sum(len(item['fields']) for item in functional_parity))+' 个状态字段')
                 uncovered='Other variants and configurations' if en else '其他变体与配置'
             elif d!='CPU':uncovered='Hardware execution pending' if en else '待目标硬件执行'
             validation.append(f'| {d} | {scope} | {states[status]} | {evidence} | {uncovered} |')
@@ -231,6 +317,11 @@ def render(config,results,en):
                 validation += ['']
             for item in [c for c in results.get('example_comparisons',[]) if c['task']==task['directory']]:
                 validation += ['- '+('Native Torch comparison '+item['device']+': max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '原生 Torch 对拍 '+item['device']+'：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
+            for item in [c for c in results.get('example_parity',[]) if c['task']==task['directory']]:
+                if item.get('kind')=='functional-state':
+                    validation += ['- '+('Functional parity (Accelerator state from the same launch config): '+str(len(item['fields']))+' fields matched, output digest '+item['candidate_output_sha256'] if en else '功能对拍（同一启动配置的 Accelerator 状态）：'+str(len(item['fields']))+' 个字段一致，输出摘要 '+item['candidate_output_sha256']), '']
+                else:
+                    validation += ['- '+('Per-step parity (identical weights and batch, '+str(item['parameters'])+' parameter tensors and input gradient): max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '首步数值对拍（相同权重与批次，'+str(item['parameters'])+' 个参数梯度及输入梯度）：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
             patches={}
             for r in records:
                 patch=r.get('framework_patch')
