@@ -1344,44 +1344,59 @@
         "no",
         "examples/cv_example.py",
         "--data_dir",
-        "/home/yizhang/.local/state/jittor-accelerate/extras/beans",
+        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
         "--cpu",
         "--mixed_precision",
         "no"
       ],
-      "exit_code": 1,
+      "exit_code": -9,
       "outcome": "failed",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "library_version": "1.10.1",
       "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
-      "log_sha256": "f3b764467070236d719ec1d6696c2d8bdee519551be629e4a12bd3e528a7ddc8",
+      "log_sha256": "c971f572d57bcd3c228f51c516195f2c55305798c38297c0628b8057117656d5",
       "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv_example-jittor-cpu.log",
-      "duration_seconds": 189.765,
-      "hostname": "cscg-qh10",
+      "duration_seconds": 600.0,
+      "hostname": "cscg-qh06",
       "placement": [
         "cpu"
       ],
-      "reports": [
-        {
-          "pid": 2687251,
-          "fallback": 0,
-          "jittor_version": "2.0.2",
-          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
-          "torch_version": "2.0.2",
-          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
-          "cuda_available": false,
-          "cuda_memory": null,
-          "accelerator_device": null
-        }
-      ],
+      "reports": [],
       "core_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
-      "fallback_delta": 0,
-      "error": "process exited with 1",
-      "detail": "ModuleNotFoundError: No module named 'timm'",
-      "slurm_job_id": "152562",
-      "gpu": "0",
+      "fallback_delta": -1,
+      "error": "process exited with -9",
+      "detail": "execution exceeded the run timeout while training (no epoch completed)",
       "mixed_precision": "no",
-      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "framework_patch": {
+        "base_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
+        "sources": [
+          "https://github.com/Jittor/jittor/pull/18087",
+          "https://github.com/Jittor/jittor/pull/18089",
+          "https://github.com/Jittor/jittor/pull/18092"
+        ],
+        "files": [
+          {
+            "path": "compat/torch/installers/data.py",
+            "sha256": "7c3168be062053e54bd90e8f7ff435271d51299509e904fc387cc9ab0bf89dcd",
+            "base_sha256": "eb30c9085f651a090d863a87a6f327d2e826ef9a9eb2b40b4b57361151494826",
+            "from": "be95f87fce45372ca601cfed515b6f00f4c23809"
+          },
+          {
+            "path": "compat/torch/installers/nn/extras.py",
+            "sha256": "1f9e62adf57a07f594cb277d26644dd9db6d7277547b7191a1a3a8b25d31d892",
+            "base_sha256": "8bff1885c230f813d22b71e02063dda0d5d9f4e354b8cd047664e23fd3293934",
+            "from": "be95f87fce45372ca601cfed515b6f00f4c23809"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torchvision/__init__.py",
+            "sha256": "ac288043480e2512801dfdf99994d6eaedef3068b8d028fb91a742ff6f966bae",
+            "base_sha256": "fc7a916dafac71189e48fcac4e8b62c08412b5361ac755d3af9b48f14277978e",
+            "from": "1cab9bc1d270ae0b08bf18486f924e787ba382af"
+          }
+        ],
+        "manifest_sha256": "ca818212fb19386d51b728b1d19405bd9f7c6efddded836dd3fb4eef0ebc753a"
+      }
     },
     {
       "task": "examples/config_yaml_templates",
@@ -1958,21 +1973,21 @@
         "no",
         "examples/inference/distributed/phi2.py"
       ],
-      "exit_code": 1,
-      "outcome": "failed",
+      "exit_code": 0,
+      "outcome": "passed",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "library_version": "1.10.1",
       "script_sha256": "0b7f24a7226fa2da796de631f3a873f1741115739aeca98d023d578eb69f132b",
-      "log_sha256": "09ec59c4e37b6c14eb71244d4e78e398ea18299a3a593fb53a8f6c4e3fef9a99",
+      "log_sha256": "6b03d7741e309ebaa46a792aa9a1e7057627ab909c18aa70b093f1e991a4f19d",
       "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-distributed-phi2-jittor-cpu.log",
-      "duration_seconds": 160.387,
-      "hostname": "cscg-qh10",
+      "duration_seconds": 457.443,
+      "hostname": "cscg-qh04",
       "placement": [
         "cpu"
       ],
       "reports": [
         {
-          "pid": 2702715,
+          "pid": 2814340,
           "fallback": 0,
           "jittor_version": "2.0.2",
           "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
@@ -1985,12 +2000,8 @@
       ],
       "core_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
       "fallback_delta": 0,
-      "error": "process exited with 1",
-      "detail": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.",
-      "slurm_job_id": "152600",
-      "gpu": "0",
       "mixed_precision": "no",
-      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-a"
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
     },
     {
       "task": "examples/inference/distributed/florence2.py",

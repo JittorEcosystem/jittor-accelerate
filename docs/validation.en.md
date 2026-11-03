@@ -59,7 +59,13 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 189.8s; log `f3b764467070236d719ec1d6696c2d8bdee519551be629e4a12bd3e528a7ddc8`; error `ModuleNotFoundError: No module named 'timm'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/beans --cpu --mixed_precision no`
+- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 600.0s; log `c971f572d57bcd3c228f51c516195f2c55305798c38297c0628b8057117656d5`; error `execution exceeded the run timeout while training (no epoch completed)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --cpu --mixed_precision no`
+
+- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18087 (patched: compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py); re-pin and rerun after merge.
+
+- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18089 (patched: compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py); re-pin and rerun after merge.
+
+- Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18092 (patched: compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py); re-pin and rerun after merge.
 
 <a id="task-ebb201a6c982"></a>
 
@@ -389,7 +395,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -398,7 +404,7 @@ Recorded runs:
 
 Recorded runs:
 
-- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **failed**; 160.4s; log `09ec59c4e37b6c14eb71244d4e78e398ea18299a3a593fb53a8f6c4e3fef9a99`; error `OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
+- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **passed**; 457.4s; log `6b03d7741e309ebaa46a792aa9a1e7057627ab909c18aa70b093f1e991a4f19d`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
 
 <a id="task-53d4b7b93f49"></a>
 

@@ -59,7 +59,13 @@
 
 执行记录：
 
-- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 189.8s; log `f3b764467070236d719ec1d6696c2d8bdee519551be629e4a12bd3e528a7ddc8`; error `ModuleNotFoundError: No module named 'timm'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/beans --cpu --mixed_precision no`
+- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 600.0s; log `c971f572d57bcd3c228f51c516195f2c55305798c38297c0628b8057117656d5`; error `execution exceeded the run timeout while training (no epoch completed)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18087（补丁：compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py）；合并后需重新固定并重跑。
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18089（补丁：compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py）；合并后需重新固定并重跑。
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18092（补丁：compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py）；合并后需重新固定并重跑。
 
 <a id="task-ebb201a6c982"></a>
 
@@ -389,7 +395,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -398,7 +404,7 @@
 
 执行记录：
 
-- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **failed**; 160.4s; log `09ec59c4e37b6c14eb71244d4e78e398ea18299a3a593fb53a8f6c4e3fef9a99`; error `OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
+- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **passed**; 457.4s; log `6b03d7741e309ebaa46a792aa9a1e7057627ab909c18aa70b093f1e991a4f19d`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
 
 <a id="task-53d4b7b93f49"></a>
 
