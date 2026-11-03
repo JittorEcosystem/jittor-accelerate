@@ -265,8 +265,16 @@ def record(backend, device, task, script, checkout, config, command, exit_code, 
         data['fallback_delta'] = fallback_delta
     if error:
         data['error'] = error
-        tail = [line for line in text.splitlines() if line.strip()]
-        if tail:
-            data['detail'] = tail[-1][:400]
+        lines = [line.strip() for line in text.splitlines() if line.strip()]
+        detail = ''
+        for line in reversed(lines):
+            match = re.match(r'^[A-Za-z_][\w.]*(Error|Exception):\s', line)
+            if match and not line.startswith('subprocess.'):
+                detail = line
+                break
+        if not detail and lines:
+            detail = lines[-1]
+        if detail:
+            data['detail'] = detail[:400]
     data.update({key: value for key, value in extra.items() if value is not None})
     return data

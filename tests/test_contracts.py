@@ -124,6 +124,66 @@ def test_declared_patch_must_be_complete_and_on_the_pinned_base(change):
     with pytest.raises(ValueError):validate(results,config)
 
 
+def parity_record(config, task='examples/nlp_example.py'):
+    return dict(task=task, device='cpu', backend_pair=['jittor', 'torch'],
+                upstream_commit=config['commit'], core_commit=config['core_commit'],
+                atol=1e-5, rtol=1e-4, status='passed', parameters=199, input_grad=True,
+                batch_sha256='a'*64, init_digest='b'*64,
+                candidate_artifact_sha256='c'*64, oracle_artifact_sha256='d'*64,
+                observations={'loss': dict(scale=0.7, abs_delta=5.9e-8, within=True),
+                              'grad/classifier.weight': dict(scale=1.0, abs_delta=4.7e-7, within=True)},
+                max_abs_delta=4.7e-7)
+
+
+def test_first_step_parity_makes_a_pinned_run_verified():
+    config=verify_sources()
+    results={'runs':[],'comparison':None,'examples':[example_record(config)],
+             'example_comparisons':[],'example_parity':[parity_record(config)]}
+    validate(results,config)
+    task=[item for item in tasks(config)[1:] if item['directory']=='examples/nlp_example.py'][0]
+    assert state(task,'CPU',results)=='verified'
+    for en in (False,True):
+        _,ledger=render(config,results,en)
+        assert ('Per-step parity' if en else '首步数值对拍') in ledger
+
+
+def test_parity_requires_a_passing_pinned_run_and_declared_tolerance():
+    config=verify_sources()
+    base={'runs':[],'comparison':None,'examples':[],'example_comparisons':[],'example_parity':[parity_record(config)]}
+    with pytest.raises(ValueError):validate(base,config)
+    base['examples']=[example_record(config)]
+    validate(base,config)
+    broken=deepcopy(base);broken['example_parity'][0]['observations']['loss']['abs_delta']=1.0;broken['example_parity'][0]['max_abs_delta']=1.0
+    with pytest.raises(ValueError):validate(broken,config)
+    broken=deepcopy(base);broken['example_parity'][0]['core_commit']='0'*40
+    with pytest.raises(ValueError):validate(broken,config)
+    broken=deepcopy(base);broken['example_parity'][0]['input_grad']=False
+    with pytest.raises(ValueError):validate(broken,config)
+
+
+def test_functional_state_parity_verifies_the_config_task():
+    config=verify_sources()
+    run=example_record(config);run.update(task='examples/config_yaml_templates',
+        script='examples/config_yaml_templates/run_me.py',
+        command=['accelerate','launch','examples/config_yaml_templates/run_me.py'])
+    item=dict(task='examples/config_yaml_templates',device='cpu',backend_pair=['jittor','torch'],
+              upstream_commit=config['commit'],core_commit=config['core_commit'],status='passed',
+              kind='functional-state',fields=['Device','Num processes'],
+              observations={'Device':dict(abs_delta=0.0,within=True),'Num processes':dict(abs_delta=0.0,within=True)},
+              candidate_output_sha256='a'*64,oracle_output_sha256='a'*64)
+    results={'runs':[],'comparison':None,'examples':[run],'example_comparisons':[],'example_parity':[item]}
+    validate(results,config)
+    task=[row for row in tasks(config)[1:] if row['directory']=='examples/config_yaml_templates'][0]
+    assert state(task,'CPU',results)=='verified'
+    for en in (False,True):
+        _,ledger=render(config,results,en)
+        assert ('Functional parity' if en else '功能对拍') in ledger
+    broken=deepcopy(results);broken['example_parity'][0]['observations']['Device']['within']=False
+    with pytest.raises(ValueError):validate(broken,config)
+    broken=deepcopy(results);broken['example_parity'][0]['oracle_output_sha256']='b'*64
+    with pytest.raises(ValueError):validate(broken,config)
+
+
 def records():
     config=verify_sources();step={'output':[[1.]],'loss':1.,'input_grad':[[1.,2.]],'parameter_grad':{'weight':[[1.,2.]],'bias':[1.]},'parameters':{'weight':[[.2,.3]],'bias':[.1]}}
     candidate=dict(measurement_sha256=measurement_hashes(),core_commit=config['core_commit'],backend='jittor',device='cpu',torch_file='candidate/torch',library_version=config['version'],upstream_commit=config['commit'],runtime_payload_digest=payload_digest(config),batch=1,width=2,dtype='float32',kind='example',case='offline-training',fallback_delta=0,steps=[deepcopy(step) for _ in range(3)],checkpoint_parameters=step['parameters'])
