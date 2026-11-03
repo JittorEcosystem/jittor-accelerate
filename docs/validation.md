@@ -197,7 +197,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -206,7 +206,7 @@
 
 执行记录：
 
-- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **failed**; 31.4s; log `d9a688a85260bf224e4c099d627fa403c6836a5ffe14c1c97c2cf57fce1997e5`; error `TypeError: type '_Sampler' is not subscriptable`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
+- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **passed**; 2399.0s; log `88d3db5201f33535a0a2220160fd2a8ea94ac4f9b5e34186f4ac49534a0b2d7f`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
 - `examples/by_feature/cross_validation.py` (torch, cpu, world_size 1, no): **passed**; 1778.9s; log `9b239dba0df883908c29c2fc6c49dfe29614109a3217ac5e7b5c7592983701e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
 
 <a id="task-86bf164d410a"></a>
@@ -315,7 +315,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -324,7 +324,13 @@
 
 执行记录：
 
-- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **failed**; 74.5s; log `5d1e741f1db884541e34aa2c7968fc7ac5bc6d6207c39430268f4c54f3d457bb`; error `KeyError: 'train_mode'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
+- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **passed**; 406.0s; log `cbc9f51b245e77978f7bb34d557b3244d07884e6334fb5ae7a66bf9956d01965`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18088（补丁：compat/torch/installers/tensor/method_api.py, compat/torch/installers/tensor/methods.py, compat/torch/optimizer_api.py, compat/torch/optimizer_state.py）；合并后需重新固定并重跑。
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18090（补丁：compat/torch/installers/tensor/method_api.py, compat/torch/installers/tensor/methods.py, compat/torch/optimizer_api.py, compat/torch/optimizer_state.py）；合并后需重新固定并重跑。
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18091（补丁：compat/torch/installers/tensor/method_api.py, compat/torch/installers/tensor/methods.py, compat/torch/optimizer_api.py, compat/torch/optimizer_state.py）；合并后需重新固定并重跑。
 
 <a id="task-49a7112ea6c8"></a>
 

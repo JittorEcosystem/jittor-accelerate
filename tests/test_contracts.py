@@ -103,6 +103,27 @@ def patched_record(config):
     return record
 
 
+def test_declared_patch_records_multiple_sources_and_the_source_commit():
+    config=verify_sources();record=example_record(config)
+    record['framework_patch']=dict(base_commit=config['core_commit'],
+        sources=['https://github.com/Jittor/jittor/pull/18087','https://github.com/Jittor/jittor/pull/18089'],
+        patched_from='be95f87fce45372ca601cfed515b6f00f4c23809',
+        files=[dict(path='compat/torch/installers/data.py',sha256='a'*64,base_sha256='b'*64,**{'from':'d'*40})],
+        manifest_sha256='c'*64)
+    results={'runs':[],'comparison':None,'examples':[record],'example_comparisons':[]}
+    validate(results,config)
+    task=[item for item in tasks(config)[1:] if item['directory']=='examples/nlp_example.py'][0]
+    assert state(task,'CPU',results)=='verified'
+    for en in (False,True):
+        _,ledger=render(config,results,en)
+        assert 'https://github.com/Jittor/jittor/pull/18087' in ledger
+        assert 'https://github.com/Jittor/jittor/pull/18089' in ledger
+    broken=deepcopy(results);broken['examples'][0]['framework_patch']['patched_from']='xyz'
+    with pytest.raises(ValueError):validate(broken,config)
+    broken=deepcopy(results);broken['examples'][0]['framework_patch']['sources']=[]
+    with pytest.raises(ValueError):validate(broken,config)
+
+
 def test_declared_patch_pass_is_verified_with_the_fix_named():
     config=verify_sources();results={'runs':[],'comparison':None,'examples':[patched_record(config)],'example_comparisons':[]}
     validate(results,config)
