@@ -179,7 +179,10 @@ def environment(backend, device, cache_root, report_dir, extra_paths=()):
     (site / 'sitecustomize.py').write_text(REPORT_SOURCE)
     env = dict(os.environ)
     env.pop('PYTHONPATH', None)
-    paths = [str(site), *[str(path) for path in extra_paths], os.environ.get('PYTHONPATH', '')]
+    extra = os.environ.get('JT_EXAMPLE_EXTRA_PATH', '')
+    extra_paths_from_env = [item for item in extra.split(os.pathsep) if item] if extra else []
+    paths = [str(site), *[str(path) for path in extra_paths], *extra_paths_from_env,
+             os.environ.get('PYTHONPATH', '')]
     env['PYTHONPATH'] = os.pathsep.join(path for path in paths if path)
     env['JT_EXAMPLE_REPORT_DIR'] = str(reports)
     env.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_DATASETS_OFFLINE='1',
@@ -283,6 +286,9 @@ def record(backend, device, task, script, checkout, config, command, exit_code, 
         data['error'] = error
         lines = [line.strip() for line in text.splitlines() if line.strip()]
         detail = ''
+        if exit_code == -9:
+            data['detail'] = 'execution exceeded the run timeout'
+            lines = []
         for line in reversed(lines):
             match = re.match(r'^[A-Za-z_][\w.]*(Error|Exception):\s', line)
             if match and not line.startswith('subprocess.'):
