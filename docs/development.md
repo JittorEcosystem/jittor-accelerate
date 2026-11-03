@@ -19,3 +19,5 @@ python tools/support_matrix.py --update
 ```
 
 支持行按官方实际任务目录分组；双语语义名称只在 `support/tasks.json` 维护，同目录的模型与脚本变体合并展示。本地训练对拍保留独立[验证记录](validation.md#offline-training)。
+
+任务按实施优先级排列：单测固定第一，其后以 `support/tasks.json` 的键顺序为准，同时用于支持页和验证页。新增任务须明确插入位置，依次考虑常用核心链路、主流扩展、分布式规模化、专项性能或小众集成，不按名称或验证状态自动排序。

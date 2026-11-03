@@ -2,7 +2,7 @@
 
 [中文](support.md) · [English](support.en.md)
 
-Click a device status for tested configurations and results.
+Click a device status for tested configurations and results. Ordered by recommended implementation priority; complete the tasks above first.
 
 [Testing](testing.en.md) · [Validation](validation.en.md) · [Official examples](upstream-guide.en.md)
 

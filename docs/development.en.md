@@ -19,3 +19,5 @@ python tools/support_matrix.py --update
 ```
 
 Support rows follow actual official task directories. Maintain semantic bilingual names in `support/tasks.json`; model and script variants stay in the same directory row. The local training comparison keeps its [validation record](validation.en.md#offline-training).
+
+Task order follows implementation priority: unit tests first, then the key order in `support/tasks.json` for both support and validation pages. Explicitly place new tasks by common workflows, mainstream extensions, distributed scaling, then specialist performance or integrations; do not alphabetize or sort by verification status.

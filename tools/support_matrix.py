@@ -20,7 +20,8 @@ def tasks(config):
     if set(names)!=set(groups):
         raise ValueError('Task names must exactly cover official example directories')
     result=[dict(id='unit-tests',en='Unit tests',zh='单测',paths=config['official_nodes'],url='testing')]
-    for key,paths in sorted(groups.items()):
+    for key in names:
+        paths=groups[key]
         title=names[key]
         if not isinstance(title,dict) or set(title)!={'zh','en'} or any(not isinstance(v,str) or not v.strip() or len(v)>100 or any(c in v for c in '\n|[]<>') for v in title.values()):
             raise ValueError('Tasks require concise bilingual semantic names')
@@ -60,8 +61,8 @@ def state(task,device,results):
 
 def render(config,results,en):
     validate(results,config);items=tasks(config);suffix='.en' if en else '';states={'unverified':'Unverified' if en else '未验证','partial':'Partially verified' if en else '部分验证','blocked':'Blocked' if en else '阻塞'}
-    support=[('# Function and device support' if en else '# 功能与芯片支持'),'','[中文](support.md) · [English](support.en.md)','',('Click a device status for tested configurations and results.' if en else '点击芯片状态查看已测配置与结果。'),'',(f'[Testing](testing{suffix}.md) · [Validation](validation{suffix}.md) · [Official examples](upstream-guide{suffix}.md)' if en else '[测试验收](testing.md) · [验证记录](validation.md) · [官方示例](upstream-guide.md)'),'',('| Task | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en else '| 任务 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |'),'|---|---|---|---|---|']
-    validation=[('# Validation records' if en else '# 验证记录'),'','[中文](validation.md) · [English](validation.en.md)','',(f'[Support](support{suffix}.md) · [Acceptance criteria](testing{suffix}.md#acceptance-criteria)' if en else '[功能支持](support.md) · [验收标准](testing.md#acceptance-criteria)'),'']
+    support=[('# Function and device support' if en else '# 功能与芯片支持'),'','[中文](support.md) · [English](support.en.md)','',('Click a device status for tested configurations and results. Ordered by recommended implementation priority; complete the tasks above first.' if en else '点击芯片状态查看已测配置与结果。按建议实施优先级排序，优先完成上方任务。'),'',(f'[Testing](testing{suffix}.md) · [Validation](validation{suffix}.md) · [Official examples](upstream-guide{suffix}.md)' if en else '[测试验收](testing.md) · [验证记录](validation.md) · [官方示例](upstream-guide.md)'),'',('| Task | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en else '| 任务 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |'),'|---|---|---|---|---|']
+    validation=[('# Validation records' if en else '# 验证记录'),'','[中文](validation.md) · [English](validation.en.md)','',('Ordered by recommended implementation priority; complete the tasks above first.' if en else '按建议实施优先级排序，优先完成上方任务。'),'',(f'[Support](support{suffix}.md) · [Acceptance criteria](testing{suffix}.md#acceptance-criteria)' if en else '[功能支持](support.md) · [验收标准](testing.md#acceptance-criteria)'),'']
     for task in items:
         title=task['en' if en else 'zh'];url=f'testing{suffix}.md' if task['url']=='testing' else task['url'];support.append('| ['+title+']('+url+') | '+' | '.join('['+states[state(task,d,results)]+'](validation'+suffix+'.md#'+task['id']+')' for d in ['CPU','CUDA','ROCm','Ascend'])+' |')
         validation += ['<a id="'+task['id']+'"></a>','',f'## {title}','',('| Device | Selected scope | Result | Evidence | Not covered |' if en else '| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |'),'|---|---|---|---|---|']

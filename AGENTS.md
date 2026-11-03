@@ -13,3 +13,5 @@
 - Keep bilingual semantic task names only in `support/tasks.json`. Each row has four device links to its stable validation section. Show representative selections and results there; keep acceptance rules in testing docs.
 - Local integration examples retain their own validation anchors and evidence, outside the official-example support table. Preserve actual selected test nodes, failed assertions and source identities when regrouping. Never promote an official directory from a local example result.
 - Run generated-page checks and template host regressions after changes; preserve upstream source snapshots and licenses in release archives.
+
+- Implementation priority: keep unit tests first; `support/tasks.json` key order is the sole manual order for the remaining tasks in both support and validation pages. Review priorities by common workflows, mainstream extensions, distributed scaling, then specialist performance/integrations. Explicitly place each new task; never sort alphabetically or by validation status. Keep states, evidence, grouping and anchors unchanged when reordering.

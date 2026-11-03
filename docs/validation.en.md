@@ -2,6 +2,8 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
+Ordered by recommended implementation priority; complete the tasks above first.
+
 [Support](support.en.md) · [Acceptance criteria](testing.en.md#acceptance-criteria)
 
 <a id="unit-tests"></a>

@@ -2,6 +2,8 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
+按建议实施优先级排序，优先完成上方任务。
+
 [功能支持](support.md) · [验收标准](testing.md#acceptance-criteria)
 
 <a id="unit-tests"></a>
