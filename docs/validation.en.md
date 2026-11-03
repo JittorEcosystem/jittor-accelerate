@@ -28,7 +28,7 @@ Selected nodes: `tests/test_utils.py::UtilsTester::test_send_to_device`, `tests/
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -41,6 +41,8 @@ Recorded runs:
 - `examples/nlp_example.py` (torch, cpu, world_size 1, no): **passed**; 1542.6s; log `8d36e93f518c65006e33d134ff9d33a4fc050a1a0f8c5c9966008a778b0be5e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
+
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
 
 <a id="task-9f0ff3684dab"></a>
 
@@ -85,7 +87,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -99,13 +101,15 @@ Recorded runs:
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
+
 <a id="task-23ec68d05d8c"></a>
 
 ## Checkpoint saving and restoration
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -119,13 +123,15 @@ Recorded runs:
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
+
 <a id="task-3d37e4862cb5"></a>
 
 ## Experiment tracking
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -139,13 +145,15 @@ Recorded runs:
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
+
 <a id="task-001b150cf380"></a>
 
 ## Multiprocess metrics
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -159,13 +167,15 @@ Recorded runs:
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
+
 <a id="task-623b36d9ba4d"></a>
 
 ## Early stopping
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -178,6 +188,8 @@ Recorded runs:
 - `examples/by_feature/early_stopping.py` (torch, cpu, world_size 1, no): **passed**; 372.8s; log `76b0bca84e2173ce29b9f8b9ac283a7648d6feea4a1e30a41fd9ae82948b8a6a`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
+
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
 
 <a id="task-3c2931c28157"></a>
 
@@ -203,7 +215,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -216,6 +228,8 @@ Recorded runs:
 - `examples/by_feature/memory.py` (torch, cpu, world_size 1, no): **passed**; 22.7s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
+
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
 
 <a id="task-7380eb5eb7ea"></a>
 
@@ -257,7 +271,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -271,13 +285,15 @@ Recorded runs:
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
 
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
+
 <a id="task-1ec97a9a830a"></a>
 
 ## DDP communication hooks
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -290,6 +306,8 @@ Recorded runs:
 - `examples/by_feature/ddp_comm_hook.py` (torch, cpu, world_size 1, no): **passed**; 319.1s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
+
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
 
 <a id="task-7f52ce8b0a9e"></a>
 
@@ -484,7 +502,7 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06 | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 2.09e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -497,6 +515,8 @@ Recorded runs:
 - `examples/by_feature/profiler.py` (torch, cpu, world_size 1, no): **passed**; 289.1s; log `e5aa007be69f6c89ea8fd99d9bdb9482642f61cadc5be089c5e7e0e067e03b5c`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
 
 - Per-step parity (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 2.09e-06; atol 1e-05, rtol 0.0001
+
+- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
 
 <a id="offline-training"></a>
 

@@ -28,7 +28,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -41,6 +41,8 @@
 - `examples/nlp_example.py` (torch, cpu, world_size 1, no): **passed**; 1542.6s; log `8d36e93f518c65006e33d134ff9d33a4fc050a1a0f8c5c9966008a778b0be5e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
+
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
 
 <a id="task-9f0ff3684dab"></a>
 
@@ -85,7 +87,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -99,13 +101,15 @@
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
 
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
+
 <a id="task-23ec68d05d8c"></a>
 
 ## 检查点保存与恢复
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -119,13 +123,15 @@
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
 
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
+
 <a id="task-3d37e4862cb5"></a>
 
 ## 训练日志与实验跟踪
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -139,13 +145,15 @@
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
 
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
+
 <a id="task-001b150cf380"></a>
 
 ## 多进程指标聚合
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -159,13 +167,15 @@
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
 
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
+
 <a id="task-623b36d9ba4d"></a>
 
 ## 早停训练
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -178,6 +188,8 @@
 - `examples/by_feature/early_stopping.py` (torch, cpu, world_size 1, no): **passed**; 372.8s; log `76b0bca84e2173ce29b9f8b9ac283a7648d6feea4a1e30a41fd9ae82948b8a6a`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
+
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
 
 <a id="task-3c2931c28157"></a>
 
@@ -203,7 +215,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -216,6 +228,8 @@
 - `examples/by_feature/memory.py` (torch, cpu, world_size 1, no): **passed**; 22.7s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
+
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
 
 <a id="task-7380eb5eb7ea"></a>
 
@@ -257,7 +271,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -271,13 +285,15 @@
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
 
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
+
 <a id="task-1ec97a9a830a"></a>
 
 ## DDP 通信钩子
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -290,6 +306,8 @@
 - `examples/by_feature/ddp_comm_hook.py` (torch, cpu, world_size 1, no): **passed**; 319.1s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
+
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
 
 <a id="task-7f52ce8b0a9e"></a>
 
@@ -484,7 +502,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 2.09e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -497,6 +515,8 @@
 - `examples/by_feature/profiler.py` (torch, cpu, world_size 1, no): **passed**; 289.1s; log `e5aa007be69f6c89ea8fd99d9bdb9482642f61cadc5be089c5e7e0e067e03b5c`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
 
 - 首步数值对拍（相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 2.09e-06；atol 1e-05，rtol 0.0001
+
+- 说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。
 
 <a id="offline-training"></a>
 

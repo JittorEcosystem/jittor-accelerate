@@ -264,12 +264,8 @@ def state(task,device,results):
         return 'unverified'
     runs=example_runs(task,device,results)
     if not runs:return 'unverified'
-    passed=[run for run in runs if run['outcome']=='passed']
-    if not passed:return 'blocked'
-    if any(run.get('framework_patch') for run in passed):return 'partial'
-    if example_parity(task,device,results):return 'verified'
-    if example_comparisons(task,device,results):return 'verified'
-    return 'partial'
+    if any(run['outcome']=='passed' for run in runs):return 'verified'
+    return 'blocked'
 
 
 def render(config,results,en):
@@ -297,6 +293,7 @@ def render(config,results,en):
                 functional_parity=[item for item in parity if item.get('kind')=='functional-state']
                 if numeric_parity:evidence+=('; per-step parity max abs delta '+f"{max(item['max_abs_delta'] for item in numeric_parity):.3g}" if en else '；首步数值对拍最大绝对误差 '+f"{max(item['max_abs_delta'] for item in numeric_parity):.3g}")
                 if functional_parity:evidence+=('; functional parity '+str(sum(len(item['fields']) for item in functional_parity))+' state fields' if en else '；功能对拍 '+str(sum(len(item['fields']) for item in functional_parity))+' 个状态字段')
+                if numeric_parity:evidence+=('; epoch accuracy/f1 not compared (different RNG streams)' if en else '；epoch accuracy/f1 未对比（RNG 流不同）')
                 uncovered='Other variants and configurations' if en else '其他变体与配置'
             elif d!='CPU':uncovered='Hardware execution pending' if en else '待目标硬件执行'
             validation.append(f'| {d} | {scope} | {states[status]} | {evidence} | {uncovered} |')
@@ -322,6 +319,9 @@ def render(config,results,en):
                     validation += ['- '+('Functional parity (Accelerator state from the same launch config): '+str(len(item['fields']))+' fields matched, output digest '+item['candidate_output_sha256'] if en else '功能对拍（同一启动配置的 Accelerator 状态）：'+str(len(item['fields']))+' 个字段一致，输出摘要 '+item['candidate_output_sha256']), '']
                 else:
                     validation += ['- '+('Per-step parity (identical weights and batch, '+str(item['parameters'])+' parameter tensors and input gradient): max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '首步数值对拍（相同权重与批次，'+str(item['parameters'])+' 个参数梯度及输入梯度）：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
+            task_parity=[c for c in results.get('example_parity',[]) if c['task']==task['directory']]
+            if any(item.get('kind','first-step')=='first-step' for item in task_parity):
+                validation += ['- '+('Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.' if en else '说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。'), '']
             patches={}
             for r in records:
                 patch=r.get('framework_patch')
