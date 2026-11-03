@@ -8,3 +8,8 @@
 - Run `python -m pytest -q` and `python tools/support_matrix.py` after changes. Record each physical device separately.
 - Use independent native PyTorch and Jittor interpreters, explicit CPU selection, and separate compilation caches. Serialize first JIT compilation.
 - Stage task files explicitly and commit with a concise English message.
+
+- Follow the vLLM support/validation template: one unit-test row first, then official example task directories. Never manufacture a directory from a script filename or add a row per model/device variant. Keep all discovered scripts assigned exactly once.
+- Keep bilingual semantic task names only in `support/tasks.json`. Each row has four device links to its stable validation section. Show representative selections and results there; keep acceptance rules in testing docs.
+- Local integration examples retain their own validation anchors and evidence, outside the official-example support table. Preserve actual selected test nodes, failed assertions and source identities when regrouping. Never promote an official directory from a local example result.
+- Run generated-page checks and template host regressions after changes; preserve upstream source snapshots and licenses in release archives.

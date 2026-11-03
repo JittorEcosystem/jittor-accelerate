@@ -17,3 +17,5 @@ CI 检查源码完整性、证据拒绝规则与文档一致性。首次 JIT 编
 python tools/record_results.py --candidate-tests "$STATE/official-jittor.json" --oracle-tests "$STATE/official-torch.json" --candidate-example "$STATE/candidate.json" --oracle-example "$STATE/oracle.json"
 python tools/support_matrix.py --update
 ```
+
+支持行按官方实际任务目录分组；双语语义名称只在 `support/tasks.json` 维护，同目录的模型与脚本变体合并展示。本地训练对拍保留独立[验证记录](validation.md#offline-training)。

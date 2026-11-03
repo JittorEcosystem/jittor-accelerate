@@ -1,0 +1,18 @@
+{
+  "examples": {
+    "zh": "视觉与文本训练入门",
+    "en": "Vision and text training basics"
+  },
+  "examples/by_feature": {
+    "zh": "训练功能：梯度累积、检查点与监控",
+    "en": "Training features: accumulation, checkpoints and monitoring"
+  },
+  "examples/fsdp2": {
+    "zh": "FSDP2 分片与多维并行训练",
+    "en": "FSDP2 sharding and multidimensional parallel training"
+  },
+  "examples/inference/distributed": {
+    "zh": "分布式图像、语音与多模态推理",
+    "en": "Distributed image, speech and multimodal inference"
+  }
+}

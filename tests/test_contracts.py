@@ -102,3 +102,47 @@ def test_recorded_framework_identity_cannot_be_relabelled():
     candidate=next(r for r in results['runs'] if r['backend']=='jittor')
     candidate['core_commit']='not-the-pinned-framework'
     with pytest.raises(ValueError):validate(results,config)
+
+
+def test_official_tasks_use_real_directories_and_cover_every_script():
+    config=verify_sources();rows=tasks(config)[1:]
+    assigned=[path for row in rows for path in row['paths']]
+    assert sorted(assigned)==sorted(config['examples'])
+    assert len(assigned)==len(set(assigned))
+    assert all('/tree/'+config['commit']+'/' in row['url'] for row in rows)
+    assert all(Path(path).is_relative_to(row['directory']) for row in rows for path in row['paths'])
+    assert all(any(Path(path).parent.as_posix()==row['directory'] for path in row['paths']) for row in rows)
+    assert not any(row['id']=='offline-training' for row in rows)
+    if config['library']=='accelerate':
+        assert {row['directory'] for row in rows}=={'examples','examples/by_feature','examples/fsdp2','examples/inference/distributed'}
+    else:
+        tune=next(row for row in rows if row['directory']=='python/ray/tune/examples')
+        assert len(tune['paths'])>20
+
+
+def test_template_four_links_and_preserved_local_comparison():
+    config=verify_sources();results=json.loads((ROOT/'support/results.json').read_text())
+    for en in (False,True):
+        support,ledger=render(config,results,en)
+        links=re.findall(r'validation(?:\.en)?\.md#([^)]*)',support)
+        anchors=re.findall(r'<a id="([^"]+)"></a>',ledger)
+        assert len(links)==4*len(tasks(config)) and set(links)<=set(anchors)
+        assert 'offline-training' not in support and 'id="offline-training"' in ledger
+        assert 'L3; max abs error=' in ledger
+        for item in results.get('limitations',[]):
+            assert item['node'] in ledger
+        for node in config['official_nodes']:
+            assert node in ledger
+        assert all(state(row,'CPU',results)=='unverified' for row in tasks(config)[1:])
+
+
+def test_missing_or_invented_task_names_fail(monkeypatch):
+    original=Path.read_text
+    def missing(path,*args,**kwargs):
+        value=original(path,*args,**kwargs)
+        if path==ROOT/'support/tasks.json':
+            names=json.loads(value);names.pop(next(iter(names)));return json.dumps(names)
+        return value
+    monkeypatch.setattr(Path,'read_text',missing)
+    with pytest.raises(ValueError,match='exactly cover'):
+        tasks(verify_sources())
