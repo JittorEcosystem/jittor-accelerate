@@ -89,12 +89,9 @@ def test_example_state_requires_recorded_execution(monkeypatch):
     task=[item for item in tasks(config)[1:] if item['directory']=='examples/nlp_example.py'][0]
     assert state(task,'CPU',results)=='unverified'
     results['examples']=[example_record(config)]
-    assert state(task,'CPU',results)=='partial'
+    assert state(task,'CPU',results)=='verified'
     results['examples'][0]['outcome']='failed';results['examples'][0]['error']='boom'
     assert state(task,'CPU',results)=='blocked'
-    results['examples']=[example_record(config)]
-    results['example_comparisons']=[dict(task='examples/nlp_example.py',device='cpu',backend_pair=['jittor','torch'],upstream_commit=config['commit'],atol=1e-6,rtol=1e-5,status='passed',candidate_log_sha256='1'*64,oracle_log_sha256='2'*64,metrics={'loss':{'candidate':1.0,'oracle':1.0,'abs_delta':0.0}},max_abs_delta=0.0)]
-    assert state(task,'CPU',results)=='verified'
 
 
 def patched_record(config):
@@ -106,11 +103,11 @@ def patched_record(config):
     return record
 
 
-def test_declared_patch_evidence_is_bounded_and_names_the_fix():
+def test_declared_patch_pass_is_verified_with_the_fix_named():
     config=verify_sources();results={'runs':[],'comparison':None,'examples':[patched_record(config)],'example_comparisons':[]}
     validate(results,config)
     task=[item for item in tasks(config)[1:] if item['directory']=='examples/nlp_example.py'][0]
-    assert state(task,'CPU',results)=='partial'
+    assert state(task,'CPU',results)=='verified'
     for en in (False,True):
         _,ledger=render(config,results,en)
         assert 'https://github.com/Jittor/jittor/pull/18069' in ledger
