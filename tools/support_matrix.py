@@ -12,13 +12,11 @@ EVIDENCE_DEVICES = ('CPU', 'CUDA', 'ROCm', 'Ascend')
 DISPLAY_DEVICES = ('CUDA', 'ROCm', 'Ascend')
 
 def tasks(config):
-    groups = {}
-    for path in config['examples']:
-        key=Path(path).parent.as_posix()
-        # Environment implementation and client/server variants form one task.
-        if key.startswith('rllib/examples/envs/'):
-            key='rllib/examples/envs'
-        groups.setdefault(key,[]).append(path)
+    from task_groups import GROUPS
+    assigned = [path for paths in GROUPS.values() for path in paths]
+    if len(assigned) != len(set(assigned)) or set(assigned) != set(config['examples']):
+        raise ValueError('Official examples require complete, unique semantic task classification')
+    groups = GROUPS
     names=json.loads((ROOT/'support/tasks.json').read_text())
     if set(names)!=set(groups):
         raise ValueError('Task names must exactly cover official example directories')
@@ -28,7 +26,7 @@ def tasks(config):
         title=names[key]
         if not isinstance(title,dict) or set(title)!={'zh','en'} or any(not isinstance(v,str) or not v.strip() or len(v)>100 or any(c in v for c in '\n|[]<>') for v in title.values()):
             raise ValueError('Tasks require concise bilingual semantic names')
-        result.append(dict(id='task-'+hashlib.sha256(key.encode()).hexdigest()[:12],en=title['en'],zh=title['zh'],paths=paths,directory=key,url=config['upstream']+'/tree/'+config['commit']+'/'+key))
+        result.append(dict(id='task-'+hashlib.sha256(key.encode()).hexdigest()[:12],en=title['en'],zh=title['zh'],paths=paths,directory=key,url=config['upstream']+('/blob/' if key in config['examples'] else '/tree/')+config['commit']+'/'+key))
     return result
 
 
@@ -80,7 +78,7 @@ def render(config,results,en):
         if task['id']=='unit-tests':
             validation += ['',('Selected nodes: ' if en else '选定节点：')+', '.join('`'+p+'`' for p in task['paths']),'']
         else:
-            validation += ['', '['+('Official example directory' if en else '官方示例目录')+']('+url+')', '']
+            validation += ['', '['+('Official example' if en else '官方示例')+']('+url+')', '']
         if task['id']=='unit-tests' and results.get('limitations'):
             for item in results['limitations']:
                 validation += ['- `'+item['node']+'`: ['+item['en' if en else 'zh']+']('+item['url']+')']

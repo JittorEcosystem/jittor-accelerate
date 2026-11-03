@@ -49,3 +49,10 @@ def test_accelerator_display_preserves_cpu_validation_records(en):
     rows=[line for line in support.splitlines() if line.startswith('| [')]
     assert all(len(re.findall(r'validation(?:\.en)?\.md#',row))==3 for row in rows)
     assert '| NVIDIA / CUDA | AMD / ROCm | Ascend |' in support
+
+
+def test_common_workflows_precede_specialized_features():
+    names=list(json.loads((ROOT/'support/tasks.json').read_text()))
+    assert names[:2]==['examples/nlp_example.py','examples/cv_example.py']
+    assert names.index('examples/by_feature/gradient_accumulation.py') < names.index('examples/fsdp2/fsdp2_fp8.py')
+    assert names[-1]=='examples/by_feature/profiler.py'

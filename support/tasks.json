@@ -1,18 +1,106 @@
 {
-  "examples": {
-    "zh": "视觉与文本训练入门",
-    "en": "Vision and text training basics"
+  "examples/nlp_example.py": {
+    "zh": "文本分类训练入门",
+    "en": "Text classification training"
   },
-  "examples/by_feature": {
-    "zh": "训练功能：梯度累积、检查点与监控",
-    "en": "Training features: accumulation, checkpoints and monitoring"
+  "examples/cv_example.py": {
+    "zh": "图像分类训练入门",
+    "en": "Image classification training"
   },
-  "examples/fsdp2": {
-    "zh": "FSDP2 分片与多维并行训练",
-    "en": "FSDP2 sharding and multidimensional parallel training"
+  "examples/config_yaml_templates": {
+    "zh": "训练启动配置",
+    "en": "Training launch configuration"
   },
-  "examples/inference/distributed": {
-    "zh": "分布式图像、语音与多模态推理",
-    "en": "Distributed image, speech and multimodal inference"
+  "examples/by_feature/gradient_accumulation.py": {
+    "zh": "梯度累积",
+    "en": "Gradient accumulation"
+  },
+  "examples/by_feature/checkpointing.py": {
+    "zh": "检查点保存与恢复",
+    "en": "Checkpoint saving and restoration"
+  },
+  "examples/by_feature/tracking.py": {
+    "zh": "训练日志与实验跟踪",
+    "en": "Experiment tracking"
+  },
+  "examples/by_feature/multi_process_metrics.py": {
+    "zh": "多进程指标聚合",
+    "en": "Multiprocess metrics"
+  },
+  "examples/by_feature/early_stopping.py": {
+    "zh": "早停训练",
+    "en": "Early stopping"
+  },
+  "examples/by_feature/cross_validation.py": {
+    "zh": "交叉验证",
+    "en": "Cross-validation"
+  },
+  "examples/by_feature/memory.py": {
+    "zh": "自适应批大小与显存管理",
+    "en": "Adaptive batch sizing and memory management"
+  },
+  "examples/by_feature/deepspeed_with_config_support.py": {
+    "zh": "DeepSpeed 配置训练",
+    "en": "DeepSpeed configured training"
+  },
+  "examples/by_feature/fsdp_with_peak_mem_tracking.py": {
+    "zh": "FSDP 分片与峰值显存跟踪",
+    "en": "FSDP training and peak memory tracking"
+  },
+  "examples/by_feature/local_sgd.py": {
+    "zh": "Local SGD 训练",
+    "en": "Local SGD training"
+  },
+  "examples/by_feature/ddp_comm_hook.py": {
+    "zh": "DDP 通信钩子",
+    "en": "DDP communication hooks"
+  },
+  "examples/by_feature/schedule_free.py": {
+    "zh": "免调度优化器训练",
+    "en": "Schedule-free optimization"
+  },
+  "examples/fsdp2/nd_parallel.py": {
+    "zh": "FSDP2 多维并行训练",
+    "en": "FSDP2 multidimensional parallel training"
+  },
+  "examples/multigpu_remote_launcher.py": {
+    "zh": "多机多卡远程启动",
+    "en": "Remote multi-GPU launch"
+  },
+  "examples/by_feature/megatron_lm_gpt_pretraining.py": {
+    "zh": "Megatron GPT 预训练",
+    "en": "Megatron GPT pretraining"
+  },
+  "examples/inference/distributed/phi2.py": {
+    "zh": "分布式文本生成",
+    "en": "Distributed text generation"
+  },
+  "examples/inference/distributed/distributed_image_generation.py": {
+    "zh": "分布式图像生成",
+    "en": "Distributed image generation"
+  },
+  "examples/inference/distributed/distributed_speech_generation.py": {
+    "zh": "分布式语音生成",
+    "en": "Distributed speech generation"
+  },
+  "examples/inference/distributed/florence2.py": {
+    "zh": "分布式图像理解",
+    "en": "Distributed image understanding"
+  },
+  "examples/inference/distributed/llava_next_video.py": {
+    "zh": "分布式视频理解",
+    "en": "Distributed video understanding"
+  },
+  "examples/inference/pippy": {
+    "zh": "流水线并行推理",
+    "en": "Pipeline-parallel inference"
+  },
+  "examples/fsdp2/fsdp2_fp8.py": {
+    "zh": "FSDP2 FP8 训练",
+    "en": "FSDP2 FP8 training"
+  },
+  "examples/by_feature/profiler.py": {
+    "zh": "训练性能剖析",
+    "en": "Training profiling"
   }
 }

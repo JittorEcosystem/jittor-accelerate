@@ -9,7 +9,7 @@
 - Use independent native PyTorch and Jittor interpreters, explicit CPU selection, and separate compilation caches. Serialize first JIT compilation.
 - Stage task files explicitly and commit with a concise English message.
 
-- Follow the vLLM support/validation template: one unit-test row first, then official example task directories. Never manufacture a directory from a script filename or add a row per model/device variant. Keep all discovered scripts assigned exactly once.
+- Follow the vLLM support/validation template: one unit-test row first, then semantic official example tasks (real directories or representative files for flat layouts). Never manufacture a directory from a script filename or add a row per model/device variant. Keep all discovered scripts assigned exactly once.
 - Keep bilingual semantic task names only in `support/tasks.json`. Each row has three accelerator links to its stable validation section. Show representative selections and results there; keep acceptance rules in testing docs.
 - Local integration examples retain their own validation anchors and evidence, outside the official-example support table. Preserve actual selected test nodes, failed assertions and source identities when regrouping. Never promote an official directory from a local example result.
 - Run generated-page checks and template host regressions after changes; preserve upstream source snapshots and licenses in release archives.
@@ -19,3 +19,5 @@
 - Display and evidence devices are separate: support pages show CUDA, ROCm and Ascend; validation records, scopes and runners retain CPU. CPU is an internal regression/numerical reference path, not a per-example prerequisite for accelerator acceptance. Compare directly with independent native PyTorch on the same accelerator, preserving numerical, gradient, device-placement and zero-fallback criteria.
 
 - Validation pages show a CPU row only when that task has a recorded CPU selection, state or run. Omit empty CPU placeholders; preserve recorded CPU tests and comparisons.
+
+- Collection folders such as `examples/by_feature` are not tasks. Review each semantic feature; flat scripts use a real representative file, with same-task model/launcher variants grouped in `tools/task_groups.py`. Reject new unclassified source entries.

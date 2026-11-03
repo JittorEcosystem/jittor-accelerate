@@ -22,21 +22,9 @@
 - `tests/test_utils.py::UtilsTester::test_pad_across_processes`: [嵌套张量尚不具备完整 Tensor 身份（KI-COMPAT-003）](https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/agent/manuals/known-issues.md#ki-compat-003-a-nested-tensor-is-not-a-tensor)
 - `tests/test_utils.py::UtilsTester::test_convert_to_fp32`: [torch.compile(fullgraph=True) 尚未实现](https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/compat/torch/installers/compiler.py#L48)
 
-<a id="task-c590b3c924c3"></a>
+<a id="task-7e6f9886bced"></a>
 
-## 视觉与文本训练入门
-
-| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
-|---|---|---|---|---|
-| CUDA | — | 未验证 | — | 待目标硬件执行 |
-| ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
-
-[官方示例目录](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f/examples)
-
-<a id="task-db8920da274b"></a>
-
-## 训练功能：梯度累积、检查点与监控
+## 文本分类训练入门
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
@@ -44,23 +32,11 @@
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
-[官方示例目录](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature)
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/nlp_example.py)
 
-<a id="task-8a9af59ca804"></a>
+<a id="task-9f0ff3684dab"></a>
 
-## FSDP2 分片与多维并行训练
-
-| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
-|---|---|---|---|---|
-| CUDA | — | 未验证 | — | 待目标硬件执行 |
-| ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
-
-[官方示例目录](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f/examples/fsdp2)
-
-<a id="task-1344babb34cd"></a>
-
-## 分布式图像、语音与多模态推理
+## 图像分类训练入门
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
@@ -68,7 +44,295 @@
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
-[官方示例目录](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f/examples/inference/distributed)
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/cv_example.py)
+
+<a id="task-ebb201a6c982"></a>
+
+## 训练启动配置
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f/examples/config_yaml_templates)
+
+<a id="task-4d78c33f6365"></a>
+
+## 梯度累积
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/gradient_accumulation.py)
+
+<a id="task-23ec68d05d8c"></a>
+
+## 检查点保存与恢复
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/checkpointing.py)
+
+<a id="task-3d37e4862cb5"></a>
+
+## 训练日志与实验跟踪
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/tracking.py)
+
+<a id="task-001b150cf380"></a>
+
+## 多进程指标聚合
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/multi_process_metrics.py)
+
+<a id="task-623b36d9ba4d"></a>
+
+## 早停训练
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/early_stopping.py)
+
+<a id="task-3c2931c28157"></a>
+
+## 交叉验证
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/cross_validation.py)
+
+<a id="task-86bf164d410a"></a>
+
+## 自适应批大小与显存管理
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/memory.py)
+
+<a id="task-7380eb5eb7ea"></a>
+
+## DeepSpeed 配置训练
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/deepspeed_with_config_support.py)
+
+<a id="task-2b5614e83908"></a>
+
+## FSDP 分片与峰值显存跟踪
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/fsdp_with_peak_mem_tracking.py)
+
+<a id="task-4c87855a4d6a"></a>
+
+## Local SGD 训练
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/local_sgd.py)
+
+<a id="task-1ec97a9a830a"></a>
+
+## DDP 通信钩子
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/ddp_comm_hook.py)
+
+<a id="task-7f52ce8b0a9e"></a>
+
+## 免调度优化器训练
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/schedule_free.py)
+
+<a id="task-49a7112ea6c8"></a>
+
+## FSDP2 多维并行训练
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/fsdp2/nd_parallel.py)
+
+<a id="task-0344e22be5da"></a>
+
+## 多机多卡远程启动
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/multigpu_remote_launcher.py)
+
+<a id="task-4679193ca76a"></a>
+
+## Megatron GPT 预训练
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/megatron_lm_gpt_pretraining.py)
+
+<a id="task-a1961a4bd7da"></a>
+
+## 分布式文本生成
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/inference/distributed/phi2.py)
+
+<a id="task-53d4b7b93f49"></a>
+
+## 分布式图像生成
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/inference/distributed/distributed_image_generation.py)
+
+<a id="task-464ec7825ae2"></a>
+
+## 分布式语音生成
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/inference/distributed/distributed_speech_generation.py)
+
+<a id="task-a795cb3d2f46"></a>
+
+## 分布式图像理解
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/inference/distributed/florence2.py)
+
+<a id="task-e740c0a25ef2"></a>
+
+## 分布式视频理解
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/inference/distributed/llava_next_video.py)
+
+<a id="task-08407fa1e6f4"></a>
+
+## 流水线并行推理
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f/examples/inference/pippy)
+
+<a id="task-f8a0ebb425bf"></a>
+
+## FSDP2 FP8 训练
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/fsdp2/fsdp2_fp8.py)
+
+<a id="task-379971ccd6ab"></a>
+
+## 训练性能剖析
+
+| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
+|---|---|---|---|---|
+| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| ROCm | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | — | 未验证 | — | 待目标硬件执行 |
+
+[官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/profiler.py)
 
 <a id="offline-training"></a>
 

@@ -104,20 +104,24 @@ def test_recorded_framework_identity_cannot_be_relabelled():
     with pytest.raises(ValueError):validate(results,config)
 
 
-def test_official_tasks_use_real_directories_and_cover_every_script():
+def test_official_tasks_use_real_sources_and_cover_every_script():
     config=verify_sources();rows=tasks(config)[1:]
     assigned=[path for row in rows for path in row['paths']]
     assert sorted(assigned)==sorted(config['examples'])
     assert len(assigned)==len(set(assigned))
-    assert all('/tree/'+config['commit']+'/' in row['url'] for row in rows)
-    assert all(Path(path).is_relative_to(row['directory']) for row in rows for path in row['paths'])
-    assert all(any(Path(path).parent.as_posix()==row['directory'] for path in row['paths']) for row in rows)
-    assert not any(row['id']=='offline-training' for row in rows)
-    if config['library']=='accelerate':
-        assert {row['directory'] for row in rows}=={'examples','examples/by_feature','examples/fsdp2','examples/inference/distributed'}
-    else:
-        tune=next(row for row in rows if row['directory']=='python/ray/tune/examples')
-        assert len(tune['paths'])>20
+    for row in rows:
+        key=row['directory']
+        if key in config['examples']:
+            assert '/blob/' in row['url'] and key in row['paths']
+        else:
+            assert '/tree/' in row['url'] and all(path.startswith(key+'/') for path in row['paths'])
+    groups={row['directory']:row['paths'] for row in rows}
+    assert len(groups['examples/by_feature/gradient_accumulation.py'])==3
+    assert len(groups['examples/nlp_example.py'])==2
+    assert 'examples/by_feature/checkpointing.py' in groups
+    changed=dict(config,examples=config['examples']+['examples/by_feature/new_algorithm.py'])
+    with pytest.raises(ValueError,match='classification'):
+        tasks(changed)
 
 
 def test_template_three_links_and_preserved_cpu_comparison():
@@ -156,3 +160,12 @@ def test_example_sections_omit_empty_cpu_rows(en):
         section=ledger.split('<a id="'+task['id']+'"></a>')[1].split('<a id="',1)[0]
         assert '| CPU |' not in section
     assert '| CPU |' in ledger.split('<a id="'+tasks(config)[1]['id']+'"></a>')[0]
+
+
+def test_module_level_pipeline_examples_are_included():
+    config=verify_sources()
+    examples=set(config['examples'])
+    assert {'examples/config_yaml_templates/run_me.py','examples/inference/pippy/llama.py',
+            'examples/inference/distributed/phi2.py'} <= examples
+    pipeline=next(t for t in tasks(config) if t.get('directory')=='examples/inference/pippy')
+    assert len(pipeline['paths'])==4
