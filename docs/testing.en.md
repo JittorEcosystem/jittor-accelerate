@@ -22,6 +22,8 @@ python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
 
 Independent native PyTorch runs of the same configuration are recorded with `--backend torch`; `tools/compare_examples.py` compares the end-of-epoch metrics found in both logs and `tools/record_example.py --comparison` writes the comparison. Unexecuted examples stay unverified; failed records keep both the error and the log digest.
 
+When an example must run on a declared patch, pass `--framework-patch <manifest.json>` to `run_example.py`. The manifest fixes the base core commit, the upstream fix pull request and the base and patched sha256 of every patched file; the runner verifies the base source and the installed framework before recording the manifest digest. Such passing records stay partially verified in the support table and name the pending Jittor pull request on the validation page; re-pin and rerun after that pull request merges.
+
 - `tests/test_utils.py::UtilsTester::test_send_to_device`
 - `tests/test_utils.py::UtilsTester::test_listify`
 - `tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling`

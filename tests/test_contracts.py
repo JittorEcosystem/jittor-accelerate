@@ -97,6 +97,33 @@ def test_example_state_requires_recorded_execution(monkeypatch):
     assert state(task,'CPU',results)=='verified'
 
 
+def patched_record(config):
+    record=example_record(config)
+    record['framework_patch']=dict(base_commit=config['core_commit'],
+        source='https://github.com/Jittor/jittor/pull/18069',
+        files=[dict(path='compat/torch/installers/compiler.py',sha256='a'*64,base_sha256='b'*64)],
+        manifest_sha256='c'*64)
+    return record
+
+
+def test_declared_patch_evidence_is_bounded_and_names_the_fix():
+    config=verify_sources();results={'runs':[],'comparison':None,'examples':[patched_record(config)],'example_comparisons':[]}
+    validate(results,config)
+    task=[item for item in tasks(config)[1:] if item['directory']=='examples/nlp_example.py'][0]
+    assert state(task,'CPU',results)=='partial'
+    for en in (False,True):
+        _,ledger=render(config,results,en)
+        assert 'https://github.com/Jittor/jittor/pull/18069' in ledger
+
+
+@pytest.mark.parametrize('change',[dict(base_commit='0'*40),dict(source='https://example.com/fix'),
+                                   dict(manifest_sha256='0'),dict(files=[])])
+def test_declared_patch_must_be_complete_and_on_the_pinned_base(change):
+    config=verify_sources();record=patched_record(config);record['framework_patch'].update(change)
+    results={'runs':[],'comparison':None,'examples':[record],'example_comparisons':[]}
+    with pytest.raises(ValueError):validate(results,config)
+
+
 def records():
     config=verify_sources();step={'output':[[1.]],'loss':1.,'input_grad':[[1.,2.]],'parameter_grad':{'weight':[[1.,2.]],'bias':[1.]},'parameters':{'weight':[[.2,.3]],'bias':[.1]}}
     candidate=dict(measurement_sha256=measurement_hashes(),core_commit=config['core_commit'],backend='jittor',device='cpu',torch_file='candidate/torch',library_version=config['version'],upstream_commit=config['commit'],runtime_payload_digest=payload_digest(config),batch=1,width=2,dtype='float32',kind='example',case='offline-training',fallback_delta=0,steps=[deepcopy(step) for _ in range(3)],checkpoint_parameters=step['parameters'])

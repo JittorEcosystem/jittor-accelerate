@@ -28,7 +28,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -37,7 +37,10 @@
 
 执行记录：
 
-- `examples/nlp_example.py` (jittor, cpu, world_size 1, no): **failed**; 2.4s; log `98e745df41a7cf7b0b8e01ceede506fb31faa3ae08d69d3689b316b7580f4569`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
+- `examples/nlp_example.py` (jittor, cpu, world_size 1, no): **passed**; 1748.0s; log `c968e6a8aa21104db44313780a32c75901d85c72bcbfaa5d6249c7ecd2f13493`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
+- `examples/nlp_example.py` (torch, cpu, world_size 1, no): **passed**; 1032.3s; log `92ec26dc2ab96f4e5ec5175fea428b80d575eb8c70f8a1d1a0fd6dc0e8c7b644`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-9f0ff3684dab"></a>
 
@@ -54,7 +57,9 @@
 
 执行记录：
 
-- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 61.8s; log `6c7a91de4af1451be9c7d28950b7b18ae2d9d3a87fd6247be5e9e15d86beb4ab`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/beans --cpu --mixed_precision no`
+- `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 93.4s; log `c9200782a0721e32e166b541a5379a95275fb0903bf434fc8f466c185342a14c`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/cv_example.py', '--data_dir', '/home/yizhang/.local/state/jittor-accelerate/extras/beans', '--cpu'`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/beans --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-ebb201a6c982"></a>
 
@@ -62,7 +67,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -71,7 +76,10 @@
 
 执行记录：
 
-- `examples/config_yaml_templates/run_me.py` (jittor, cpu, world_size 1, no): **failed**; 58.8s; log `76a2b1fb32cc1c458a145c467809aefd3ef488cf754e3df9873a4c08cf69eab9`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
+- `examples/config_yaml_templates/run_me.py` (jittor, cpu, world_size 1, no): **passed**; 6.0s; log `c6b2fdd08e6a21e0da27af73b4bb51a0367ecbdf001e38aa1eed5085f4892b3c`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
+- `examples/config_yaml_templates/run_me.py` (torch, cpu, world_size 1, no): **passed**; 296.7s; log `0d4763dbadc8fbbb2f91c5862c285f98f42098ce039c5ce3d9f9e7bc9d731c86`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-4d78c33f6365"></a>
 
@@ -79,7 +87,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -88,8 +96,10 @@
 
 执行记录：
 
-- `examples/by_feature/gradient_accumulation.py` (jittor, cpu, world_size 1, no): **failed**; 322.1s; log `26c8dd7207ee14c77ac0ca9a1d096630d8d0c4c1e10ce44b5600fd889826676c`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
-- `examples/by_feature/gradient_accumulation.py` (torch, cpu, world_size 1, no): **passed**; 1699.4s; log `3c1707efa39b17cd51b584813c10daf82bc81f37ae791118c2f7d8736b3aaf1f`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
+- `examples/by_feature/gradient_accumulation.py` (jittor, cpu, world_size 1, no): **passed**; 45.1s; log `7b5cd3e769d924d5efb369e62851174f934c7d84922e667b97f554ef7b63e74a`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
+- `examples/by_feature/gradient_accumulation.py` (torch, cpu, world_size 1, no): **passed**; 26.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-23ec68d05d8c"></a>
 
@@ -97,7 +107,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -106,7 +116,10 @@
 
 执行记录：
 
-- `examples/by_feature/checkpointing.py` (jittor, cpu, world_size 1, no): **failed**; 1.6s; log `78b648eaa115fc706466e0186219a57c0f7b7c31d21da1387ec03b01f072198b`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
+- `examples/by_feature/checkpointing.py` (jittor, cpu, world_size 1, no): **passed**; 232.9s; log `2b79fc3a395808bef7c6bc5d957f050df08301e710c1d5b1d5c3686fdb4d90a0`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
+- `examples/by_feature/checkpointing.py` (torch, cpu, world_size 1, no): **passed**; 276.7s; log `c243077a0588c74af616ff42e676a246b174fe6c044a605e3c28df3f3121180b`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-3d37e4862cb5"></a>
 
@@ -114,7 +127,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -123,7 +136,10 @@
 
 执行记录：
 
-- `examples/by_feature/tracking.py` (jittor, cpu, world_size 1, no): **failed**; 1.6s; log `529e89a146313798070626fc7c98194d6a9d5a2812bac0128c38db5a5595ae4e`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
+- `examples/by_feature/tracking.py` (jittor, cpu, world_size 1, no): **passed**; 199.3s; log `5539d7a137d3c644c9dc63ad328e5ca61ca6786cb9922ce3fe519a7c7c1b0839`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
+- `examples/by_feature/tracking.py` (torch, cpu, world_size 1, no): **passed**; 78.3s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-001b150cf380"></a>
 
@@ -131,7 +147,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -140,7 +156,10 @@
 
 执行记录：
 
-- `examples/by_feature/multi_process_metrics.py` (jittor, cpu, world_size 1, no): **failed**; 1.6s; log `428539e9eeefc02c7e195b270e7550dfaea17ad488031ca0f75fb3ea224648db`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
+- `examples/by_feature/multi_process_metrics.py` (jittor, cpu, world_size 1, no): **passed**; 45.8s; log `68adbf7bf9dee4dd4ef3fe4459c02bd6885aabe4a7ee9f9934fe82edd1ee18e5`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
+- `examples/by_feature/multi_process_metrics.py` (torch, cpu, world_size 1, no): **passed**; 273.1s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-623b36d9ba4d"></a>
 
@@ -148,7 +167,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -157,7 +176,10 @@
 
 执行记录：
 
-- `examples/by_feature/early_stopping.py` (jittor, cpu, world_size 1, no): **failed**; 1.6s; log `cf222ac356dd70d42ce073b535618f755c625c64238186e113de0da6961202cb`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
+- `examples/by_feature/early_stopping.py` (jittor, cpu, world_size 1, no): **passed**; 332.1s; log `e662bcb49f541fa4766cedc9eeec8610c665212ab9c1734a2e3148764fb761ad`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
+- `examples/by_feature/early_stopping.py` (torch, cpu, world_size 1, no): **passed**; 381.5s; log `7640997e5fe79e29c396d3466aa13278d0827cab9646e9c7922f047014e85854`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-3c2931c28157"></a>
 
@@ -165,7 +187,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -174,7 +196,10 @@
 
 执行记录：
 
-- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **failed**; 1.6s; log `6eed1b08a4a563ec2aa6a6fdf90d12e5dc891c3277ab5167065a54acf87798d8`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
+- `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no): **passed**; 2798.1s; log `03678647a0876e1cf20a6770c4888ecedff5f8ec1ec8856353e21b5b17b0fdb7`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
+- `examples/by_feature/cross_validation.py` (torch, cpu, world_size 1, no): **passed**; 1778.9s; log `9b239dba0df883908c29c2fc6c49dfe29614109a3217ac5e7b5c7592983701e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-86bf164d410a"></a>
 
@@ -182,7 +207,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -191,7 +216,10 @@
 
 执行记录：
 
-- `examples/by_feature/memory.py` (jittor, cpu, world_size 1, no): **failed**; 58.9s; log `0386c224e238cfe111465b9ace84c0ca7035671a1a667a09694b07d66f17b7d3`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
+- `examples/by_feature/memory.py` (jittor, cpu, world_size 1, no): **passed**; 47.9s; log `e868769d73be8826ad2fad1440b24e6ef4bce6f6bc014bc4b6e889f5aa1558e4`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
+- `examples/by_feature/memory.py` (torch, cpu, world_size 1, no): **passed**; 26.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-7380eb5eb7ea"></a>
 
@@ -208,7 +236,9 @@
 
 执行记录：
 
-- `examples/by_feature/deepspeed_with_config_support.py` (jittor, cpu, world_size 1, no): **failed**; 2.9s; log `ae3e241c3c697614f4f67b8593a490a604f2a027571e386afe1bd081c811e432`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/deepspeed_with_config_support.py --cpu --mixed_precision no`
+- `examples/by_feature/deepspeed_with_config_support.py` (jittor, cpu, world_size 1, no): **failed**; 7.0s; log `b093bbdff39a7284118b1c18adf07d23c8c57d9192a4c5972bfe2aa7027990e7`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/deepspeed_with_config_support.py', '--cpu', '--mixed_precision', 'no']' returned non-ze`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/deepspeed_with_config_support.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-2b5614e83908"></a>
 
@@ -225,7 +255,9 @@
 
 执行记录：
 
-- `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cpu, world_size 1, no): **failed**; 2.9s; log `36b55f998927c7441cee7ab5eef65c3551c094c914812d6c449bcf7a03b17455`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --cpu --mixed_precision no`
+- `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cpu, world_size 1, no): **failed**; 6.1s; log `7dbc1cafe55ca97099904386809ee292a0f30988c4bbd4db3a26704e5771967e`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/fsdp_with_peak_mem_tracking.py', '--cpu', '--mixed_precision', 'no']' returned non-zero`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-4c87855a4d6a"></a>
 
@@ -233,7 +265,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -242,7 +274,10 @@
 
 执行记录：
 
-- `examples/by_feature/local_sgd.py` (jittor, cpu, world_size 1, no): **failed**; 2.7s; log `60589a33668d1e4603a91ce0b441eed2b52c47655a925fe7792da1ad0e64d4eb`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
+- `examples/by_feature/local_sgd.py` (jittor, cpu, world_size 1, no): **passed**; 45.5s; log `6ff260db4a214ff0a123a12c2235cd8892887a453a381e8cf04c45f8fb69094e`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
+- `examples/by_feature/local_sgd.py` (torch, cpu, world_size 1, no): **passed**; 27.2s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-1ec97a9a830a"></a>
 
@@ -250,7 +285,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -259,7 +294,10 @@
 
 执行记录：
 
-- `examples/by_feature/ddp_comm_hook.py` (jittor, cpu, world_size 1, no): **failed**; 2.7s; log `2e90a33cbb1ceaf7f7bf86bd2213faa522b3a0c1766c6612b7eb44858c6f8be4`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
+- `examples/by_feature/ddp_comm_hook.py` (jittor, cpu, world_size 1, no): **passed**; 45.6s; log `df672c50e853971b50b47c5805d8ce67d5e8cc856c4343b0f3f15cec36328bb0`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
+- `examples/by_feature/ddp_comm_hook.py` (torch, cpu, world_size 1, no): **passed**; 27.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-7f52ce8b0a9e"></a>
 
@@ -276,7 +314,9 @@
 
 执行记录：
 
-- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `81fbe15aa05ae81f297aa9f5f1ec5212dcf379e20d285e6aa67c7468ec3dc84f`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
+- `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no): **failed**; 9.4s; log `54b6bd8796661f12978789964a769b6307f2376abe6bb337f1f4b8fddbc58392`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/schedule_free.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 1`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-49a7112ea6c8"></a>
 
@@ -293,7 +333,9 @@
 
 执行记录：
 
-- `examples/fsdp2/nd_parallel.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `6ad69bcd3bfddc8a7ace86e7e72ed88d86271ebbcb663583b85b9c493d834093`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/nd_parallel.py --cpu --mixed_precision no`
+- `examples/fsdp2/nd_parallel.py` (jittor, cpu, world_size 1, no): **failed**; 6.0s; log `44cc4a62ad1dc76f8d602286150713bd097b03350288f272a9651f0acb33dfdf`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/fsdp2/nd_parallel.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 2.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/nd_parallel.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-0344e22be5da"></a>
 
@@ -310,7 +352,9 @@
 
 执行记录：
 
-- `examples/multigpu_remote_launcher.py` (jittor, cpu, world_size 1, no): **failed**; 48.2s; log `c1266d38f47685350ec4dc89b96c99e6277e6a633efedb6ceb13d0c74eec107f`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/multigpu_remote_launcher.py --cpu --mixed_precision no`
+- `examples/multigpu_remote_launcher.py` (jittor, cpu, world_size 1, no): **failed**; 2.7s; log `fdab64ac56fde35407f79ad3d7cc60259cf3d198337d66922ad4985fc0c5bfff`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/multigpu_remote_launcher.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 1`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/multigpu_remote_launcher.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-4679193ca76a"></a>
 
@@ -327,7 +371,9 @@
 
 执行记录：
 
-- `examples/by_feature/megatron_lm_gpt_pretraining.py` (jittor, cpu, world_size 1, no): **failed**; 48.2s; log `761100c79123e59aad375f1403362107e52ee7d396abe84e97b070cf7bbe0773`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/megatron_lm_gpt_pretraining.py --cpu --mixed_precision no`
+- `examples/by_feature/megatron_lm_gpt_pretraining.py` (jittor, cpu, world_size 1, no): **failed**; 208.7s; log `dd565c6b759bf04352ff572a37e88082b5e45564cd9a7cb447c8ed80af1b3aa0`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/by_feature/megatron_lm_gpt_pretraining.py', '--cpu', '--mixed_precision', 'no']' returned non-zero`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/megatron_lm_gpt_pretraining.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-a1961a4bd7da"></a>
 
@@ -344,7 +390,9 @@
 
 执行记录：
 
-- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **failed**; 3.0s; log `4b9d8640b8e324869861f6d211ab9a493b0e2e89896e81ac30265be19d31f9f4`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
+- `examples/inference/distributed/phi2.py` (jittor, cpu, world_size 1, no): **failed**; 197.5s; log `391982038027049ef0cce220c4e6436fd33b492be4acf6de033bafb3de911959`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/phi2.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/phi2.py`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-53d4b7b93f49"></a>
 
@@ -361,7 +409,9 @@
 
 执行记录：
 
-- `examples/inference/distributed/distributed_image_generation.py` (jittor, cpu, world_size 1, no): **failed**; 3.0s; log `593fc2274e2dcf272d23dc6e804796017f1697c51d8949ff9dd6a1884885a987`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_image_generation.py`
+- `examples/inference/distributed/distributed_image_generation.py` (jittor, cpu, world_size 1, no): **failed**; 3.5s; log `691fa69ef185a3b5e6d33b73895ce0389e2d8e830105414855490744db43bb9d`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/distributed_image_generation.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_image_generation.py`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-464ec7825ae2"></a>
 
@@ -378,7 +428,9 @@
 
 执行记录：
 
-- `examples/inference/distributed/distributed_speech_generation.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `282e1333130307bc600150284fb00d3c2ae6912bfeb20c469807656a5ba07717`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_speech_generation.py`
+- `examples/inference/distributed/distributed_speech_generation.py` (jittor, cpu, world_size 1, no): **failed**; 2.6s; log `f9768b6677811e72d7aaf2e039213d977887e53802120a661efda127dd544a87`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/distributed_speech_generation.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/distributed_speech_generation.py`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-a795cb3d2f46"></a>
 
@@ -395,7 +447,9 @@
 
 执行记录：
 
-- `examples/inference/distributed/florence2.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `c8821f657516bceabf415044f13ad79779f9936d82f3ae8f4758d5e6ff4dc6f3`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/florence2.py`
+- `examples/inference/distributed/florence2.py` (jittor, cpu, world_size 1, no): **failed**; 2.6s; log `5bc792ac8ac5ff0ea8f2e950f7cf6f1a7c4e2610d1c083e07a170b263b63b4d3`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/florence2.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/florence2.py`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-e740c0a25ef2"></a>
 
@@ -412,7 +466,9 @@
 
 执行记录：
 
-- `examples/inference/distributed/llava_next_video.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `39cd8ff9853f1d6895c2aadc3b08757ff28fd44d0feeec07c34206ef939701c3`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/llava_next_video.py`
+- `examples/inference/distributed/llava_next_video.py` (jittor, cpu, world_size 1, no): **failed**; 2.6s; log `b1f06a2e3a2d3c6968e9735319b3a4876892b25ce4d5b9a59f6f433b5ff8344f`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/llava_next_video.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/distributed/llava_next_video.py`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-08407fa1e6f4"></a>
 
@@ -429,7 +485,9 @@
 
 执行记录：
 
-- `examples/inference/pippy/bert.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `9483d7db590c2f83faf709f8777ae4bfafb0029a254466140fbaf73106f3c61c`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/pippy/bert.py`
+- `examples/inference/pippy/bert.py` (jittor, cpu, world_size 1, no): **failed**; 199.6s; log `7f6479e07b03bd0c6cec86c89ecc7dd8cce4371d9dc55807fa5b002a53b50963`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/pippy/bert.py']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/pippy/bert.py`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-f8a0ebb425bf"></a>
 
@@ -446,7 +504,9 @@
 
 执行记录：
 
-- `examples/fsdp2/fsdp2_fp8.py` (jittor, cpu, world_size 1, no): **failed**; 2.8s; log `e96685aa88bc73f80baa2498eb26f3cdb592febea0e6c6a1ee98a24b5fecd153`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/fsdp2_fp8.py --cpu --mixed_precision no`
+- `examples/fsdp2/fsdp2_fp8.py` (jittor, cpu, world_size 1, no): **failed**; 4.3s; log `785c17450e9e21a6c957672c9bba417a3f3976b7b6b9eb024a33542841e2f1ea`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/fsdp2/fsdp2_fp8.py', '--cpu', '--mixed_precision', 'no']' returned non-zero exit status 1.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/fsdp2_fp8.py --cpu --mixed_precision no`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="task-379971ccd6ab"></a>
 
@@ -454,7 +514,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 部分验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -463,7 +523,10 @@
 
 执行记录：
 
-- `examples/by_feature/profiler.py` (jittor, cpu, world_size 1, no): **failed**; 2.6s; log `4842c5209195c28e6c6b2588e7da1d53d83110e97613aeb96e147cc244298326`; error `ImportError: cannot import name 'GenerationMixin' from 'transformers.generation' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/transformers/generation/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
+- `examples/by_feature/profiler.py` (jittor, cpu, world_size 1, no): **passed**; 46.5s; log `57e6e2ddf6b4b643914f273a46c8409169f1e5e18c0bcc429ced1ddd8727c235`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
+- `examples/by_feature/profiler.py` (torch, cpu, world_size 1, no): **passed**; 34.7s; log `ac6601ab7fbb4c9e1827ff077ef73cfe45ef1afd984ede4579bee8198eaa9bc0`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18069（补丁：compat/torch/installers/compiler.py）；合并后需重新固定并重跑。
 
 <a id="offline-training"></a>
 
