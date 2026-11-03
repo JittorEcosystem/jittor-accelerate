@@ -11,6 +11,17 @@ python tools/run_upstream_tests.py --backend torch --output "$STATE/official-tor
 
 `--node` 可重复指定锁定的官方节点。默认节点如下。运行保留官方配置和 conftest，并校验安装包执行模块与上游提交的哈希。
 
+官方示例在固定提交的干净 checkout 中独立执行；记录包含固定来源、完整命令、日志摘要、实际设备放置与服务端 fallback 计数：
+
+```bash
+python tools/run_example.py --backend jittor --device cpu --task examples/nlp_example.py \
+  --checkout "$UPSTREAM" --cache-root "$STATE/jittor-cpu" \
+  --output "$STATE/runs/nlp-jittor.json" --log "$STATE/logs/nlp-jittor.log"
+python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
+```
+
+同一配置的独立原生 PyTorch 执行用 `--backend torch` 记录；`tools/compare_examples.py` 对比日志中的 epoch 指标，`tools/record_example.py --comparison` 写入对拍结果。未执行的示例保持未验证，失败记录同时保存错误与日志摘要。
+
 - `tests/test_utils.py::UtilsTester::test_send_to_device`
 - `tests/test_utils.py::UtilsTester::test_listify`
 - `tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling`

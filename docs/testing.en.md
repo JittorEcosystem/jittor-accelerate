@@ -11,6 +11,17 @@ python tools/run_upstream_tests.py --backend torch --output "$STATE/official-tor
 
 `--node` selects a locked official node and may be repeated. Default nodes are listed below. Official configuration and conftest files are retained; installed runtime module hashes must match the upstream pin.
 
+Official examples execute independently in a clean checkout of the pinned commit; records carry the pinned source, the complete command, the log digest, observed device placement and the server fallback count:
+
+```bash
+python tools/run_example.py --backend jittor --device cpu --task examples/nlp_example.py \
+  --checkout "$UPSTREAM" --cache-root "$STATE/jittor-cpu" \
+  --output "$STATE/runs/nlp-jittor.json" --log "$STATE/logs/nlp-jittor.log"
+python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
+```
+
+Independent native PyTorch runs of the same configuration are recorded with `--backend torch`; `tools/compare_examples.py` compares the end-of-epoch metrics found in both logs and `tools/record_example.py --comparison` writes the comparison. Unexecuted examples stay unverified; failed records keep both the error and the log digest.
+
 - `tests/test_utils.py::UtilsTester::test_send_to_device`
 - `tests/test_utils.py::UtilsTester::test_listify`
 - `tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling`

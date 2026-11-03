@@ -1,0 +1,221 @@
+"""Pinned official-example execution: identity, environment and evidence capture."""
+import hashlib
+import json
+import os
+import pathlib
+import re
+import subprocess
+import time
+
+from runtime import ROOT, lock
+
+REPORT_SOURCE = '''\
+import atexit
+import json
+import os
+import sys
+
+
+def _report():
+    directory = os.environ.get("JT_EXAMPLE_REPORT_DIR")
+    if not directory:
+        return
+    payload = {"pid": os.getpid(), "fallback": None, "jittor_version": None,
+               "jittor_file": None, "torch_version": None, "torch_file": None,
+               "cuda_available": None, "cuda_memory": None, "accelerator_device": None}
+    jittor = sys.modules.get("jittor")
+    if jittor is not None:
+        try:
+            payload["fallback"] = int(jittor.core.backend_fallback_count())
+            payload["jittor_version"] = jittor.__version__
+            payload["jittor_file"] = jittor.__file__
+        except Exception:
+            pass
+    torch = sys.modules.get("torch")
+    if torch is not None:
+        try:
+            payload["torch_version"] = torch.__version__
+            payload["torch_file"] = torch.__file__
+            payload["cuda_available"] = bool(torch.cuda.is_available())
+            if payload["cuda_available"]:
+                payload["cuda_memory"] = int(torch.cuda.max_memory_allocated())
+        except Exception:
+            pass
+    accelerate = sys.modules.get("accelerate")
+    if accelerate is not None:
+        try:
+            shared = getattr(getattr(accelerate.state, "AcceleratorState", None), "_shared_state", {}) or {}
+            device = shared.get("device")
+            payload["accelerator_device"] = str(device) if device is not None else None
+        except Exception:
+            pass
+    with open(os.path.join(directory, "%d.json" % os.getpid()), "w") as handle:
+        json.dump(payload, handle)
+
+
+atexit.register(_report)
+'''
+
+DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
+DEVICE_LINE = re.compile(r'^Device: (\w+)$', re.M)
+
+
+def checkout_identity(checkout):
+    """Require a clean checkout of the pinned upstream commit."""
+    checkout = pathlib.Path(checkout).resolve()
+    config = lock()
+    if not (checkout / 'examples').is_dir():
+        raise ValueError('Checkout does not contain official examples: ' + str(checkout))
+    head = subprocess.check_output(['git', '-C', str(checkout), 'rev-parse', 'HEAD'], text=True).strip()
+    if head != config['commit']:
+        raise ValueError('Checkout commit differs from the upstream pin')
+    dirty = subprocess.check_output(['git', '-C', str(checkout), 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
+    if dirty:
+        raise ValueError('Official checkout must be clean')
+    return checkout, config
+
+
+def script_digest(checkout, script):
+    path = (checkout / script).resolve()
+    if path != checkout and checkout not in path.parents:
+        raise ValueError('Example escapes the pinned checkout')
+    if not path.is_file():
+        raise ValueError('Missing official example: ' + script)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def core_commit():
+    source = pathlib.Path(os.environ.get('JITTOR_SOURCE_ROOT', pathlib.Path.home() / '.local/state/jittor-accelerate/jittor-source')).resolve()
+    if not (source / '.git').is_dir():
+        raise ValueError('JITTOR_SOURCE_ROOT must name the pinned Jittor source')
+    commit = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
+    dirty = subprocess.check_output(['git', '-C', str(source), 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
+    if dirty:
+        raise ValueError('Candidate requires the clean pinned Jittor source')
+    return commit
+
+
+def installed_version(python, library):
+    code = 'import importlib.metadata as m; print(m.version(%r))' % library
+    return subprocess.check_output([python, '-c', code], text=True).strip()
+
+
+def environment(backend, device, cache_root, report_dir, extra_paths=()):
+    """Build the child environment for one official example execution."""
+    if device not in DEVICES:
+        raise ValueError('Unknown device: ' + device)
+    report_dir = pathlib.Path(report_dir).resolve()
+    reports = report_dir / 'reports'
+    site = report_dir / 'site'
+    reports.mkdir(parents=True, exist_ok=True)
+    site.mkdir(parents=True, exist_ok=True)
+    (site / 'sitecustomize.py').write_text(REPORT_SOURCE)
+    env = dict(os.environ)
+    env.pop('PYTHONPATH', None)
+    paths = [str(site), *[str(path) for path in extra_paths], os.environ.get('PYTHONPATH', '')]
+    env['PYTHONPATH'] = os.pathsep.join(path for path in paths if path)
+    env['JT_EXAMPLE_REPORT_DIR'] = str(reports)
+    env.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_DATASETS_OFFLINE='1',
+               HF_EVALUATE_OFFLINE='1',
+               HF_HOME=str(pathlib.Path.home() / '.cache/huggingface'),
+               OMP_NUM_THREADS='8', OPENBLAS_NUM_THREADS='8', PYTHONUNBUFFERED='1')
+    if backend == 'jittor':
+        env.update(JITTOR_TORCH_SHIM='1', JITTOR_TORCH_KEEP_HOME='1',
+                   JITTOR_TORCH_SKIP_EXT_BUILD='1', JITTOR_HOME=str(cache_root))
+        if device == 'cpu':
+            env.update(JT_BACKEND='cpu', JT_USE_CUDA='0', use_cuda='0', JT_BUILD_USE_MPI='0',
+                       JT_BUILD_USE_NCCL='0', JT_BUILD_USE_MKL='0', JT_BUILD_USE_CUTT='0',
+                       JT_BUILD_NVCC_PATH='', nvcc_path='', JT_USE_PARALLEL_OP_COMPILER='0')
+        else:
+            env.update(JT_BACKEND='cuda', JT_USE_CUDA='1', use_cuda='1', JT_BUILD_USE_MPI='0',
+                       JT_BUILD_USE_NCCL='0', JT_BUILD_USE_CUTT='0', JT_USE_PARALLEL_OP_COMPILER='0')
+            cuda_home = pathlib.Path('/home/yizhang/envs/py311/lib/python3.11/site-packages/nvidia/cu13')
+            if cuda_home.is_dir():
+                env['LD_LIBRARY_PATH'] = str(cuda_home / 'lib') + (os.pathsep + env['LD_LIBRARY_PATH'] if env.get('LD_LIBRARY_PATH') else '')
+                env['CUDA_HOME'] = str(cuda_home)
+                env['JT_BUILD_NVCC_PATH'] = str(cuda_home / 'bin/nvcc')
+    else:
+        for name in ('JITTOR_TORCH_SHIM', 'JITTOR_HOME', 'JITTOR_TORCH_KEEP_HOME',
+                     'JITTOR_TORCH_SKIP_EXT_BUILD'):
+            env.pop(name, None)
+    return env
+
+
+def reports(directory):
+    return [json.loads(path.read_text()) for path in sorted(pathlib.Path(directory).glob('*.json'))]
+
+
+def placement(device, log_text, payloads):
+    """Device types actually observed, from Accelerator state or GPU allocations."""
+    reported = {match.lower() for match in DEVICE_LINE.findall(log_text)}
+    chosen = set()
+    for payload in payloads:
+        value = (payload.get('accelerator_device') or '').lower()
+        if value.startswith('cuda'):
+            chosen.add('cuda')
+        elif value.startswith(('npu', 'ascend')):
+            chosen.add('ascend')
+        elif value.startswith('rocm'):
+            chosen.add('rocm')
+        elif value.startswith('cpu'):
+            chosen.add('cpu')
+    if reported:
+        return sorted(reported)
+    if chosen:
+        return sorted(chosen)
+    if device == 'cpu':
+        return ['cpu']
+    if device == 'cuda' and any(payload.get('cuda_memory') for payload in payloads):
+        return ['cuda']
+    return []
+
+
+def classify(exit_code, backend, fallback_delta, device, placed):
+    if exit_code != 0:
+        return 'failed', 'process exited with %d' % exit_code
+    if backend == 'jittor' and fallback_delta != 0:
+        return 'failed', 'backend fallback delta %s' % fallback_delta
+    if not placed:
+        return 'failed', 'no accelerator placement was observed'
+    if device != 'cpu' and device not in placed:
+        return 'failed', 'observed placement %s does not include %s' % (','.join(placed), device)
+    return 'passed', ''
+
+
+def sha256(path):
+    return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+
+
+def execute(command, cwd, env, log_path, timeout):
+    log_path = pathlib.Path(log_path).resolve()
+    log_path.parent.mkdir(parents=True, exist_ok=True)
+    start = time.time()
+    with open(log_path, 'w') as handle:
+        completed = subprocess.run(command, cwd=str(cwd), env=env, stdout=handle,
+                                   stderr=subprocess.STDOUT, timeout=timeout)
+    return completed.returncode, time.time() - start, log_path
+
+
+def record(backend, device, task, script, checkout, config, command, exit_code, duration,
+           log_path, payloads, fallback_delta, core, world_size, precision, extra):
+    text = pathlib.Path(log_path).read_text(errors='replace')
+    placed = placement(device, text, payloads)
+    status, error = classify(exit_code, backend, fallback_delta, device, placed)
+    data = dict(task=task, script=script, backend=backend, device=device,
+                world_size=int(world_size), precision=precision, command=list(command),
+                exit_code=int(exit_code), outcome=status,
+                upstream_commit=config['commit'], library_version=config['version'],
+                script_sha256=script_digest(checkout, script), log_sha256=sha256(log_path),
+                log_path=str(log_path), duration_seconds=round(float(duration), 3),
+                hostname=os.environ.get('HOSTNAME') or os.uname().nodename,
+                placement=placed, reports=payloads)
+    if backend == 'jittor':
+        data['core_commit'] = core
+        data['fallback_delta'] = fallback_delta
+    if error:
+        data['error'] = error
+        tail = [line for line in text.splitlines() if line.strip()]
+        if tail:
+            data['detail'] = tail[-1][:400]
+    data.update({key: value for key, value in extra.items() if value is not None})
+    return data
