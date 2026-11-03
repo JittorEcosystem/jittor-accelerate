@@ -1,5 +1,6 @@
 """Pinned official-example execution: identity, environment and evidence capture."""
 import hashlib
+import importlib.metadata
 import json
 import os
 import pathlib
@@ -93,6 +94,56 @@ def core_commit():
     if dirty:
         raise ValueError('Candidate requires the clean pinned Jittor source')
     return commit
+
+
+def source_root():
+    source = pathlib.Path(os.environ.get('JITTOR_SOURCE_ROOT', pathlib.Path.home() / '.local/state/jittor-accelerate/jittor-source')).resolve()
+    if not (source / '.git').is_dir():
+        raise ValueError('JITTOR_SOURCE_ROOT must name the pinned Jittor source')
+    return source
+
+
+def patch_manifest(path, config):
+    """Validate a declared compat patch against the base source and the runtime.
+
+    A patch manifest states the upstream fix PR and the exact base/patched
+    digests of every framework file. The base source must still be the pinned
+    commit and its file bytes must match ``base_sha256``; the installed
+    framework must match the patched digest. The returned record makes the
+    deviation machine-checkable instead of claiming the pinned build.
+    """
+    manifest_path = pathlib.Path(path).expanduser().resolve()
+    raw = manifest_path.read_bytes()
+    data = json.loads(raw)
+    for key in ('base_commit', 'source', 'files'):
+        if key not in data:
+            raise ValueError('Patch manifest is missing ' + key)
+    if data['base_commit'] != config['core_commit']:
+        raise ValueError('Patch base commit differs from the pinned core commit')
+    if not re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', data['source']):
+        raise ValueError('Patch manifest must name the upstream fix pull request')
+    if not isinstance(data['files'], list) or not data['files']:
+        raise ValueError('Patch manifest must list the patched files')
+    source = source_root()
+    distribution = importlib.metadata.distribution('jittor')
+    seen = set()
+    files = []
+    for item in data['files']:
+        path_value = item.get('path')
+        if not path_value or path_value in seen:
+            raise ValueError('Patch manifest paths must be unique and non-empty')
+        seen.add(path_value)
+        installed = pathlib.Path(distribution.locate_file('jittor/' + path_value)).resolve()
+        original = (source / path_value).resolve()
+        if not installed.is_file() or not original.is_file():
+            raise ValueError('Patch manifest names a missing framework file: ' + path_value)
+        if sha256(original) != item.get('base_sha256'):
+            raise ValueError('Pinned framework file differs from the manifest base digest: ' + path_value)
+        if sha256(installed) != item.get('sha256'):
+            raise ValueError('Installed framework file differs from the declared patch: ' + path_value)
+        files.append(dict(path=path_value, sha256=item['sha256'], base_sha256=item['base_sha256']))
+    return dict(base_commit=data['base_commit'], source=data['source'], files=files,
+                manifest_sha256=hashlib.sha256(raw).hexdigest())
 
 
 def installed_version(python, library):

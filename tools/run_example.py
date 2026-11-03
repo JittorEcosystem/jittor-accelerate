@@ -34,6 +34,8 @@ def parse_args():
     parser.add_argument('--slurm-job-id')
     parser.add_argument('--gpu')
     parser.add_argument('--env', action='append', default=[], help='KEY=VALUE for the example process')
+    parser.add_argument('--framework-patch',
+                        help='Declared compat patch manifest (Jittor backend only)')
     parser.add_argument('script_args', nargs=argparse.REMAINDER)
     return parser.parse_args()
 
@@ -47,6 +49,11 @@ def main():
     core = er.core_commit() if args.backend == 'jittor' else None
     if core is not None and core != config['core_commit']:
         raise ValueError('Jittor source differs from the pinned core commit')
+    declared_patch = None
+    if args.framework_patch:
+        if args.backend != 'jittor':
+            raise ValueError('Declared framework patches apply to the Jittor backend only')
+        declared_patch = er.patch_manifest(args.framework_patch, config)
     if er.installed_version(args.python, config['library']) != config['version']:
         raise ValueError('Installed upstream library differs from the pin')
     out = external_output(args.output)
@@ -92,6 +99,8 @@ def main():
     fallback_delta = sum(fallbacks) if fallbacks else (-1 if args.backend == 'jittor' else None)
     extra = dict(slurm_job_id=args.slurm_job_id, gpu=args.gpu,
                  mixed_precision=args.mixed_precision, checkout=str(checkout), **extra_env)
+    if declared_patch is not None:
+        extra['framework_patch'] = declared_patch
     record = er.record(args.backend, args.device, args.task, script, checkout, config, command,
                        exit_code, duration, log, payloads, fallback_delta, core,
                        args.num_processes, args.mixed_precision, extra)

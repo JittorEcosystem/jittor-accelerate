@@ -22,6 +22,8 @@ python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
 
 同一配置的独立原生 PyTorch 执行用 `--backend torch` 记录；`tools/compare_examples.py` 对比日志中的 epoch 指标，`tools/record_example.py --comparison` 写入对拍结果。未执行的示例保持未验证，失败记录同时保存错误与日志摘要。
 
+当示例必须在已声明补丁上执行时，向 `run_example.py` 传入 `--framework-patch <manifest.json>`。清单固定基线核心提交、上游修复 PR 与每个补丁文件在基线与安装后的 sha256；运行器校验基线源码和已安装框架后，把清单摘要写入记录。此类通过记录在支持表中只记为部分验证，并在验证页注明待合并的 Jittor PR；核心 PR 合并后需重新固定并重跑。
+
 - `tests/test_utils.py::UtilsTester::test_send_to_device`
 - `tests/test_utils.py::UtilsTester::test_listify`
 - `tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling`

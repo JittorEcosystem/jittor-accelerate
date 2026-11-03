@@ -114,6 +114,28 @@ def validate_examples(results, config):
                 raise ValueError('Example fallback evidence missing')
             if run['outcome'] == 'passed' and run['fallback_delta'] != 0:
                 raise ValueError('Passing example requires zero backend fallback')
+            patch = run.get('framework_patch')
+            if patch is not None:
+                for key in ('base_commit', 'source', 'files', 'manifest_sha256'):
+                    if key not in patch:
+                        raise ValueError('Declared framework patch is missing ' + key)
+                if patch['base_commit'] != config['core_commit']:
+                    raise ValueError('Declared framework patch has a different base commit')
+                if not re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', patch['source']):
+                    raise ValueError('Declared framework patch must name the upstream fix pull request')
+                if not _digest(patch['manifest_sha256']):
+                    raise ValueError('Declared framework patch requires a manifest digest')
+                if not isinstance(patch['files'], list) or not patch['files']:
+                    raise ValueError('Declared framework patch must list patched files')
+                paths = set()
+                for item in patch['files']:
+                    if set(item) != {'path', 'sha256', 'base_sha256'}:
+                        raise ValueError('Declared framework patch file is incomplete')
+                    if not item['path'] or item['path'] in paths:
+                        raise ValueError('Declared framework patch paths must be unique and non-empty')
+                    paths.add(item['path'])
+                    if not _digest(item['sha256']) or not _digest(item['base_sha256']):
+                        raise ValueError('Declared framework patch requires base and patched digests')
         if run['device'] == 'cpu':
             if run['placement'] != ['cpu']:
                 raise ValueError('CPU example must report CPU placement')
@@ -162,9 +184,11 @@ def state(task,device,results):
         return 'unverified'
     runs=example_runs(task,device,results)
     if not runs:return 'unverified'
-    if example_comparisons(task,device,results) and any(run['outcome']=='passed' for run in runs):return 'verified'
-    if any(run['outcome']=='passed' for run in runs):return 'partial'
-    return 'blocked'
+    passed=[run for run in runs if run['outcome']=='passed']
+    if not passed:return 'blocked'
+    if any(run.get('framework_patch') for run in passed):return 'partial'
+    if example_comparisons(task,device,results):return 'verified'
+    return 'partial'
 
 
 def render(config,results,en):
@@ -207,6 +231,16 @@ def render(config,results,en):
                 validation += ['']
             for item in [c for c in results.get('example_comparisons',[]) if c['task']==task['directory']]:
                 validation += ['- '+('Native Torch comparison '+item['device']+': max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '原生 Torch 对拍 '+item['device']+'：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
+            patches={}
+            for r in records:
+                patch=r.get('framework_patch')
+                if patch:
+                    patches.setdefault(patch['source'],set()).update(item['path'] for item in patch['files'])
+            for source,paths in sorted(patches.items()):
+                if en:
+                    validation += ['- Bounded by pending Jittor fix '+source+' (patched: '+', '.join(sorted(paths))+'); re-pin and rerun after merge.', '']
+                else:
+                    validation += ['- 受限：依赖待合并的 Jittor 修复 '+source+'（补丁：'+', '.join(sorted(paths))+'）；合并后需重新固定并重跑。', '']
         if task['id']=='unit-tests' and results.get('limitations'):
             for item in results['limitations']:
                 validation += ['- `'+item['node']+'`: ['+item['en' if en else 'zh']+']('+item['url']+')']
