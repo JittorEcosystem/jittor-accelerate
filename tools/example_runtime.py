@@ -42,14 +42,24 @@ def _report():
                 payload["cuda_memory"] = int(torch.cuda.max_memory_allocated())
         except Exception:
             pass
+    jittor_state = sys.modules.get("jittor")
+    if jittor_state is not None:
+        try:
+            payload["jittor_use_cuda"] = int(jittor_state.flags.use_cuda)
+        except Exception:
+            pass
     accelerate = sys.modules.get("accelerate")
     if accelerate is not None:
         try:
-            shared = getattr(getattr(accelerate.state, "AcceleratorState", None), "_shared_state", {}) or {}
-            device = shared.get("device")
+            state_module = getattr(accelerate, "state", None) or sys.modules.get("accelerate.state")
+            state_class = getattr(state_module, "AcceleratorState", None)
+            shared = getattr(state_class, "_shared_state", None)
+            storage = getattr(shared, "_storage", shared)
+            device = storage.get("device") if isinstance(storage, dict) else None
             payload["accelerator_device"] = str(device) if device is not None else None
-        except Exception:
-            pass
+            payload["accelerator_state_keys"] = sorted(storage) if isinstance(storage, dict) else None
+        except Exception as error:
+            payload["accelerator_error"] = type(error).__name__ + ": " + str(error)
     with open(os.path.join(directory, "%d.json" % os.getpid()), "w") as handle:
         json.dump(payload, handle)
 
@@ -218,6 +228,8 @@ def reports(directory):
 def placement(device, log_text, payloads):
     """Device types actually observed, from Accelerator state or GPU allocations."""
     reported = {match.lower() for match in DEVICE_LINE.findall(log_text)}
+    if device == 'cuda' and re.search(r'^\[i [^\]]+device\.cc:\d+\] CUDA enabled\.$', log_text, re.M):
+        reported.add('cuda')
     chosen = set()
     for payload in payloads:
         value = (payload.get('accelerator_device') or '').lower()

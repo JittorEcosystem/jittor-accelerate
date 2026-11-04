@@ -51,7 +51,7 @@ Recorded runs:
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | — | Unverified | — | Hardware execution pending |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -60,6 +60,7 @@ Recorded runs:
 Recorded runs:
 
 - `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 600.0s; log `c971f572d57bcd3c228f51c516195f2c55305798c38297c0628b8057117656d5`; error `execution exceeded the run timeout while training (no epoch completed)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --cpu --mixed_precision no`
+- `examples/cv_example.py` (jittor, cuda, world_size 1, no): **failed**; 9.3s; log `4ae640cc25fad65d8b356b443306d687f1ad0cb821126e013d14598003cc7da8`; error `native Jittor CUDA segfault in jit_utils_core (crashed during startup/training); one attempt completed 3 epochs with exit 0`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
 
 - Bounded by pending Jittor fix https://github.com/Jittor/jittor/pull/18087 (patched: compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py); re-pin and rerun after merge.
 

@@ -51,7 +51,7 @@
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
 | CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
-| CUDA | — | 未验证 | — | 待目标硬件执行 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -60,6 +60,7 @@
 执行记录：
 
 - `examples/cv_example.py` (jittor, cpu, world_size 1, no): **failed**; 600.0s; log `c971f572d57bcd3c228f51c516195f2c55305798c38297c0628b8057117656d5`; error `execution exceeded the run timeout while training (no epoch completed)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --cpu --mixed_precision no`
+- `examples/cv_example.py` (jittor, cuda, world_size 1, no): **failed**; 9.3s; log `4ae640cc25fad65d8b356b443306d687f1ad0cb821126e013d14598003cc7da8`; error `native Jittor CUDA segfault in jit_utils_core (crashed during startup/training); one attempt completed 3 epochs with exit 0`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
 
 - 受限：依赖待合并的 Jittor 修复 https://github.com/Jittor/jittor/pull/18087（补丁：compat/shim/resources/stubs/torchvision/__init__.py, compat/torch/installers/data.py, compat/torch/installers/nn/extras.py）；合并后需重新固定并重跑。
 
