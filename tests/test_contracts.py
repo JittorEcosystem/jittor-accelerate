@@ -286,13 +286,13 @@ def test_official_tasks_use_real_sources_and_cover_every_script():
         tasks(changed)
 
 
-def test_template_three_links_and_preserved_cpu_comparison():
+def test_template_four_links_and_preserved_cpu_comparison():
     config=verify_sources();results=json.loads((ROOT/'support/results.json').read_text())
     for en in (False,True):
         support,ledger=render(config,results,en)
         links=re.findall(r'validation(?:\.en)?\.md#([^)]*)',support)
         anchors=re.findall(r'<a id="([^"]+)"></a>',ledger)
-        assert len(links)==3*len(tasks(config)) and set(links)<=set(anchors)
+        assert len(links)==4*len(tasks(config)) and set(links)<=set(anchors)
         assert 'offline-training' not in support and 'id="offline-training"' in ledger
         assert 'L3; max abs error=' in ledger
         for item in results.get('limitations',[]):
@@ -301,6 +301,24 @@ def test_template_three_links_and_preserved_cpu_comparison():
             assert node in ledger
         cuda_tasks={run['task'] for run in results.get('examples',[]) if run['device']=='cuda'}
         assert all((state(row,'CUDA',results)!='unverified')==(row['directory'] in cuda_tasks) for row in tasks(config)[1:])
+
+
+def test_support_page_shows_cpu_column_from_the_same_state():
+    config=verify_sources();results=json.loads((ROOT/'support/results.json').read_text())
+    labels={'verified':('已验证','Verified'),'blocked':('阻塞','Blocked'),
+            'partial':('部分验证','Partially verified'),'unverified':('未验证','Unverified')}
+    for en in (False,True):
+        support,_=render(config,results,en)
+        header=('| Task | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en
+                else '| 任务 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |')
+        assert header in support
+        for row in tasks(config):
+            title=row['en' if en else 'zh']
+            line=next(item for item in support.splitlines() if item.startswith('| [') and title in item)
+            cells=[cell.strip() for cell in line.strip('|').split('|')]
+            assert len(cells)==5
+            label=labels[state(row,'CPU',results)][1 if en else 0]
+            assert '['+label+']' in cells[1]
 
 
 def test_missing_or_invented_task_names_fail(monkeypatch):
