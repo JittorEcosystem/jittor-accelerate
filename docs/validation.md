@@ -483,7 +483,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -492,7 +492,9 @@
 
 执行记录：
 
-- `examples/inference/pippy/bert.py` (jittor, cpu, world_size 1, no): **failed**; 9.2s; log `0c7d8f57164a178e345e820ebedd79fe2118afc5aca6dc7f6d5dad2f2c7e54a0`; error `OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/pippy/bert.py`
+- `examples/inference/pippy/bert.py` (jittor, cpu, world_size 1, no): **passed**; 208.3s; log `210f408c45f1b3800b15feed4306a597711e4bf596c2be54676af45d90c6d9c8`；说明：`Declared scope: official pippy/bert.py via accelerate launch --cpu --num_processes 1 --mixed_precision no; single-stage single-process pipeline (APPROXIMATE: eager torch.export artifact and single-stage GPipe; multi-stage and multi-rank are refused by design). USE_TORCH_XLA=0 is required because the compat tree publishes an XLA emulation API that accelerate would otherwise select, calling build_st`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/inference/pippy/bert.py`
+
+- 受限：声明式 Jittor compat 补丁，取自 `26f445822d676c3113aa0790156999d64dd666f6`（来源：https://github.com/Jittor/jittor/pull/18079, https://github.com/Jittor/jittor/pull/18084, https://github.com/Jittor/jittor/pull/18085, https://github.com/Jittor/jittor/pull/18087, https://github.com/Jittor/jittor/pull/18089, https://github.com/Jittor/jittor/pull/18090, https://github.com/Jittor/jittor/pull/18092, https://github.com/Jittor/jittor/pull/18093, https://github.com/Jittor/jittor/pull/18094, https://github.com/Jittor/jittor/pull/18095, https://github.com/uyzhang/jittor/pull/1, https://github.com/uyzhang/jittor/pull/4, https://github.com/uyzhang/jittor/pull/5, https://github.com/uyzhang/jittor/pull/6, https://github.com/uyzhang/jittor/pull/7）；共 40 个文件（新增 19 个）；上游集成合并后需重新固定并重跑。
 
 <a id="task-f8a0ebb425bf"></a>
 

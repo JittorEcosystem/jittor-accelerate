@@ -2443,39 +2443,310 @@
         "no",
         "examples/inference/pippy/bert.py"
       ],
-      "exit_code": 1,
-      "outcome": "failed",
+      "exit_code": 0,
+      "outcome": "passed",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "library_version": "1.10.1",
       "script_sha256": "bd272f3f0a3bf6f4066f5542788ba0b354280843a91a77b7a22880a20e79b494",
-      "log_sha256": "0c7d8f57164a178e345e820ebedd79fe2118afc5aca6dc7f6d5dad2f2c7e54a0",
-      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-pippy-jittor-cpu.log",
-      "duration_seconds": 9.181,
-      "hostname": "cscg-qh07",
+      "log_sha256": "210f408c45f1b3800b15feed4306a597711e4bf596c2be54676af45d90c6d9c8",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/inference-pippy-jittor-cpu-26f4458.log",
+      "duration_seconds": 208.334,
+      "hostname": "cscg-qh04",
       "placement": [
         "cpu"
       ],
       "reports": [
         {
-          "pid": 972832,
+          "pid": 3529138,
           "fallback": 0,
           "jittor_version": "2.0.2",
-          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "jittor_file": "/home/yizhang/.local/state/jittor-accelerate/prefix-26f4458/jittor/__init__.py",
           "torch_version": "2.0.2",
-          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "torch_file": "/home/yizhang/.local/state/jittor-accelerate/prefix-26f4458/jittor/compat/shim/resources/torch/__init__.py",
           "cuda_available": false,
           "cuda_memory": null,
-          "accelerator_device": null
+          "accelerator_device": null,
+          "jittor_use_cuda": 0,
+          "accelerator_state_keys": []
         }
       ],
       "core_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
       "fallback_delta": 0,
-      "error": "process exited with 1",
-      "detail": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.",
-      "slurm_job_id": "152613",
+      "slurm_job_id": "154577",
       "gpu": "0",
       "mixed_precision": "no",
-      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "note": "Declared scope: official pippy/bert.py via accelerate launch --cpu --num_processes 1 --mixed_precision no; single-stage single-process pipeline (APPROXIMATE: eager torch.export artifact and single-stage GPipe; multi-stage and multi-rank are refused by design). USE_TORCH_XLA=0 is required because the compat tree publishes an XLA emulation API that accelerate would otherwise select, calling build_stage(-1). Supplementary probe on the same tree (log sha256 46b22070b46c1940ecc8a37259cebd45ae0038b1e475b40cda927bd091e5561d): prepare_pippy output equals the original forward, max abs delta 0.0. bert-base-uncased loaded from a locally mirrored offline checkpoint.",
+      "environment": {
+        "USE_TORCH_XLA": "0",
+        "HF_HOME": "/home/yizhang/.local/state/jittor-accelerate/assets/pippy/hf-cache",
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1"
+      },
+      "framework_patch": {
+        "base_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
+        "sources": [
+          "https://github.com/Jittor/jittor/pull/18079",
+          "https://github.com/Jittor/jittor/pull/18084",
+          "https://github.com/Jittor/jittor/pull/18085",
+          "https://github.com/Jittor/jittor/pull/18087",
+          "https://github.com/Jittor/jittor/pull/18089",
+          "https://github.com/Jittor/jittor/pull/18090",
+          "https://github.com/Jittor/jittor/pull/18092",
+          "https://github.com/Jittor/jittor/pull/18093",
+          "https://github.com/Jittor/jittor/pull/18094",
+          "https://github.com/Jittor/jittor/pull/18095",
+          "https://github.com/uyzhang/jittor/pull/1",
+          "https://github.com/uyzhang/jittor/pull/4",
+          "https://github.com/uyzhang/jittor/pull/5",
+          "https://github.com/uyzhang/jittor/pull/6",
+          "https://github.com/uyzhang/jittor/pull/7"
+        ],
+        "files": [
+          {
+            "path": "compat/fsdp2/_context_parallel.py",
+            "sha256": "ec3368fada8269f5d64ffa4b22715539a45902211167ad8f600f9a65043efc44",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/fsdp2/dtensor.py",
+            "sha256": "22638db1e972bb57d3ca559bacdd86327e1fc274e15a9e0159dc679fb44d56ca",
+            "base_sha256": "b5043008cc26e77a5bfe82503c3bdacbfab9e7015e8d3a40750fedc1625b3930",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/fsdp2/installer.py",
+            "sha256": "35984dfc2ac071792c15b5cc4f0ae03089618ec3b16b2f72b6d9d104a6914188",
+            "base_sha256": "ad8f5cb68cb9539f1dafc7a0b462f56934ab75fcc586a37ddf542ed794cb2f0f",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/cpp_extension/torch_utils.py",
+            "sha256": "6223479cc6e349161fd05d1d55f4acbfbc8e4d5288c965312217d2d2a3917016",
+            "base_sha256": "564b41e3c0452eab2d9e08c460f94dd265218c753389a83db8390870c15884da",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/__init__.py",
+            "sha256": "8ae3edfdb698e2313c13432841434bce08f00b5b308ecb1ef88d5d6dcd718925",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/_emulation.py",
+            "sha256": "29a83c5e244ecd7dc2b66ba2397bffa6a4c5078330d23ea75766affd267d1c4f",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/core/__init__.py",
+            "sha256": "cae7e781cf1d1072776ab5227827fac8a9ecd8c7c4f076b25dfd5c7a68ebb306",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/core/xla_model.py",
+            "sha256": "3abd964bb28d83106c6b62a455f1613e0bb3f6cde2b714507431443147bc324c",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/debug/__init__.py",
+            "sha256": "e15efa558a447a7a974b53c11470b115bdcff7a1d6bb1654faf19330ee8bf16b",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/debug/metrics.py",
+            "sha256": "398eda562afe7c5540ab6cd0ab9c6e003bfc2a5a5ff5fe92e55c819deb7b2786",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/distributed/__init__.py",
+            "sha256": "b37e98f8e84b882a3be6ea49145930639f9292e5deeed151c37275a0e3aabe5f",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/distributed/parallel_loader.py",
+            "sha256": "12ad9571bcf2c04cd822c2957e8b7d1f47db32e077526e0f91cc91a957f05b53",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/distributed/spmd/__init__.py",
+            "sha256": "168d6e6627d557307c29c875aeff97472486521f75a01be15cbeea36d8bd711e",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/distributed/xla_multiprocessing.py",
+            "sha256": "7f5afc5f5c71224e048a8cf86b4dc536f1627463722676953a8aaf513d1ef2ce",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torch_xla/runtime.py",
+            "sha256": "e744f9dacfe2d39a9e837cf82630344d7ed534e334d7619f04a33be037e74ea3",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torchvision/__init__.py",
+            "sha256": "ac288043480e2512801dfdf99994d6eaedef3068b8d028fb91a742ff6f966bae",
+            "base_sha256": "fc7a916dafac71189e48fcac4e8b62c08412b5361ac755d3af9b48f14277978e",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/__init__.py",
+            "sha256": "6cb460324036687ae13231b364d9f027a5595c35edac074f5a46ee0abd232123",
+            "base_sha256": "fb1bb60d7b91c63c2b5755f6089aef84536e977f2a8736fa035d355395f438c7",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/autograd.py",
+            "sha256": "d6c88b6e93726b3248395103a0cfbecb845c287f490178d595864dbfe932d7fa",
+            "base_sha256": "46dc0cb9abca528e9dff01c4d73d438f5865a69682756949c6957c18d6b8b630",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/export.py",
+            "sha256": "8e7781b29874d32058ebc87f3fc0c2fa4d16ad3b78e86e217182c162c8ed5842",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/fx.py",
+            "sha256": "39589e60328e30baf7e0da1bac5ccd580cc48c20cfdfd3a2f57850d39a071127",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/gradient_task.py",
+            "sha256": "ce939c6d82ae876a97e488b5b800750263888a47d9217f6a807dd6291aa110d1",
+            "base_sha256": "d1d27d3d0a6130ba2792eee3fe98d7f6ad9431dc1b5b6f00bc93443b0ea14ccb",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/autograd.py",
+            "sha256": "48ee45b3b20836a75c46a045f752066a71032869d2853625be7766fd6a448766",
+            "base_sha256": "ca2d9c66c78936c2c8fc33bc42df2732ade147a427fed89799040cee22a892e5",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/compiler.py",
+            "sha256": "966dbe8533ce518c521086d838455e85e1873a61f1ce1a8b5144e01382a17946",
+            "base_sha256": "7764b1ed3884e69398bbc20a556b14d05e0ddd85489187b998ad955bc94f312e",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/data.py",
+            "sha256": "7c3168be062053e54bd90e8f7ff435271d51299509e904fc387cc9ab0bf89dcd",
+            "base_sha256": "eb30c9085f651a090d863a87a6f327d2e826ef9a9eb2b40b4b57361151494826",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/distributed.py",
+            "sha256": "be5ea71ba7bdbbae1d54a8e7b73e4131c91efd71cf2db5d0cc425bea46756b9f",
+            "base_sha256": "bc4e7aaab0c3233d3a6bb5f2ca2922f08eb799de4cb1d912500c68bdccff5d44",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/export.py",
+            "sha256": "a39558ac425218edbd24045f1f1dd5e0511dd9e8a64824e458b15b4929447510",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/factories.py",
+            "sha256": "e74ac858f76a43acc92d0a3d1bbb13cf937b8a4079427443353fb119535f7b24",
+            "base_sha256": "52da70e9dc2ef903b7afc2ea010e28b6b7e75cd1e450a5f8e55eb5658bebe692",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/nn/extras.py",
+            "sha256": "1f9e62adf57a07f594cb277d26644dd9db6d7277547b7191a1a3a8b25d31d892",
+            "base_sha256": "8bff1885c230f813d22b71e02063dda0d5d9f4e354b8cd047664e23fd3293934",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/nn/module_methods.py",
+            "sha256": "96c97c29b9bc9aeaaed0ae0c8b76eb7fba9d3d2dbbfa97df11f57d00b560df70",
+            "base_sha256": "7268f1d46a344d2ec2768a19127fb6926752eeb82638dc5f18543996ae449a1b",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/package.py",
+            "sha256": "12ea57bf09dba021caff921a3b30dcb98024570ca40f8ec57eb7888da8315cd8",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/pipelining.py",
+            "sha256": "f52a96f3778d1924b9e4da090c4bd0122ee039a65381e3a06b4bbbd071e0ce59",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/tensor/__init__.py",
+            "sha256": "7af4d26a750ae1d255d14adc40a01424e31fd9f731ff4b81cd814aadb0e09002",
+            "base_sha256": "8519ccce6d902627963097e7c29437960f79f9a30d6b4de5bb650397252b062e",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/tensor/autograd_api.py",
+            "sha256": "95b049c2388072ad8f00e37a555d7a5c03c66e83dcfba38db003b8b4480ab00c",
+            "base_sha256": "ce91098a3188dcd54fd67fd6c9bb679e92a473e402201935fe335b679422d834",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/tensor/method_api.py",
+            "sha256": "d9a6e2693f24ccf6fb808523cc408bb77b29b0ef3a4dbe231d42b374255f1c28",
+            "base_sha256": "596316676deea527590b3a7ed26a9d264e9ca2785eaf8a66117b599d5153c2b8",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/installers/tensor/methods.py",
+            "sha256": "04cc570a97f015c2f2704f3b84582a154d54709561ca377ddcdabc05fa3364f9",
+            "base_sha256": "10bc41871a5b5b13a60be1b214fcc0ceee1e7513498647ef60dc7415c1bc43c2",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/native_api.py",
+            "sha256": "a386c160f5e150bb565182144fe46114a33e805c8f05398441f0c4197dde2358",
+            "base_sha256": "4211886cca0b8bf156e73b6bad1455296e91893caeee35fd1113246e4ad53eff",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/optimizer_api.py",
+            "sha256": "e0d5a59aa2869694b29a5046de87b9489ce313f1d9438a5d252cc9951dea7fec",
+            "base_sha256": "1629053e4ba7f6048a74b149f58c54eb6f49997436c66483f44a47ef67fbb8f7",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/optimizer_state.py",
+            "sha256": "e52d348973dfed948b1ccb15fb288b23a6ae6bc22ea2f3221347dabf6105288b",
+            "base_sha256": "d89c71906d65f94cfd78bef38097ef1563fdc0b924b9fb3c593188c193deb88d",
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/package/__init__.py",
+            "sha256": "6447d7c26c952ce030fc20050c14aa260df5519b0ebf6d3847e77edcea0b994c",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          },
+          {
+            "path": "compat/torch/pipelining.py",
+            "sha256": "c187b37eb556999ddfcb781470559323fff9c68388efab6751eae1e213f713f8",
+            "base_sha256": null,
+            "from": "26f445822d676c3113aa0790156999d64dd666f6"
+          }
+        ],
+        "manifest_sha256": "8c22af46cbf25292b10d00fbdde5703d3a6c94c561d244ec2948b5f5e27f6bcd",
+        "patched_from": "26f445822d676c3113aa0790156999d64dd666f6"
+      }
     },
     {
       "task": "examples/fsdp2/fsdp2_fp8.py",
