@@ -42,13 +42,14 @@ def test_manual_priority_order_on_both_pages(en,monkeypatch):
 
 
 @pytest.mark.parametrize('en',[False,True])
-def test_accelerator_display_preserves_cpu_validation_records(en):
+def test_support_cpu_column_preserves_cpu_validation_records(en):
     support,validation=pages(en)
-    assert '| CPU |' not in support
+    assert '| CPU |' in support
     assert '| CPU |' in validation
     rows=[line for line in support.splitlines() if line.startswith('| [')]
-    assert all(len(re.findall(r'validation(?:\.en)?\.md#',row))==3 for row in rows)
-    assert '| NVIDIA / CUDA | AMD / ROCm | Ascend |' in support
+    assert all(len(re.findall(r'validation(?:\.en)?\.md#',row))==4 for row in rows)
+    assert all(len(set(re.findall(r'validation(?:\.en)?\.md#([^)]*)',row)))==1 for row in rows)
+    assert '| CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |' in support
 
 
 def test_common_workflows_precede_specialized_features():
