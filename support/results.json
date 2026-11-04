@@ -2603,6 +2603,89 @@
       "gpu": "0",
       "mixed_precision": "no",
       "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b"
+    },
+    {
+      "task": "examples/cv_example.py",
+      "script": "examples/cv_example.py",
+      "backend": "jittor",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/cv_example.py",
+        "--data_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 1,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
+      "log_sha256": "4ae640cc25fad65d8b356b443306d687f1ad0cb821126e013d14598003cc7da8",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv_example-jittor-cuda.log",
+      "duration_seconds": 9.284,
+      "hostname": "cscg-qh17",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 207543,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": []
+        }
+      ],
+      "core_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
+      "fallback_delta": 0,
+      "error": "process exited with 1",
+      "detail": "native Jittor CUDA segfault in jit_utils_core (crashed during startup/training); one attempt completed 3 epochs with exit 0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "framework_patch": {
+        "base_commit": "b7b64aa9bfe456a7f7acabbdd5d8b2171c6d77a5",
+        "sources": [
+          "https://github.com/Jittor/jittor/pull/18087",
+          "https://github.com/Jittor/jittor/pull/18089",
+          "https://github.com/Jittor/jittor/pull/18092"
+        ],
+        "files": [
+          {
+            "path": "compat/torch/installers/data.py",
+            "sha256": "7c3168be062053e54bd90e8f7ff435271d51299509e904fc387cc9ab0bf89dcd",
+            "base_sha256": "eb30c9085f651a090d863a87a6f327d2e826ef9a9eb2b40b4b57361151494826",
+            "from": "6408228cefa2a2fcb70e87e1dc138c3ccea340d8"
+          },
+          {
+            "path": "compat/torch/installers/nn/extras.py",
+            "sha256": "1f9e62adf57a07f594cb277d26644dd9db6d7277547b7191a1a3a8b25d31d892",
+            "base_sha256": "8bff1885c230f813d22b71e02063dda0d5d9f4e354b8cd047664e23fd3293934",
+            "from": "6408228cefa2a2fcb70e87e1dc138c3ccea340d8"
+          },
+          {
+            "path": "compat/shim/resources/stubs/torchvision/__init__.py",
+            "sha256": "ac288043480e2512801dfdf99994d6eaedef3068b8d028fb91a742ff6f966bae",
+            "base_sha256": "fc7a916dafac71189e48fcac4e8b62c08412b5361ac755d3af9b48f14277978e",
+            "from": "6408228cefa2a2fcb70e87e1dc138c3ccea340d8"
+          }
+        ],
+        "manifest_sha256": "e73d854fea1fd3074416c338ee83484e6a474db1e9797b9fa5315f54c241ee6a"
+      }
     }
   ],
   "example_comparisons": [],
