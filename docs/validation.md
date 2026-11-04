@@ -244,7 +244,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | — | 未验证 | — | 待目标硬件执行 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -253,7 +253,9 @@
 
 执行记录：
 
-- `examples/by_feature/deepspeed_with_config_support.py` (jittor, cpu, world_size 1, no): **failed**; 7.5s; log `f6b2423cdf3a11441c3c1f4303a56594878deb7572f78a61ff71ad6c1613f544`; error `ImportError: cannot import name 'DummyOptim' from 'accelerate.utils' (/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/accelerate/utils/__init__.py)`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/deepspeed_with_config_support.py --cpu --mixed_precision no`
+- `examples/by_feature/deepspeed_with_config_support.py` (jittor, cpu, world_size 1, no): **passed**; 291.6s; log `426a1acf6c279a8511509526789914d10d236399930906ce6baf856ff42a3608`；说明：`Declared out of scope: the optional deepspeed_shm_comm op cannot build because the shim ATen headers do not implement TORCH_LIBRARY_IMPL; DeepSpeed's documented gloo fallback is used. Declared scope: DeepSpeed Zero Stage-2 settings adapted for the CPU backend (fp16/bf16 disabled, no optimizer CPU offload; allgather/reduce-scatter/overlap/contiguous gradients enabled), 2 optimization steps with eva`; `/home/yizhang/envs/jittor-accelerate/bin/python /home/yizhang/.local/state/jittor-accelerate/wrappers/deepspeed_zero2_cpu.py examples/by_feature/deepspeed_with_config_support.py --config_name /home/yizhang/.local/state/jittor-accelerate/assets/deepspeed-zero2/tiny-gpt2 --tokenizer_name bert-base-cased --train_file /home/yizhang/.local/state/jittor-accelerate/assets/deepspeed-zero2/corpus.txt --validation_file /home/yizhang/.local/state/jittor-accelerate/assets/deepspeed-zero2/validation.txt --block_size 64 --per_device_train_batch_size 2 --per_device_eval_batch_size 2 --max_train_steps 2 --num_train_epochs 1 --learning_rate 5e-4 --lr_scheduler_type linear --num_warmup_steps 1 --output_dir /home/yizhang/.local/state/jittor-accelerate/output/deepspeed-zero2`
+
+- 受限：声明式 Jittor compat 补丁，取自 `3a4a6e5e8fdf1d183d9e1e8f8eaee55e2c73fd40`（来源：https://github.com/Jittor/jittor/pull/18079, https://github.com/Jittor/jittor/pull/18084, https://github.com/Jittor/jittor/pull/18085, https://github.com/Jittor/jittor/pull/18087, https://github.com/Jittor/jittor/pull/18089, https://github.com/Jittor/jittor/pull/18090, https://github.com/Jittor/jittor/pull/18092, https://github.com/Jittor/jittor/pull/18093, https://github.com/Jittor/jittor/pull/18094, https://github.com/Jittor/jittor/pull/18095, https://github.com/uyzhang/jittor/pull/1, https://github.com/uyzhang/jittor/pull/4）；共 33 个文件（新增 14 个）；上游集成合并后需重新固定并重跑。
 
 <a id="task-2b5614e83908"></a>
 

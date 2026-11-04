@@ -106,9 +106,11 @@ def patched_record(config):
 def test_declared_patch_records_multiple_sources_and_the_source_commit():
     config=verify_sources();record=example_record(config)
     record['framework_patch']=dict(base_commit=config['core_commit'],
-        sources=['https://github.com/Jittor/jittor/pull/18087','https://github.com/Jittor/jittor/pull/18089'],
+        sources=['https://github.com/Jittor/jittor/pull/18087','https://github.com/Jittor/jittor/pull/18089',
+                 'https://github.com/uyzhang/jittor/pull/4'],
         patched_from='be95f87fce45372ca601cfed515b6f00f4c23809',
-        files=[dict(path='compat/torch/installers/data.py',sha256='a'*64,base_sha256='b'*64,**{'from':'d'*40})],
+        files=[dict(path='compat/torch/installers/data.py',sha256='a'*64,base_sha256='b'*64,**{'from':'d'*40}),
+               dict(path='compat/torch/fx.py',sha256='e'*64,base_sha256=None,**{'from':'d'*40})],
         manifest_sha256='c'*64)
     results={'runs':[],'comparison':None,'examples':[record],'example_comparisons':[]}
     validate(results,config)
@@ -118,10 +120,33 @@ def test_declared_patch_records_multiple_sources_and_the_source_commit():
         _,ledger=render(config,results,en)
         assert 'https://github.com/Jittor/jittor/pull/18087' in ledger
         assert 'https://github.com/Jittor/jittor/pull/18089' in ledger
+        assert 'https://github.com/uyzhang/jittor/pull/4' in ledger
     broken=deepcopy(results);broken['examples'][0]['framework_patch']['patched_from']='xyz'
     with pytest.raises(ValueError):validate(broken,config)
     broken=deepcopy(results);broken['examples'][0]['framework_patch']['sources']=[]
     with pytest.raises(ValueError):validate(broken,config)
+    broken=deepcopy(results);broken['examples'][0]['framework_patch']['sources']=['https://example.com/fix']
+    with pytest.raises(ValueError):validate(broken,config)
+    broken=deepcopy(results);broken['examples'][0]['framework_patch']['files'][0]['base_sha256']='not-a-digest'
+    with pytest.raises(ValueError):validate(broken,config)
+
+
+def test_large_declared_patch_renders_compact_source_note_and_record_note():
+    config=verify_sources();record=example_record(config)
+    record['note']='stock Zero-2 config on the CPU backend; optional shm op declared out of scope'
+    record['framework_patch']=dict(base_commit=config['core_commit'],
+        sources=['https://github.com/uyzhang/jittor/pull/1','https://github.com/uyzhang/jittor/pull/4'],
+        patched_from='3a4a6e5e8fdf1d183d9e1e8f8eaee55e2c73fd40',
+        files=[dict(path='compat/torch/mod%d.py'%index,sha256='a'*64,base_sha256=None)
+               for index in range(9)],
+        manifest_sha256='c'*64)
+    results={'runs':[],'comparison':None,'examples':[record],'example_comparisons':[]}
+    validate(results,config)
+    for en in (False,True):
+        _,ledger=render(config,results,en)
+        assert '3a4a6e5e8fdf1d183d9e1e8f8eaee55e2c73fd40' in ledger
+        assert '9 files' in ledger or '9 个文件' in ledger
+        assert 'stock Zero-2 config on the CPU backend' in ledger
 
 
 def test_declared_patch_pass_is_verified_with_the_fix_named():

@@ -69,6 +69,9 @@ atexit.register(_report)
 
 DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
 DEVICE_LINE = re.compile(r'^Device: (\w+)$', re.M)
+# Fix PRs live either in the upstream repository or in the campaign fork while
+# the integration branch is being assembled.
+FIX_SOURCE = re.compile(r'^https://github\.com/(?:Jittor|uyzhang)/jittor/pull/\d+$')
 
 
 def checkout_identity(checkout):
@@ -134,7 +137,7 @@ def patch_manifest(path, config):
     if sources is None:
         sources = [data['source']] if data.get('source') else []
     if not isinstance(sources, list) or not sources or not all(
-            isinstance(item, str) and re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', item)
+            isinstance(item, str) and FIX_SOURCE.match(item)
             for item in sources):
         raise ValueError('Patch manifest must name the upstream fix pull requests')
     patched_from = data.get('patched_from')
@@ -153,13 +156,22 @@ def patch_manifest(path, config):
         seen.add(path_value)
         installed = pathlib.Path(distribution.locate_file('jittor/' + path_value)).resolve()
         original = (source / path_value).resolve()
-        if not installed.is_file() or not original.is_file():
+        if not installed.is_file():
             raise ValueError('Patch manifest names a missing framework file: ' + path_value)
-        if sha256(original) != item.get('base_sha256'):
-            raise ValueError('Pinned framework file differs from the manifest base digest: ' + path_value)
+        base_sha = item.get('base_sha256')
+        if base_sha is None:
+            # A file added by the patch has no bytes at the base commit. The
+            # absence is checked so an omission cannot masquerade as an add.
+            if original.exists():
+                raise ValueError('Patch manifest declares an added file that exists at the base commit: ' + path_value)
+        else:
+            if not original.is_file():
+                raise ValueError('Patch manifest names a missing framework file: ' + path_value)
+            if sha256(original) != base_sha:
+                raise ValueError('Pinned framework file differs from the manifest base digest: ' + path_value)
         if sha256(installed) != item.get('sha256'):
             raise ValueError('Installed framework file differs from the declared patch: ' + path_value)
-        entry = dict(path=path_value, sha256=item['sha256'], base_sha256=item['base_sha256'])
+        entry = dict(path=path_value, sha256=item['sha256'], base_sha256=base_sha)
         if 'from' in item:
             if not re.match(r'^[0-9a-f]{40}$', str(item['from'])):
                 raise ValueError('Patched file records an invalid source commit: ' + path_value)
