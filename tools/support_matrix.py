@@ -13,6 +13,9 @@ EVIDENCE_DEVICES = ('CPU', 'CUDA', 'ROCm', 'Ascend')
 DISPLAY_DEVICES = ('CUDA', 'ROCm', 'Ascend')
 EXAMPLE_DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
 OUTCOMES = ('passed', 'failed', 'skipped')
+# Fix PRs live either in the upstream repository or in the campaign fork while
+# the integration branch is being assembled.
+FIX_SOURCE = re.compile(r'^https://github\.com/(?:Jittor|uyzhang)/jittor/pull/\d+$')
 
 def tasks(config):
     from task_groups import GROUPS
@@ -177,6 +180,9 @@ def validate_examples(results, config):
             raise ValueError('Stale example evidence')
         if not _digest(run['script_sha256']) or not _digest(run['log_sha256']):
             raise ValueError('Example evidence requires source and log digests')
+        if run.get('wrapper_sha256') is not None:
+            if not isinstance(run.get('wrapper'), str) or not _digest(run['wrapper_sha256']):
+                raise ValueError('Example wrapper evidence requires its path and digest')
         if not isinstance(run['command'], list) or not run['command'] or not all(isinstance(item, str) for item in run['command']):
             raise ValueError('Example evidence requires the executed command')
         if run['script'] not in ' '.join(run['command']):
@@ -203,7 +209,7 @@ def validate_examples(results, config):
                     raise ValueError('Declared framework patch has a different base commit')
                 sources = patch.get('sources') or ([patch['source']] if patch.get('source') else [])
                 if not isinstance(sources, list) or not sources or not all(
-                        isinstance(item, str) and re.match(r'^https://github\.com/Jittor/jittor/pull/\d+$', item)
+                        isinstance(item, str) and FIX_SOURCE.match(item)
                         for item in sources):
                     raise ValueError('Declared framework patch must name the upstream fix pull requests')
                 if 'patched_from' in patch and not re.match(r'^[0-9a-f]{40}$', str(patch['patched_from'])):
@@ -222,8 +228,9 @@ def validate_examples(results, config):
                     if not item['path'] or item['path'] in paths:
                         raise ValueError('Declared framework patch paths must be unique and non-empty')
                     paths.add(item['path'])
-                    if not _digest(item['sha256']) or not _digest(item['base_sha256']):
-                        raise ValueError('Declared framework patch requires base and patched digests')
+                    if not _digest(item['sha256']) or not (
+                            item['base_sha256'] is None or _digest(item['base_sha256'])):
+                        raise ValueError('Declared framework patch requires patched digests and a base digest or add marker')
         if run['device'] == 'cpu':
             if run['placement'] != ['cpu']:
                 raise ValueError('CPU example must report CPU placement')
@@ -318,7 +325,11 @@ def render(config,results,en):
                     if r['outcome']!='passed' and r.get('detail'):
                         text=r['detail'].replace('`','').replace('|','/')[:200]
                         detail='; error `'+text+'`'
-                    validation += [f"- `{r['script']}` ({r['backend']}, {r['device']}, world_size {r['world_size']}, {r['precision']}): **{r['outcome']}**; {r['duration_seconds']:.1f}s; log `{r['log_sha256']}`{detail}; `{command}`"]
+                    note=''
+                    if r.get('note'):
+                        text=str(r['note']).replace('`','').replace('|','/')[:400]
+                        note=('; note: `'+text+'`') if en else ('；说明：`'+text+'`')
+                    validation += [f"- `{r['script']}` ({r['backend']}, {r['device']}, world_size {r['world_size']}, {r['precision']}): **{r['outcome']}**; {r['duration_seconds']:.1f}s; log `{r['log_sha256']}`{detail}{note}; `{command}`"]
                 validation += ['']
             for item in [c for c in results.get('example_comparisons',[]) if c['task']==task['directory']]:
                 validation += ['- '+('Native Torch comparison '+item['device']+': max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '原生 Torch 对拍 '+item['device']+'：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
@@ -331,17 +342,33 @@ def render(config,results,en):
             if any(item.get('kind','first-step')=='first-step' for item in task_parity):
                 validation += ['- '+('Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.' if en else '说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。'), '']
             patches={}
+            compact=[]
             for r in records:
                 patch=r.get('framework_patch')
                 if patch:
-                    for source in (patch.get('sources') or [patch.get('source')]):
-                        if source:
-                            patches.setdefault(source,set()).update(item['path'] for item in patch['files'])
+                    sources=[source for source in (patch.get('sources') or [patch.get('source')]) if source]
+                    files=[item['path'] for item in patch['files']]
+                    if len(files)>8 or len(sources)>3:
+                        compact.append((patch,sources,len(files),
+                                        sum(1 for item in patch['files'] if item.get('base_sha256') is None)))
+                    else:
+                        for source in sources:
+                            patches.setdefault(source,set()).update(files)
             for source,paths in sorted(patches.items()):
                 if en:
                     validation += ['- Bounded by pending Jittor fix '+source+' (patched: '+', '.join(sorted(paths))+'); re-pin and rerun after merge.', '']
                 else:
                     validation += ['- 受限：依赖待合并的 Jittor 修复 '+source+'（补丁：'+', '.join(sorted(paths))+'）；合并后需重新固定并重跑。', '']
+            for patch,sources,count,added in compact:
+                origin=patch.get('patched_from')
+                origin_text=('`'+origin+'`') if origin else ('the fork integration head' if en else 'fork 集成分支')
+                source_text=', '.join(sources)
+                if en:
+                    validation += ['- Bounded by the declared Jittor compat patch from '+origin_text+' (sources: '+source_text+'); '
+                                   +str(count)+' files ('+str(added)+' added); re-pin and rerun after the upstream integration merges.', '']
+                else:
+                    validation += ['- 受限：声明式 Jittor compat 补丁，取自 '+origin_text+'（来源：'+source_text+'）；共 '
+                                   +str(count)+' 个文件（新增 '+str(added)+' 个）；上游集成合并后需重新固定并重跑。', '']
         if task['id']=='unit-tests' and results.get('limitations'):
             for item in results['limitations']:
                 validation += ['- `'+item['node']+'`: ['+item['en' if en else 'zh']+']('+item['url']+')']

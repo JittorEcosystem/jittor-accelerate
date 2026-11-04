@@ -36,6 +36,10 @@ def parse_args():
     parser.add_argument('--env', action='append', default=[], help='KEY=VALUE for the example process')
     parser.add_argument('--framework-patch',
                         help='Declared compat patch manifest (Jittor backend only)')
+    parser.add_argument('--note',
+                        help='Declared scope or limitation stored with the run record')
+    parser.add_argument('--wrapper',
+                        help='Local prelude script that runs the official example (python launcher only)')
     parser.add_argument('script_args', nargs=argparse.REMAINDER)
     return parser.parse_args()
 
@@ -77,6 +81,17 @@ def main():
     script_args = list(args.script_args)
     if script_args[:1] == ['--']:
         script_args = script_args[1:]
+    wrapper = None
+    wrapper_digest = None
+    if args.wrapper:
+        if args.launcher != 'python':
+            raise ValueError('A wrapper prelude requires the python launcher')
+        wrapper = pathlib.Path(args.wrapper).expanduser().resolve()
+        if not wrapper.is_file():
+            raise ValueError('Missing wrapper prelude: ' + str(wrapper))
+        if wrapper.is_relative_to(checkout) or ROOT in wrapper.parents:
+            raise ValueError('The wrapper prelude must live outside the pinned checkout')
+        wrapper_digest = er.sha256(wrapper)
     if args.launcher == 'accelerate':
         executable = pathlib.Path(args.python).with_name('accelerate')
         command = [str(executable), 'launch']
@@ -88,6 +103,8 @@ def main():
         command += ['--num_processes', str(args.num_processes),
                     '--mixed_precision', args.mixed_precision, *args.launch_arg,
                     script, *script_args]
+    elif wrapper is not None:
+        command = [args.python, str(wrapper), script, *script_args]
     else:
         command = [args.python, script, *script_args]
     try:
@@ -98,7 +115,11 @@ def main():
     fallbacks = [payload['fallback'] for payload in payloads if payload.get('fallback') is not None]
     fallback_delta = sum(fallbacks) if fallbacks else (-1 if args.backend == 'jittor' else None)
     extra = dict(slurm_job_id=args.slurm_job_id, gpu=args.gpu,
-                 mixed_precision=args.mixed_precision, checkout=str(checkout), **extra_env)
+                 mixed_precision=args.mixed_precision, checkout=str(checkout),
+                 note=args.note, **extra_env)
+    if wrapper is not None:
+        extra['wrapper'] = str(wrapper)
+        extra['wrapper_sha256'] = wrapper_digest
     if declared_patch is not None:
         extra['framework_patch'] = declared_patch
     record = er.record(args.backend, args.device, args.task, script, checkout, config, command,
