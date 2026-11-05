@@ -110,6 +110,22 @@ def core_commit():
     return commit
 
 
+def allowed_core_commits(config):
+    """Current framework pin plus the previously verified pin.
+
+    Evidence recorded before a re-pin stays bound to that earlier commit; each
+    run names its own framework source so two pins are never silently mixed.
+    """
+    commits = [config['core_commit'], *config.get('previous_core_commits', [])]
+    return tuple(dict.fromkeys(commits))
+
+
+def require_allowed_core(config, commit):
+    if commit not in allowed_core_commits(config):
+        raise ValueError('Jittor source is not an approved framework pin: ' + str(commit))
+    return commit
+
+
 def source_root():
     source = pathlib.Path(os.environ.get('JITTOR_SOURCE_ROOT', pathlib.Path.home() / '.local/state/jittor-accelerate/jittor-source')).resolve()
     if not (source / '.git').is_dir():
@@ -315,6 +331,7 @@ def record(backend, device, task, script, checkout, config, command, exit_code, 
                 placement=placed, reports=payloads)
     if backend == 'jittor':
         data['core_commit'] = core
+        data['framework_source_commit'] = core
         data['fallback_delta'] = fallback_delta
     if error:
         data['error'] = error

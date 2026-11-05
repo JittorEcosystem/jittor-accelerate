@@ -17,6 +17,7 @@
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "framework_payload_digest": "8a1ce4aa96e01e9d35107ebd3272b311d345a0b7eb8eed74d2a0ec682a9a3b0b",
       "framework_payload_files": 1389,
       "jittor_version": "2.0.2",
@@ -1284,6 +1285,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -1344,6 +1346,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156295",
       "mixed_precision": "no",
@@ -1401,6 +1404,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -1494,6 +1498,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156295",
       "mixed_precision": "no",
@@ -1563,6 +1568,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -1622,6 +1628,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ValueError: 1 is not a valid ShardingStrategy",
@@ -1684,6 +1691,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -1744,6 +1752,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -1799,6 +1808,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ValueError: Need either a dataset name or a training/validation file.",
@@ -1858,6 +1868,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -1916,6 +1927,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -1977,6 +1989,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -2035,6 +2048,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -2096,6 +2110,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
@@ -2152,57 +2167,11 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156293",
       "mixed_precision": "no",
       "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-e",
-      "environment": {
-        "DS_ACCELERATOR": "cpu",
-        "USE_TORCH_XLA": "0"
-      }
-    },
-    {
-      "task": "examples/cv_example.py",
-      "script": "examples/cv_example.py",
-      "backend": "jittor",
-      "device": "cpu",
-      "world_size": 1,
-      "precision": "no",
-      "command": [
-        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
-        "launch",
-        "--cpu",
-        "--num_processes",
-        "1",
-        "--mixed_precision",
-        "no",
-        "examples/cv_example.py",
-        "--data_dir",
-        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
-        "--cpu",
-        "--mixed_precision",
-        "no"
-      ],
-      "exit_code": -9,
-      "outcome": "failed",
-      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "library_version": "1.10.1",
-      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
-      "log_sha256": "eb0abfecdc7bf9d9cbb5966583722898fecaa4f8c77187d69d0a5e7a985ad087",
-      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv_example-jittor-cpu.log",
-      "duration_seconds": 300.0,
-      "hostname": "cscg-qh04",
-      "placement": [
-        "cpu"
-      ],
-      "reports": [],
-      "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
-      "fallback_delta": -1,
-      "error": "process exited with -9",
-      "detail": "execution exceeded the run timeout",
-      "slurm_job_id": "156363",
-      "mixed_precision": "no",
-      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-h",
       "environment": {
         "DS_ACCELERATOR": "cpu",
         "USE_TORCH_XLA": "0"
@@ -2256,6 +2225,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'torchao'",
@@ -2312,6 +2282,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.",
@@ -2368,6 +2339,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'diffusers'",
@@ -2424,6 +2396,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.",
@@ -2480,6 +2453,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'webdataset'",
@@ -2536,6 +2510,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/llava_next_video.py']' returned non-zero exit status 1.",
@@ -2592,6 +2567,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156331",
       "mixed_precision": "no",
@@ -2657,6 +2633,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156331",
       "mixed_precision": "no",
@@ -2717,6 +2694,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'runhouse'",
@@ -2776,6 +2754,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156330",
       "mixed_precision": "no",
@@ -2835,6 +2814,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -2894,6 +2874,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156289",
       "gpu": "0",
@@ -2950,6 +2931,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3031,6 +3013,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156334",
       "gpu": "0",
@@ -3096,6 +3079,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3154,6 +3138,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ValueError: 1 is not a valid ShardingStrategy",
@@ -3215,6 +3200,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3274,6 +3260,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3329,6 +3316,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ValueError: Need either a dataset name or a training/validation file.",
@@ -3387,6 +3375,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3444,6 +3433,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3504,6 +3494,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3561,6 +3552,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3621,6 +3613,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156288",
       "gpu": "0",
@@ -3678,72 +3671,12 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156289",
       "gpu": "0",
       "mixed_precision": "no",
       "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-c",
-      "environment": {
-        "DS_ACCELERATOR": "cuda",
-        "USE_TORCH_XLA": "0"
-      }
-    },
-    {
-      "task": "examples/cv_example.py",
-      "script": "examples/cv_example.py",
-      "backend": "jittor",
-      "device": "cuda",
-      "world_size": 1,
-      "precision": "no",
-      "command": [
-        "/home/yizhang/envs/jittor-accelerate/bin/accelerate",
-        "launch",
-        "--num_processes",
-        "1",
-        "--mixed_precision",
-        "no",
-        "examples/cv_example.py",
-        "--data_dir",
-        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
-        "--mixed_precision",
-        "no"
-      ],
-      "exit_code": 1,
-      "outcome": "failed",
-      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "library_version": "1.10.1",
-      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
-      "log_sha256": "8dc15103c99471ac0053d14491f123b2cde9a5b0fcc72e8086a0fb0eb602db97",
-      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv_example-jittor-cuda.log",
-      "duration_seconds": 13.133,
-      "hostname": "cscg-qh06",
-      "placement": [
-        "cuda"
-      ],
-      "reports": [
-        {
-          "pid": 2630460,
-          "fallback": 0,
-          "jittor_version": "2.0.2",
-          "jittor_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/__init__.py",
-          "torch_version": "2.0.2",
-          "torch_file": "/home/yizhang/envs/jittor-accelerate/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
-          "cuda_available": true,
-          "cuda_memory": 0,
-          "accelerator_device": null,
-          "jittor_use_cuda": 1,
-          "accelerator_state_keys": []
-        }
-      ],
-      "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
-      "fallback_delta": 0,
-      "error": "process exited with 1",
-      "detail": "subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/cv_example.py', '--data_dir', '/home/yizhang/.local/state/jittor-accelerate/extras/pets', '--mixed_precision', 'no']' returned non-zero exit status 1.",
-      "slurm_job_id": "156377",
-      "gpu": "0",
-      "mixed_precision": "no",
-      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
-      "note": "Native Jittor CUDA segfault in jit_utils_core during the first training step; the crash report is in the log.",
       "environment": {
         "DS_ACCELERATOR": "cuda",
         "USE_TORCH_XLA": "0"
@@ -3795,6 +3728,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'torchao'",
@@ -3851,6 +3785,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.",
@@ -3907,6 +3842,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'diffusers'",
@@ -3963,6 +3899,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.",
@@ -4019,6 +3956,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'webdataset'",
@@ -4075,6 +4013,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/inference/distributed/llava_next_video.py']' returned non-zero exit status 1.",
@@ -4131,6 +4070,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156291",
       "gpu": "0",
@@ -4185,6 +4125,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156289",
       "gpu": "0",
@@ -4244,6 +4185,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "error": "process exited with 1",
       "detail": "ModuleNotFoundError: No module named 'runhouse'",
@@ -4302,6 +4244,7 @@
         }
       ],
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "fallback_delta": 0,
       "slurm_job_id": "156289",
       "gpu": "0",
@@ -4310,6 +4253,252 @@
       "environment": {
         "DS_ACCELERATOR": "cuda",
         "USE_TORCH_XLA": "0"
+      }
+    },
+    {
+      "task": "examples/cv_example.py",
+      "script": "examples/cv_example.py",
+      "backend": "jittor",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/cv_example.py",
+        "--data_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
+      "log_sha256": "798f592dc1226d2cd5efd275547d48a86457f7668b5615a6f3a51ed5e07ef74f",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv-2be8a7c-cuda-repeat1.log",
+      "duration_seconds": 43.609,
+      "hostname": "cscg-qh06",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 2700268,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": []
+        }
+      ],
+      "core_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "framework_source_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "fallback_delta": 0,
+      "slurm_job_id": "156625",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "note": "Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.19/88.04. Duration includes the one-time JIT kernel build for the new source pin.",
+      "environment": {
+        "DS_ACCELERATOR": "cuda",
+        "USE_TORCH_XLA": "0"
+      },
+      "repeat": 1
+    },
+    {
+      "task": "examples/cv_example.py",
+      "script": "examples/cv_example.py",
+      "backend": "jittor",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/cv_example.py",
+        "--data_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
+      "log_sha256": "4e6cc62381dfd9b62471aa19635b9b184c9c3c676847439a5fdca5178774747f",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv-2be8a7c-cuda-repeat2.log",
+      "duration_seconds": 42.403,
+      "hostname": "cscg-qh06",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 2700496,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": []
+        }
+      ],
+      "core_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "framework_source_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "fallback_delta": 0,
+      "slurm_job_id": "156625",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "note": "Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.33/88.04.",
+      "environment": {
+        "DS_ACCELERATOR": "cuda",
+        "USE_TORCH_XLA": "0"
+      },
+      "repeat": 2
+    },
+    {
+      "task": "examples/cv_example.py",
+      "script": "examples/cv_example.py",
+      "backend": "jittor",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/cv_example.py",
+        "--data_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
+      "log_sha256": "c7dac6d190703375aa404a55fe790d6abc6f6f301e94b6c638a32e9e50d756d9",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv-2be8a7c-cuda-repeat3.log",
+      "duration_seconds": 42.597,
+      "hostname": "cscg-qh06",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 2700721,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": []
+        }
+      ],
+      "core_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "framework_source_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "fallback_delta": 0,
+      "slurm_job_id": "156625",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "note": "Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.19/88.04.",
+      "environment": {
+        "DS_ACCELERATOR": "cuda",
+        "USE_TORCH_XLA": "0"
+      },
+      "repeat": 3
+    },
+    {
+      "task": "examples/cv_example.py",
+      "script": "examples/cv_example.py",
+      "backend": "jittor",
+      "device": "cpu",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate",
+        "launch",
+        "--cpu",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/cv_example.py",
+        "--data_dir",
+        "/home/yizhang/.local/state/jittor-accelerate/extras/pets",
+        "--cpu",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": -9,
+      "outcome": "failed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
+      "log_sha256": "286656b05a1cc399e1e95e2997b358d50b16c1333fb9b340eacaef416a708d1c",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv-2be8a7c-cpu-1.log",
+      "duration_seconds": 2400.0,
+      "hostname": "cscg-qh00",
+      "placement": [
+        "cpu"
+      ],
+      "reports": [
+        {
+          "pid": 2862906,
+          "fallback": null,
+          "jittor_version": null,
+          "jittor_file": null,
+          "torch_version": null,
+          "torch_file": null,
+          "cuda_available": null,
+          "cuda_memory": null,
+          "accelerator_device": null
+        }
+      ],
+      "core_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "framework_source_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "fallback_delta": -1,
+      "error": "process exited with -9",
+      "detail": "execution exceeded the run timeout",
+      "slurm_job_id": "",
+      "mixed_precision": "no",
+      "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
+      "note": "Compute-bound, not a crash: no epoch completed within the 2400 s budget on CPU (timm resnet50d, 3680 images); the serial loader warning is present and there is no segfault.",
+      "environment": {
+        "DS_ACCELERATOR": "cpu",
+        "USE_TORCH_XLA": "0",
+        "OMP_NUM_THREADS": "32",
+        "OPENBLAS_NUM_THREADS": "32"
       }
     }
   ],
@@ -4330,6 +4519,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -5373,6 +5563,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -6416,6 +6607,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -7459,6 +7651,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -8502,6 +8695,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -9545,6 +9739,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -10588,6 +10783,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -11631,6 +11827,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -12674,6 +12871,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -13717,6 +13915,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "5f8c33105e79af748afa310dec19e539dcd848561337252b5c22d9be8ef4e438",
       "oracle_artifact_sha256": "7bafd7652d34133c2f9f13e505ba75e1c5f9f9c1a28e417d0e3b32585ea42659",
       "observations": {
@@ -14760,6 +14959,7 @@
       "batch_sha256": "0c5b065f3308479893cec2fe5b5d5b5c1b03c290e8f563a29700ee8c179cadc7",
       "init_digest": "b2ee7cd13b67bb2309e8aed062f1d6ab6adca00c33ec44c60fd5c7dc5036d50a",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "candidate_artifact_sha256": "9e5ddc65409f82cf7d326f8e35902a943d7c0055e69793e82f7c575461217af4",
       "oracle_artifact_sha256": "ceda1e9b4b6e90aaa9c2de3abe8c412bcb01150ba486f1283c09ee94ab724e27",
       "observations": {
@@ -15829,6 +16029,7 @@
       "oracle_output_sha256": "3fbf272e0e349113dd7d8e8d300809d28c0b15a8d03f84287230bdc0e9e7c633",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "task": "examples/config_yaml_templates"
     },
     {
@@ -15872,7 +16073,26 @@
       "oracle_output_sha256": "2c132072abcbd6887cca2af70ccfc604319b012d0e0e60d142ec06e451c59326",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+      "framework_source_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
       "task": "examples/config_yaml_templates"
     }
-  ]
+  ],
+  "framework_payloads": {
+    "2be8a7ca63a390d37746638bffdea92c484fe30c": {
+      "source": "https://codeload.github.com/uyzhang/jittor/tar.gz/2be8a7ca63a390d37746638bffdea92c484fe30c",
+      "archive_sha256": "cb8da3eec670a138a748ecbeda89219f9fe5a2e6367c94b81ba3c59abbd558c9",
+      "tree_files": 3108,
+      "tree_manifest_sha256": "490618d69b641c29986577b7be8ce46110f2e35fb212d5060e4ccacd63f2c224",
+      "installed_payload_files": 1389,
+      "installed_payload_digest": "119c5f094a357cfb6e63b92ffa0455bc6e079d1c66c8eda4fec301fcc8bcfd9a",
+      "verified_installed_equals_archive": true,
+      "runtime": "/home/yizhang/envs/jittor-accelerate-2be8a7c"
+    },
+    "8ba6624df0f3372d4375a8d418f985c93cca9c45": {
+      "installed_payload_files": 1389,
+      "installed_payload_digest": "8a1ce4aa96e01e9d35107ebd3272b311d345a0b7eb8eed74d2a0ec682a9a3b0b",
+      "verified_installed_equals_source": true,
+      "runtime": "/home/yizhang/envs/jittor-accelerate"
+    }
+  }
 }

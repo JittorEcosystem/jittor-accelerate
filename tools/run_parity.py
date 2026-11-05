@@ -98,6 +98,7 @@ def main():
         if dirty:
             raise RuntimeError('Parity probe requires the clean pinned Jittor source')
         payload['core_commit'] = commit
+        payload['framework_source_commit'] = commit
     pathlib.Path(args.output).write_text(json.dumps(payload, indent=1) + '\n')
     print(json.dumps(payload))
 

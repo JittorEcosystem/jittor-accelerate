@@ -42,13 +42,50 @@ def passed_nodes(run):
     return [n for n in run['collected'] if all(any(x['nodeid']==n and x['phase']==p and x['outcome']=='passed' and not x.get('xfail') for x in run['reports']) for p in ('setup','call','teardown'))]
 
 
+def allowed_core_commits(config):
+    """Current framework pin plus previously verified pins named by each record."""
+    return (config['core_commit'], *config.get('previous_core_commits', []))
+
+
+def record_core_commit(item, config, label):
+    source = item.get('framework_source_commit', item.get('core_commit'))
+    if source not in allowed_core_commits(config):
+        raise ValueError(label + ' framework source is not an approved pin')
+    if item.get('core_commit') != source:
+        raise ValueError(label + ' names conflicting framework sources')
+    return source
+
+
+def source_note(item, en):
+    """Framework source for evidence lines that do not print the full record."""
+    commit = item.get('framework_source_commit')
+    if not commit:
+        return ''
+    return ('; framework source `' if en else '；Jittor 来源 `') + str(commit)[:12] + '`'
+
+
+def pin_suffix(item, en):
+    """Name the repeat index and framework source on every record that has one."""
+    parts = []
+    if item.get('repeat'):
+        parts.append(('run ' if en else '第 ') + str(item['repeat']) + ('' if en else ' 次运行'))
+    commit = item.get('framework_source_commit')
+    if commit:
+        parts.append(('framework source `' if en else 'Jittor 来源 `') + str(commit)[:12] + '`')
+    if not parts:
+        return ''
+    return (', ' if en else '，') + (', ' if en else '，').join(parts)
+
+
 def validate(results,config):
     for run in results['runs']:
         if run['upstream_commit']!=config['commit'] or run['library_version']!=config['version']:raise ValueError('Stale runtime evidence')
         if run.get('measurement_sha256')!=measurement_hashes():raise ValueError('Stale measurement code')
         if run['runtime_payload_digest']!=payload_digest(config):raise ValueError('Runtime source mismatch')
         if run['device']!='cpu' or run['backend'] not in ['jittor','torch']:raise ValueError('Unknown runtime identity')
-        if run['backend']=='jittor' and (run.get('fallback_delta')!=0 or run.get('core_commit')!=config['core_commit']):raise ValueError('Framework identity or fallback evidence missing')
+        if run['backend']=='jittor':
+            record_core_commit(run,config,'Official test')
+            if run.get('fallback_delta')!=0:raise ValueError('Framework identity or fallback evidence missing')
         if run['selected']!=config['official_nodes']:raise ValueError('Official selection differs')
         if any(run['test_source_sha256'].get(n.split('::')[0])!=config['files'][n.split('::')[0]] for n in run['selected']):raise ValueError('Official test source differs')
         if len(run.get('raw_sha256',''))!=64:raise ValueError('Raw evidence hash missing')
@@ -83,8 +120,9 @@ def validate_parity(results, config):
                 raise ValueError('Parity is outside the reviewed task catalog')
             if item['backend_pair'] != ['jittor', 'torch'] or item['status'] != 'passed':
                 raise ValueError('Parity requires independent Jittor and native Torch evidence')
-            if item['upstream_commit'] != config['commit'] or item['core_commit'] != config['core_commit']:
+            if item['upstream_commit'] != config['commit']:
                 raise ValueError('Parity evidence is stale')
+            record_core_commit(item, config, 'Parity')
             if not isinstance(item['fields'], list) or not item['fields'] or len(set(item['fields'])) != len(item['fields']):
                 raise ValueError('Functional parity must list distinct fields')
             if set(item['observations']) != set(item['fields']):
@@ -104,8 +142,9 @@ def validate_parity(results, config):
                 raise ValueError('Parity is outside the reviewed task catalog')
             if item['backend_pair'] != ['jittor', 'torch'] or item['status'] != 'passed':
                 raise ValueError('Parity requires independent Jittor and native Torch evidence')
-            if item['upstream_commit'] != config['commit'] or item['core_commit'] != config['core_commit']:
+            if item['upstream_commit'] != config['commit']:
                 raise ValueError('Parity evidence is stale')
+            record_core_commit(item, config, 'Parity')
             if not _finite(float(item['atol'])) or not _finite(float(item['rtol'])) or item['atol'] <= 0 or item['rtol'] <= 0:
                 raise ValueError('Parity requires declared tolerances')
             if not isinstance(item['parameters'], int) or item['parameters'] < 1 or item['input_grad'] is not True:
@@ -195,8 +234,7 @@ def validate_examples(results, config):
         if run['outcome'] == 'failed' and not run.get('error'):
             raise ValueError('Failed example requires a recorded error')
         if run['backend'] == 'jittor':
-            if run.get('core_commit') != config['core_commit']:
-                raise ValueError('Example framework source differs from the pin')
+            record_core_commit(run, config, 'Example')
             if not isinstance(run.get('fallback_delta'), int):
                 raise ValueError('Example fallback evidence missing')
             if run['outcome'] == 'passed' and run['fallback_delta'] != 0:
@@ -237,7 +275,8 @@ def validate_examples(results, config):
                 raise ValueError('CPU example must report CPU placement')
         elif run['outcome'] == 'passed' and run['device'] not in run['placement']:
             raise ValueError('Accelerator example must report its device placement')
-        key = (run['task'], run['script'], run['backend'], run['device'], run['world_size'], run['precision'])
+        key = (run['task'], run['script'], run['backend'], run['device'], run['world_size'],
+               run['precision'], run.get('repeat', 0))
         if key in seen:
             raise ValueError('Duplicate example execution record')
         seen.add(key)
@@ -297,7 +336,7 @@ def render(config,results,en):
                 continue
             status=state(task,d,results);scope='—';evidence='—';uncovered='Other configurations' if en else '其他配置'
             if d=='CPU' and task['id']=='unit-tests':
-                runs=[r for r in results['runs'] if r['kind']=='official-tests'];scope=f"{len(config['official_nodes'])} selected official nodes" if en else f"{len(config['official_nodes'])} 个官方节点";evidence='; '.join(r['backend']+': '+str(len(passed_nodes(r)))+'/'+str(len(r['collected']))+(' passed' if en else ' 通过') for r in runs) or '—';uncovered='Remaining official tests and distributed workers' if en else '其余官方测试及分布式 worker'
+                runs=[r for r in results['runs'] if r['kind']=='official-tests'];scope=f"{len(config['official_nodes'])} selected official nodes" if en else f"{len(config['official_nodes'])} 个官方节点";evidence='; '.join(r['backend']+': '+str(len(passed_nodes(r)))+'/'+str(len(r['collected']))+(' passed' if en else ' 通过')+pin_suffix(r,en) for r in runs) or '—';uncovered='Remaining official tests and distributed workers' if en else '其余官方测试及分布式 worker'
             elif task['id']!='unit-tests' and example_runs(task,d,results):
                 runs=example_runs(task,d,results);passed=[r for r in runs if r['outcome']=='passed'];compared=example_comparisons(task,d,results)
                 scripts=sorted({r['script'] for r in runs});worlds=sorted({r['world_size'] for r in runs});precisions=sorted({r['precision'] for r in runs})
@@ -330,15 +369,15 @@ def render(config,results,en):
                     if r.get('note'):
                         text=str(r['note']).replace('`','').replace('|','/')[:400]
                         note=('; note: `'+text+'`') if en else ('；说明：`'+text+'`')
-                    validation += [f"- `{r['script']}` ({r['backend']}, {r['device']}, world_size {r['world_size']}, {r['precision']}): **{r['outcome']}**; {r['duration_seconds']:.1f}s; log `{r['log_sha256']}`{detail}{note}; `{command}`"]
+                    validation += [f"- `{r['script']}` ({r['backend']}, {r['device']}, world_size {r['world_size']}, {r['precision']}{pin_suffix(r,en)}): **{r['outcome']}**; {r['duration_seconds']:.1f}s; log `{r['log_sha256']}`{detail}{note}; `{command}`"]
                 validation += ['']
             for item in [c for c in results.get('example_comparisons',[]) if c['task']==task['directory']]:
                 validation += ['- '+('Native Torch comparison '+item['device']+': max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '原生 Torch 对拍 '+item['device']+'：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
             for item in [c for c in results.get('example_parity',[]) if c['task']==task['directory']]:
                 if item.get('kind')=='functional-state':
-                    validation += ['- '+('Functional parity on '+item['device']+' (Accelerator state from the same launch config): '+str(len(item['fields']))+' fields matched, output digest '+item['candidate_output_sha256'] if en else '功能对拍（'+item['device']+'，同一启动配置的 Accelerator 状态）：'+str(len(item['fields']))+' 个字段一致，输出摘要 '+item['candidate_output_sha256']), '']
+                    validation += ['- '+('Functional parity on '+item['device']+' (Accelerator state from the same launch config): '+str(len(item['fields']))+' fields matched, output digest '+item['candidate_output_sha256'] if en else '功能对拍（'+item['device']+'，同一启动配置的 Accelerator 状态）：'+str(len(item['fields']))+' 个字段一致，输出摘要 '+item['candidate_output_sha256'])+source_note(item,en), '']
                 else:
-                    validation += ['- '+('Per-step parity on '+item['device']+' (identical weights and batch, '+str(item['parameters'])+' parameter tensors and input gradient): max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '首步数值对拍（'+item['device']+'，相同权重与批次，'+str(item['parameters'])+' 个参数梯度及输入梯度）：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}"), '']
+                    validation += ['- '+('Per-step parity on '+item['device']+' (identical weights and batch, '+str(item['parameters'])+' parameter tensors and input gradient): max abs delta '+f"{item['max_abs_delta']:.3g}"+f"; atol {item['atol']}, rtol {item['rtol']}" if en else '首步数值对拍（'+item['device']+'，相同权重与批次，'+str(item['parameters'])+' 个参数梯度及输入梯度）：最大绝对误差 '+f"{item['max_abs_delta']:.3g}"+f"；atol {item['atol']}，rtol {item['rtol']}")+source_note(item,en), '']
             task_parity=[c for c in results.get('example_parity',[]) if c['task']==task['directory']]
             if any(item.get('kind','first-step')=='first-step' for item in task_parity):
                 validation += ['- '+('Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.' if en else '说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。'), '']

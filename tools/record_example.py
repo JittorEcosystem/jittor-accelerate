@@ -38,12 +38,17 @@ def verify_run(run, config):
     if hashlib.sha256(log.read_bytes()).hexdigest() != run['log_sha256']:
         raise ValueError('Example log digest differs from the record')
     if run['backend'] == 'jittor':
-        if run.get('core_commit') != config['core_commit']:
-            raise ValueError('Example framework source differs from the pin')
+        allowed = (config['core_commit'], *config.get('previous_core_commits', []))
+        source = run.get('framework_source_commit', run.get('core_commit'))
+        if source not in allowed:
+            raise ValueError('Example framework source is not an approved pin')
+        if run.get('core_commit') != source:
+            raise ValueError('Example record names conflicting framework sources')
 
 
 def key(run):
-    return (run['task'], run['script'], run['backend'], run['device'], run['world_size'], run['precision'])
+    return (run['task'], run['script'], run['backend'], run['device'], run['world_size'],
+            run['precision'], run.get('repeat', 0))
 
 
 def main():

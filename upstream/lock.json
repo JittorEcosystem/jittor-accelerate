@@ -3,7 +3,10 @@
   "version": "1.10.1",
   "upstream": "https://github.com/huggingface/accelerate",
   "commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-  "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+  "core_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+  "previous_core_commits": [
+    "8ba6624df0f3372d4375a8d418f985c93cca9c45"
+  ],
   "official_nodes": [
     "tests/test_utils.py::UtilsTester::test_send_to_device",
     "tests/test_utils.py::UtilsTester::test_listify",
