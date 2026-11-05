@@ -25,6 +25,10 @@ def main():
     record, _ = read(args.parity)
     record['upstream_commit'] = config['commit']
     record.setdefault('core_commit', config['core_commit'])
+    record.setdefault('framework_source_commit', record['core_commit'])
+    allowed = (config['core_commit'], *config.get('previous_core_commits', []))
+    if record['framework_source_commit'] not in allowed or record['core_commit'] != record['framework_source_commit']:
+        raise ValueError('Parity framework source is not an approved pin')
     path = ROOT / 'support/results.json'
     with open(path, 'r+') as handle:
         fcntl.flock(handle, fcntl.LOCK_EX)

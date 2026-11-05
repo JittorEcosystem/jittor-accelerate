@@ -38,6 +38,8 @@ def parse_args():
                         help='Declared compat patch manifest (Jittor backend only)')
     parser.add_argument('--note',
                         help='Declared scope or limitation stored with the run record')
+    parser.add_argument('--repeat', type=int, default=0,
+                        help='Repeat index for stability runs of the same configuration')
     parser.add_argument('--wrapper',
                         help='Local prelude script that runs the official example (python launcher only)')
     parser.add_argument('script_args', nargs=argparse.REMAINDER)
@@ -51,8 +53,8 @@ def main():
         raise ValueError('Task and script must belong to the reviewed official task catalog')
     checkout, config = er.checkout_identity(args.checkout)
     core = er.core_commit() if args.backend == 'jittor' else None
-    if core is not None and core != config['core_commit']:
-        raise ValueError('Jittor source differs from the pinned core commit')
+    if core is not None:
+        er.require_allowed_core(config, core)
     declared_patch = None
     if args.framework_patch:
         if args.backend != 'jittor':
@@ -117,6 +119,8 @@ def main():
     extra = dict(slurm_job_id=args.slurm_job_id, gpu=args.gpu,
                  mixed_precision=args.mixed_precision, checkout=str(checkout),
                  note=args.note, **extra_env)
+    if args.repeat:
+        extra['repeat'] = args.repeat
     if wrapper is not None:
         extra['wrapper'] = str(wrapper)
         extra['wrapper_sha256'] = wrapper_digest

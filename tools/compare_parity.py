@@ -62,6 +62,7 @@ def main():
                   input_grad=True, batch_sha256=candidate['batch_sha256'],
                   init_digest=candidate['init_digest'],
                   core_commit=candidate.get('core_commit'),
+                  framework_source_commit=candidate.get('core_commit'),
                   candidate_artifact_sha256=candidate['artifact_sha256'],
                   oracle_artifact_sha256=oracle['artifact_sha256'],
                   observations=observations, max_abs_delta=worst)

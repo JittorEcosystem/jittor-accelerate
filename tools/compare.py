@@ -16,7 +16,9 @@ def compare(candidate, oracle, atol=1e-6, rtol=1e-5):
     if candidate['device'] != 'cpu' or candidate['fallback_delta'] != 0:
         raise ValueError('CPU zero-fallback evidence required')
     config = lock()
-    if candidate.get('core_commit') != config['core_commit']:
+    allowed = (config['core_commit'], *config.get('previous_core_commits', []))
+    source = candidate.get('framework_source_commit', candidate.get('core_commit'))
+    if source not in allowed or candidate.get('core_commit') != source:
         raise ValueError('Candidate framework source mismatch')
     if candidate['upstream_commit'] != config['commit'] or candidate['library_version'] != config['version']:
         raise ValueError('Evidence does not match upstream pin')

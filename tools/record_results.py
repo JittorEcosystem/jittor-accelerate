@@ -21,7 +21,11 @@ def main():
     for backend,path in [('jittor',a.candidate_tests),('torch',a.oracle_tests)]:
         run,digest=read(path)
         if run['backend']!=backend or run['kind']!='official-tests':raise ValueError('Wrong official execution role')
-        if backend=='jittor' and run.get('core_commit')!=config['core_commit']:raise ValueError('Wrong framework source')
+        if backend=='jittor':
+            allowed=(config['core_commit'],*config.get('previous_core_commits',[]))
+            source=run.get('framework_source_commit',run.get('core_commit'))
+            if source not in allowed:raise ValueError('Wrong framework source')
+            if run.get('core_commit')!=source:raise ValueError('Conflicting framework sources')
         if run['selected']!=config['official_nodes']:raise ValueError('Expected default selected official nodes')
         for node in run['selected']:
             name=node.split('::')[0]
@@ -35,7 +39,9 @@ def main():
     if bool(a.candidate_example)!=bool(a.oracle_example):raise ValueError('Both example records required')
     if a.candidate_example:
         candidate,cd=read(a.candidate_example);oracle,od=read(a.oracle_example)
-        if candidate.get('core_commit')!=config['core_commit']:raise ValueError('Wrong example framework source')
+        allowed=(config['core_commit'],*config.get('previous_core_commits',[]))
+        source=candidate.get('framework_source_commit',candidate.get('core_commit'))
+        if source not in allowed or candidate.get('core_commit')!=source:raise ValueError('Wrong example framework source')
         comparison=compare(candidate,oracle);comparison['input_sha256']={'candidate':cd,'oracle':od};results['comparison']=comparison
     validate(results,config)
     (ROOT/'support/results.json').write_text(json.dumps(results,indent=2)+'\n')
