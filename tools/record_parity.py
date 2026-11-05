@@ -33,7 +33,9 @@ def main():
         for task in args.task:
             if task not in GROUPS:
                 raise ValueError('Unknown task: ' + task)
-            results['example_parity'] = [item for item in results['example_parity'] if item['task'] != task]
+            results['example_parity'] = [
+                item for item in results['example_parity']
+                if (item['task'], item['device']) != (task, record['device'])]
             entry = dict(record)
             entry['task'] = task
             results['example_parity'].append(entry)

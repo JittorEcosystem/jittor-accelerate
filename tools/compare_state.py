@@ -41,6 +41,7 @@ def main():
     parser.add_argument('--candidate', required=True, help='Jittor example log')
     parser.add_argument('--oracle', required=True, help='Native Torch example log')
     parser.add_argument('--output', required=True)
+    parser.add_argument('--device', default='cpu', choices=['cpu', 'cuda'])
     args = parser.parse_args()
     candidate = state_fields(args.candidate)
     oracle = state_fields(args.oracle)
@@ -51,7 +52,7 @@ def main():
         if candidate[key] != oracle[key]:
             raise ValueError('Accelerator state differs for: ' + key)
         observations[key] = dict(abs_delta=0.0, within=True)
-    record = dict(kind='functional-state', device='cpu', backend_pair=['jittor', 'torch'],
+    record = dict(kind='functional-state', device=args.device, backend_pair=['jittor', 'torch'],
                   status='passed', fields=sorted(candidate), observations=observations,
                   candidate_output_sha256=digest(candidate),
                   oracle_output_sha256=digest(oracle))

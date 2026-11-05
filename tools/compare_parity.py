@@ -12,6 +12,7 @@ def main():
     parser.add_argument('--candidate', required=True, help='Jittor probe JSON')
     parser.add_argument('--oracle', required=True, help='Native Torch probe JSON')
     parser.add_argument('--output', required=True)
+    parser.add_argument('--device', default='cpu', choices=['cpu', 'cuda'])
     args = parser.parse_args()
     candidate = json.loads(pathlib.Path(args.candidate).read_text())
     oracle = json.loads(pathlib.Path(args.oracle).read_text())
@@ -56,7 +57,7 @@ def main():
     if loss_delta > atol + rtol * abs(oracle['loss']):
         raise ValueError('Parity tolerance exceeded for loss')
     observations['loss'] = dict(scale=abs(oracle['loss']), abs_delta=loss_delta, within=True)
-    record = dict(kind='first-step', device='cpu', backend_pair=['jittor', 'torch'], status='passed',
+    record = dict(kind='first-step', device=args.device, backend_pair=['jittor', 'torch'], status='passed',
                   atol=atol, rtol=rtol, parameters=candidate['parameters'],
                   input_grad=True, batch_sha256=candidate['batch_sha256'],
                   init_digest=candidate['init_digest'],

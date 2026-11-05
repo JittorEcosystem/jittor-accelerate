@@ -3,9 +3,10 @@
 
 Both backends build `bert-base-cased`, overwrite the randomly-initialised
 classifier head with the same deterministic values, and run one forward and
-backward over the same fixed MRPC batch in eval mode. The artifact stores the
-logits, every parameter gradient and the input-embedding gradient; the JSON
-records the init/batch/artifact digests and the declared tolerances.
+backward over the same fixed MRPC batch in eval mode on the requested device.
+The artifact stores the logits, every parameter gradient and the
+input-embedding gradient; the JSON records the init/batch/artifact digests and
+the declared tolerances.
 """
 import argparse
 import hashlib
@@ -42,22 +43,24 @@ def main():
     parser.add_argument('--output', required=True)
     parser.add_argument('--artifact', required=True)
     parser.add_argument('--make-batch', action='store_true')
+    parser.add_argument('--device', default='cpu', choices=['cpu', 'cuda'])
     parser.add_argument('--atol', type=float, default=1e-5)
     parser.add_argument('--rtol', type=float, default=1e-4)
     args = parser.parse_args()
     if args.make_batch:
         make_batch(args.batch_npz)
+    device = torch.device(args.device)
     data = np.load(args.batch_npz)
-    input_ids = torch.from_numpy(data['input_ids']).long()
-    attention_mask = torch.from_numpy(data['attention_mask']).long()
-    labels = torch.from_numpy(data['labels']).long()
-    model = AutoModelForSequenceClassification.from_pretrained('bert-base-cased')
+    input_ids = torch.from_numpy(data['input_ids']).long().to(device)
+    attention_mask = torch.from_numpy(data['attention_mask']).long().to(device)
+    labels = torch.from_numpy(data['labels']).long().to(device)
+    model = AutoModelForSequenceClassification.from_pretrained('bert-base-cased').to(device)
     rng = np.random.default_rng(1234)
     with torch.no_grad():
         model.classifier.weight.copy_(torch.from_numpy(
-            (rng.standard_normal(tuple(model.classifier.weight.shape)) * 0.02).astype(np.float32)))
+            (rng.standard_normal(tuple(model.classifier.weight.shape)) * 0.02).astype(np.float32)).to(device))
         model.classifier.bias.copy_(torch.from_numpy(
-            (rng.standard_normal(tuple(model.classifier.bias.shape)) * 0.02).astype(np.float32)))
+            (rng.standard_normal(tuple(model.classifier.bias.shape)) * 0.02).astype(np.float32)).to(device))
     model.eval()
     outputs = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels)
     loss = outputs.loss
@@ -68,10 +71,10 @@ def main():
     parameters = 0
     for name, parameter in model.named_parameters():
         init.update(name.encode())
-        init.update(parameter.detach().numpy().tobytes())
+        init.update(parameter.detach().cpu().numpy().tobytes())
         if parameter.grad is None:
             raise RuntimeError('Missing parameter gradient: ' + name)
-        arrays['grad/' + name] = parameter.grad.numpy().copy()
+        arrays['grad/' + name] = parameter.grad.detach().cpu().numpy().copy()
         parameters += 1
     # Input-embedding gradient: a detached leaf keeps the embedding weights out
     # of this second graph while still exercising the full encoder backward.
@@ -80,10 +83,10 @@ def main():
     input_outputs.loss.backward()
     if embeds.grad is None:
         raise RuntimeError('Missing input-embedding gradient')
-    arrays['input/embeddings'] = embeds.grad.numpy().copy()
-    arrays['output/logits'] = logits.detach().numpy().copy()
+    arrays['input/embeddings'] = embeds.grad.detach().cpu().numpy().copy()
+    arrays['output/logits'] = logits.detach().cpu().numpy().copy()
     np.savez(args.artifact, **arrays)
-    payload = dict(backend=args.backend, loss=float(loss.item()),
+    payload = dict(backend=args.backend, device=args.device, loss=float(loss.item()),
                    init_digest=init.hexdigest(), parameters=parameters,
                    input_grad=True, atol=args.atol, rtol=args.rtol,
                    batch_sha256=sha256(args.batch_npz),

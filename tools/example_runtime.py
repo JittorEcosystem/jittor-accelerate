@@ -5,6 +5,7 @@ import json
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import time
 
@@ -285,9 +286,18 @@ def execute(command, cwd, env, log_path, timeout):
     log_path.parent.mkdir(parents=True, exist_ok=True)
     start = time.time()
     with open(log_path, 'w') as handle:
-        completed = subprocess.run(command, cwd=str(cwd), env=env, stdout=handle,
-                                   stderr=subprocess.STDOUT, timeout=timeout)
-    return completed.returncode, time.time() - start, log_path
+        # The launcher spawns the example as a child; a timeout must terminate
+        # the whole group, otherwise the example keeps training and appends to
+        # the log after the digest has been recorded.
+        process = subprocess.Popen(command, cwd=str(cwd), env=env, stdout=handle,
+                                   stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            exit_code = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
+            raise
+    return exit_code, time.time() - start, log_path
 
 
 def record(backend, device, task, script, checkout, config, command, exit_code, duration,
