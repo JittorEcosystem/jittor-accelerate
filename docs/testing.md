@@ -22,6 +22,8 @@ python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
 
 同一配置的独立原生 PyTorch 执行用 `--backend torch` 记录；`tools/compare_examples.py` 对比日志中的 epoch 指标，`tools/record_example.py --comparison` 写入对拍结果。未执行的示例保持未验证，失败记录同时保存错误与日志摘要。
 
+CUDA 示例在计算节点上以单卡 `accelerate launch` 执行；记录中的 `environment` 固定 `USE_TORCH_XLA=0` 与 `DS_ACCELERATOR=cuda`（CPU 运行为 `DS_ACCELERATOR=cpu`）。Jittor shim 提供 `torch_xla` stub，accelerate 默认会将其误判为 XLA；而只要环境安装了 DeepSpeed，accelerate 的 `prepare` 就会导入它并探测 `torch.mps`。这两个变量只选择既定设备，不改变示例或框架字节。数值对拍脚本接受 `--device cpu|cuda`，把同一模型、批次与产物移到指定设备执行。
+
 当示例必须在已声明补丁上执行时，向 `run_example.py` 传入 `--framework-patch <manifest.json>`。清单固定基线核心提交、修复 PR（上游 `Jittor/jittor` 或开发 fork `uyzhang/jittor`）与每个补丁文件在基线和安装后的 sha256；补丁新增的文件以 `base_sha256: null` 标记，基线中必须确实不存在。运行器校验基线源码和已安装框架后，把清单摘要写入记录；可用 `--note` 记录该次执行的声明范围或排除项（例如缺少可选算子时的回退）。此类通过记录在支持表中记为已验证，并在验证页注明补丁来源与待合并的集成 PR；集成合并后需重新固定并重跑。
 
 示例任务的声明验收范围是官方示例在文档配置下的完整执行（L1）：进程正常结束、日志完成且后端零 fallback，即记为该任务在对应设备上的已验证记录。独立原生 PyTorch 首步数值对拍（相同权重与固定批次，比较输出、全部参数梯度与输入梯度，声明 atol/rtol）与两框架 RNG 流不同的说明作为补充证据展示，不作为 L1 通过的前提。启动配置类示例的功能对拍同理。补丁上通过的记录同样记为已验证，但注明依赖的待合并 Jittor PR 与补丁摘要；各设备单元按自身证据标记，缺少硬件不阻塞其他设备。
