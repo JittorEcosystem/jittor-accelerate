@@ -66,6 +66,43 @@ def patch_torchvision_video():
         vision_io.VideoReader = type('VideoReader', (), {})
 
 
+ATTENTION = []
+
+
+def install_attention_probe():
+    """Record, and optionally select, transformers' attention implementation.
+
+    jittor-compat's SDPA wrapper reads the attention mask back to the host on
+    every forward, which can prevent Jittor's graph replay from capturing the
+    step.  Eager attention has the same math and is available on both
+    backends, so it is a fair paired configuration for isolating that cost.
+    """
+    eager = enabled('BENCH_EAGER_ATTENTION')
+    try:
+        import transformers
+    except Exception:
+        return
+    for name in ('AutoModelForSequenceClassification', 'AutoModelForMaskedLM',
+                 'AutoModelForCausalLM'):
+        model_class = getattr(transformers, name, None)
+        original = getattr(model_class, 'from_pretrained', None)
+        if original is None or getattr(original, '_bench_attention', False):
+            continue
+
+        def from_pretrained(*args, __original=original, **kwargs):
+            if eager:
+                kwargs.setdefault('attn_implementation', 'eager')
+            model = __original(*args, **kwargs)
+            try:
+                ATTENTION.append(str(model.config._attn_implementation))
+            except Exception:
+                pass
+            return model
+
+        from_pretrained._bench_attention = True
+        model_class.from_pretrained = staticmethod(from_pretrained)
+
+
 def synchronize(torch):
     try:
         if torch.cuda.is_available():
@@ -296,6 +333,7 @@ def main():
 
     configure_torch(torch)
     patch_torchvision_video()
+    install_attention_probe()
     apply_num_workers_override(torch)
     apply_pippy_single_rank(torch)
     marks = {'calls': 0, 'intervals': [], 'fetch': [], 'last': None,
@@ -337,6 +375,7 @@ def main():
             'data_wait_seconds': marks['fetch'],
             'data_wait': summarize(marks['fetch'], batch_size, warmup),
             'framework': framework_state(torch),
+            'attention_implementations': ATTENTION,
         }
         write_record(record)
 
