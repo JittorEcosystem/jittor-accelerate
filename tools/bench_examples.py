@@ -55,6 +55,10 @@ def parse_args():
     parser.add_argument('--num-workers', type=int, help='Override DataLoader num_workers')
     parser.add_argument('--eager-attention', action='store_true',
                         help='Select transformers eager attention in both backends')
+    parser.add_argument('--dynamo', choices=['none', 'default', 'reduce-overhead'], default='none',
+                        help='torch.compile mode: native Inductor, or Jittor replay for reduce-overhead')
+    parser.add_argument('--dynamo-dynamic', action='store_true',
+                        help='Compile with dynamic shapes (--dynamo_use_dynamic)')
     parser.add_argument('--time-data', action='store_true', help='Record per-batch DataLoader wait time')
     parser.add_argument('--warmup', type=int, default=5, help='Step intervals excluded from steady state')
     parser.add_argument('--timeout', type=float, default=7200)
@@ -149,6 +153,8 @@ def main():
         env['BENCH_TIME_DATA'] = '1'
     if args.eager_attention:
         env['BENCH_EAGER_ATTENTION'] = '1'
+    if args.dynamo != 'none':
+        env['BENCH_COMPILE_MODE'] = args.dynamo
     if args.example == 'pippy':
         env['BENCH_PIPPY_SINGLE_RANK'] = '1'
     if args.num_workers is not None:
@@ -156,8 +162,12 @@ def main():
         env['BENCH_FORCE_NUM_WORKERS'] = '1'
 
     accelerate = pathlib.Path(args.python).with_name('accelerate')
+    dynamo = [] if args.dynamo == 'none' else [
+        '--dynamo_backend', 'inductor', '--dynamo_mode', args.dynamo]
+    if args.dynamo != 'none' and args.dynamo_dynamic:
+        dynamo.append('--dynamo_use_dynamic')
     command = [str(accelerate), 'launch', '--num_processes', '1',
-               '--mixed_precision', 'no', str(prelude), str(script), *script_args(args)]
+               '--mixed_precision', 'no', *dynamo, str(prelude), str(script), *script_args(args)]
     start = time.perf_counter()
     with open(log_path, 'w') as log:
         try:
@@ -180,6 +190,8 @@ def main():
         'variant': args.variant,
         'backend': args.backend,
         'device': 'cuda',
+        'dynamo': args.dynamo,
+        'dynamo_dynamic': args.dynamo_dynamic,
         'script': example['script'],
         'script_sha256': sha256(script),
         'upstream_commit': config['commit'],
