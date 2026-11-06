@@ -53,7 +53,7 @@
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 3/3 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
@@ -65,7 +65,7 @@
 - `examples/cv_example.py` (jittor, cuda, world_size 1, no，第 1 次运行，Jittor 来源 `2be8a7ca63a3`): **passed**; 43.6s; log `798f592dc1226d2cd5efd275547d48a86457f7668b5615a6f3a51ed5e07ef74f`；说明：`Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.19/88.04. Duration includes the one-time JIT kernel build for the new source pin.`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
 - `examples/cv_example.py` (jittor, cuda, world_size 1, no，第 2 次运行，Jittor 来源 `2be8a7ca63a3`): **passed**; 42.4s; log `4e6cc62381dfd9b62471aa19635b9b184c9c3c676847439a5fdca5178774747f`；说明：`Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.33/88.04.`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
 - `examples/cv_example.py` (jittor, cuda, world_size 1, no，第 3 次运行，Jittor 来源 `2be8a7ca63a3`): **passed**; 42.6s; log `c7dac6d190703375aa404a55fe790d6abc6f6f301e94b6c638a32e9e50d756d9`；说明：`Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.19/88.04.`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
-- `examples/cv_example.py` (jittor, cpu, world_size 1, no，Jittor 来源 `2be8a7ca63a3`): **failed**; 2400.0s; log `286656b05a1cc399e1e95e2997b358d50b16c1333fb9b340eacaef416a708d1c`; error `execution exceeded the run timeout`；说明：`Compute-bound, not a crash: no epoch completed within the 2400 s budget on CPU (timm resnet50d, 3680 images); the serial loader warning is present and there is no segfault.`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --cpu --mixed_precision no`
+- `examples/cv_example.py` (jittor, cpu, world_size 1, no，Jittor 来源 `2be8a7ca63a3`): **passed**; 523.9s; log `60d3b0496f4bdaf3286fe480ac460ab43392718f44d59eca4701a1dcecbef9c4`；说明：`oneDNN v3.9.1 built from the pinned codeload asset into the run cache (JT_BUILD_USE_MKL=1), 16 CPUs (QOS maximum per GPU allocation), example num_workers=4 with the serial loader fix; timm resnet50d, 3680 Oxford Pets images. Epochs 79.89/85.19/88.04 match CUDA. Without oneDNN a 64-image step takes 535.7 s (~8.6 h/epoch).`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --cpu --mixed_precision no`
 
 <a id="task-ebb201a6c982"></a>
 
