@@ -4460,45 +4460,46 @@
         "--mixed_precision",
         "no"
       ],
-      "exit_code": -9,
-      "outcome": "failed",
+      "exit_code": 0,
+      "outcome": "passed",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "library_version": "1.10.1",
       "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
-      "log_sha256": "286656b05a1cc399e1e95e2997b358d50b16c1333fb9b340eacaef416a708d1c",
-      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv-2be8a7c-cpu-1.log",
-      "duration_seconds": 2400.0,
-      "hostname": "cscg-qh00",
+      "log_sha256": "60d3b0496f4bdaf3286fe480ac460ab43392718f44d59eca4701a1dcecbef9c4",
+      "log_path": "/home/yizhang/.local/state/jittor-accelerate/logs/cv-cpu-onednn.log",
+      "duration_seconds": 523.854,
+      "hostname": "cscg-qh06",
       "placement": [
         "cpu"
       ],
       "reports": [
         {
-          "pid": 2862906,
-          "fallback": null,
-          "jittor_version": null,
-          "jittor_file": null,
-          "torch_version": null,
-          "torch_file": null,
-          "cuda_available": null,
+          "pid": 3957930,
+          "fallback": 0,
+          "jittor_version": "2.0.2",
+          "jittor_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.2",
+          "torch_file": "/home/yizhang/envs/jittor-accelerate-2be8a7c/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
           "cuda_memory": null,
-          "accelerator_device": null
+          "accelerator_device": null,
+          "jittor_use_cuda": 0,
+          "accelerator_state_keys": []
         }
       ],
       "core_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
       "framework_source_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
-      "fallback_delta": -1,
-      "error": "process exited with -9",
-      "detail": "execution exceeded the run timeout",
-      "slurm_job_id": "",
+      "fallback_delta": 0,
+      "slurm_job_id": "158530",
       "mixed_precision": "no",
       "checkout": "/home/yizhang/.local/state/jittor-accelerate/checkout-b",
-      "note": "Compute-bound, not a crash: no epoch completed within the 2400 s budget on CPU (timm resnet50d, 3680 images); the serial loader warning is present and there is no segfault.",
+      "note": "oneDNN v3.9.1 built from the pinned codeload asset into the run cache (JT_BUILD_USE_MKL=1), 16 CPUs (QOS maximum per GPU allocation), example num_workers=4 with the serial loader fix; timm resnet50d, 3680 Oxford Pets images. Epochs 79.89/85.19/88.04 match CUDA. Without oneDNN a 64-image step takes 535.7 s (~8.6 h/epoch).",
       "environment": {
         "DS_ACCELERATOR": "cpu",
         "USE_TORCH_XLA": "0",
-        "OMP_NUM_THREADS": "32",
-        "OPENBLAS_NUM_THREADS": "32"
+        "JT_BUILD_USE_MKL": "1",
+        "OMP_NUM_THREADS": "16",
+        "OPENBLAS_NUM_THREADS": "16"
       }
     }
   ],
