@@ -53,6 +53,8 @@ def parse_args():
     parser.add_argument('--hf-home', help='HF_HOME override (the pippy checkpoint cache)')
     parser.add_argument('--variant', default='', help='Label for a diagnostic configuration')
     parser.add_argument('--num-workers', type=int, help='Override DataLoader num_workers')
+    parser.add_argument('--eager-attention', action='store_true',
+                        help='Select transformers eager attention in both backends')
     parser.add_argument('--time-data', action='store_true', help='Record per-batch DataLoader wait time')
     parser.add_argument('--warmup', type=int, default=5, help='Step intervals excluded from steady state')
     parser.add_argument('--timeout', type=float, default=7200)
@@ -145,6 +147,8 @@ def main():
                BENCH_BATCH=str(example['batch']), BENCH_WARMUP=str(args.warmup))
     if args.time_data:
         env['BENCH_TIME_DATA'] = '1'
+    if args.eager_attention:
+        env['BENCH_EAGER_ATTENTION'] = '1'
     if args.example == 'pippy':
         env['BENCH_PIPPY_SINGLE_RANK'] = '1'
     if args.num_workers is not None:

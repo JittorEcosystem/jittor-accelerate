@@ -31,7 +31,7 @@
 |---|---|---|---|---|---|---|---|
 | nlp_example | 55.6 ms/步 | 35.9 ms/步 | 0.65x | 59.3 ms | 39.7 ms | 287.8 样本/秒 | 445.4 样本/秒 |
 | cv_example | 213.3 ms/步 | 144.8 ms/步 | 0.68x | 232.9 ms | 357.5 ms | 300.0 样本/秒 | 442.0 样本/秒 |
-| pippy bert 推理 | 25.6 ms/batch | 23.9 ms/batch | 0.93x | - | - | 39.1 batch/秒 | 41.9 batch/秒 |
+| pippy bert 推理 | 24.4 ms/batch | 23.9 ms/batch | 0.98x | - | - | 41.0 batch/秒 | 41.9 batch/秒 |
 
 “相对速度”为 PyTorch 中位耗时除以 Jittor 中位耗时；小于 1 表示 Jittor 更慢。
 
@@ -71,6 +71,15 @@ nlp 的动态 padding 使几乎每个 batch 的最大序列长度都不同，冷
 - 已确认 Jittor 使用 cuDNN 与 cuBLAS（`get_library_ops("cudnn")`/`("cublas")` 均可用），cuDNN 卷积路径生效。
 - 兼容层下必须显式设置 `USE_TORCH_XLA=0`。否则其对未知子模块的按需伪造会让 accelerate 误判为 XLA，`PartialState.local_process_index` 变成 -1，pippy 构建 stage 失败。
 - 没有通过运行期开关取得稳态加速。在清掉内核缓存的 pippy 冷运行中，`JT_USE_PARALLEL_OP_COMPILER=16` 相对 `0` 没有可测收益：core 构建之后的总时间为 218.5 s 对 215.3 s，首次前向为 90.6 s 对 88.4 s（core 构建本身约 328–359 s，受节点负载波动）。
+
+### 注意力实现（pippy 单 rank）
+
+| 配置 | Jittor | PyTorch |
+|---|---|---|
+| 默认（SDPA） | 24.4 ms/batch | 23.9 ms/batch |
+| eager | 21.6 ms/batch | 24.4 ms/batch |
+
+单 rank pippy 推理中，兼容层的 SDPA 包装每次前向都会把注意力掩码读回主机，阻止 Jittor 的图重放。把两侧都切到 transformers 的 eager 实现后（注意力数学相同，仅规约顺序不同），Jittor 为 21.6 ms/batch：比自身默认快约 13%，并从比原生默认慢约 2% 变为快约 11%。nlp 训练没有收益（Jittor 58.0 ms/步对默认 55.6 ms/步；原生 36.4 对 35.9），因此训练工作流仍应使用默认 SDPA。表中为 3–4 次运行的中位数，单次运行波动约 ±8%；用 `--eager-attention` 复现。
 
 ## 复现
 

@@ -31,7 +31,7 @@ Warm cache, official workflow, one process, fp32:
 |---|---|---|---|---|---|---|---|
 | nlp_example | 55.6 ms/step | 35.9 ms/step | 0.65x | 59.3 ms | 39.7 ms | 287.8 samples/s | 445.4 samples/s |
 | cv_example | 213.3 ms/step | 144.8 ms/step | 0.68x | 232.9 ms | 357.5 ms | 300.0 samples/s | 442.0 samples/s |
-| pippy bert inference | 25.6 ms/batch | 23.9 ms/batch | 0.93x | - | - | 39.1 batch/s | 41.9 batch/s |
+| pippy bert inference | 24.4 ms/batch | 23.9 ms/batch | 0.98x | - | - | 41.0 batch/s | 41.9 batch/s |
 
 "Jittor speed" is the PyTorch median divided by the Jittor median; below 1 means Jittor is slower.
 
@@ -71,6 +71,15 @@ Dynamic padding in nlp gives almost every batch a different maximum sequence len
 - Jittor uses cuDNN and cuBLAS (`get_library_ops("cudnn")` and `("cublas")` are both available), and the cuDNN convolution path is active.
 - `USE_TORCH_XLA=0` is required under the compatibility layer. Without it, the layer's on-demand fabrication of unknown submodules makes accelerate detect XLA, `PartialState.local_process_index` becomes -1, and pippy stage construction fails.
 - No runtime switch produced a steady-state speedup. In a cold pippy run with the kernel cache cleared, `JT_USE_PARALLEL_OP_COMPILER=16` gave no measurable gain over `0`: post-core time was 218.5 s versus 215.3 s and the first forward 90.6 s versus 88.4 s (core build itself was 328-359 s and varies with node load).
+
+### Attention implementation (single-rank pippy)
+
+| Configuration | Jittor | PyTorch |
+|---|---|---|
+| default (SDPA) | 24.4 ms/batch | 23.9 ms/batch |
+| eager | 21.6 ms/batch | 24.4 ms/batch |
+
+For single-rank pippy inference, the compatibility layer's SDPA wrapper reads the attention mask back to the host on every forward, preventing Jittor's graph replay. Switching both sides to transformers' eager implementation (same attention math, different reduction order) gives Jittor 21.6 ms/batch: about 13% faster than its own default and about 11% faster than the native default, having been about 2% slower before. BERT training sees no gain (Jittor 58.0 ms/step versus 55.6 default; native 36.4 versus 35.9), so training should keep the default SDPA path. The table uses medians over 3-4 runs; single runs vary by about ±8%. Reproduce with `--eager-attention`.
 
 ## Reproduction
 
