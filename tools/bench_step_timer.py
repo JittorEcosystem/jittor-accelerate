@@ -31,6 +31,10 @@ def now():
 
 def configure_torch(torch):
     """Pin the native float32 path so both backends run the same arithmetic."""
+    try:
+        torch._dynamo.config.suppress_errors = False
+    except Exception:
+        pass
     with warnings.catch_warnings():
         warnings.simplefilter('ignore')
         for owner, attribute, value in (
@@ -66,7 +70,87 @@ def patch_torchvision_video():
         vision_io.VideoReader = type('VideoReader', (), {})
 
 
+COMPILE = []
+COMPILED = []
 ATTENTION = []
+
+
+def install_compile_probe(torch):
+    """Record every torch.compile call and what it returned.
+
+    Native torch returns an Inductor ``OptimizedModule``; the Jittor shim
+    returns its own ``OptimizedModule`` only for CUDA-graph modes and the
+    module unchanged otherwise.  Recording the result distinguishes a real
+    compilation from a silent identity/fallback.
+    """
+    original = torch.compile
+    if getattr(original, '_bench_compile', False):
+        return
+
+    def compile(*args, **kwargs):
+        result = original(*args, **kwargs)
+        COMPILE.append({'backend': str(kwargs.get('backend')),
+                        'mode': str(kwargs.get('mode')),
+                        'result_type': type(result).__name__})
+        COMPILED.append(result)
+        return result
+
+    compile._bench_compile = True
+    torch.compile = compile
+
+
+def install_pippy_compile(torch):
+    """Compile the pippy model; accelerate only compiles prepare()d models."""
+    mode = os.environ.get('BENCH_COMPILE_MODE')
+    if not mode or os.environ.get('BENCH_EXAMPLE') != 'pippy':
+        return
+    try:
+        import accelerate
+        import accelerate.inference
+    except Exception:
+        return
+    original = accelerate.inference.prepare_pippy
+    if getattr(original, '_bench_compiled', False):
+        return
+
+    def prepare_pippy(*args, **kwargs):
+        model = original(*args, **kwargs)
+        return torch.compile(model, backend='inductor', mode=mode)
+
+    prepare_pippy._bench_compiled = True
+    accelerate.inference.prepare_pippy = prepare_pippy
+    accelerate.prepare_pippy = prepare_pippy
+
+
+def compilation_state():
+    state = {'requested_mode': os.environ.get('BENCH_COMPILE_MODE'), 'calls': COMPILE}
+    results = []
+    for compiled in COMPILED:
+        entry = {'type': type(compiled).__name__}
+        replay = getattr(compiled, '__dict__', {}).get('_replay') \
+            if hasattr(compiled, '__dict__') else None
+        if replay is not None:
+            entry['replay_stats'] = dict(getattr(replay, 'stats', {}))
+            entry['replay_refused'] = str(getattr(replay, '_refused', None))
+        results.append(entry)
+    if results:
+        state['results'] = results
+    try:
+        import torch._dynamo.utils as dynamo_utils
+        state['dynamo_counters'] = {
+            name: {key: int(value) for key, value in values.items()}
+            for name, values in dynamo_utils.counters.items()}
+    except Exception:
+        pass
+    try:
+        import torch._inductor.metrics as metrics
+        state['inductor'] = {
+            name: int(getattr(metrics, name)) for name in (
+                'generated_kernel_count', 'generated_cpp_vec_kernel_count',
+                'ir_nodes_pre_fusion') if hasattr(metrics, name)}
+    except Exception:
+        pass
+    return state
 
 
 def install_attention_probe():
@@ -292,6 +376,9 @@ def framework_state(torch):
             from accelerate.state import AcceleratorState
             storage = getattr(AcceleratorState._shared_state, '_storage', AcceleratorState._shared_state)
             state['accelerator_device'] = str(storage.get('device'))
+            dynamo = storage.get('dynamo_plugin')
+            state['dynamo_backend'] = str(getattr(dynamo, 'backend', None))
+            state['dynamo_mode'] = str(getattr(dynamo, 'mode', None))
         except Exception:
             pass
     return state
@@ -333,6 +420,8 @@ def main():
 
     configure_torch(torch)
     patch_torchvision_video()
+    install_compile_probe(torch)
+    install_pippy_compile(torch)
     install_attention_probe()
     apply_num_workers_override(torch)
     apply_pippy_single_rank(torch)
@@ -376,6 +465,7 @@ def main():
             'data_wait': summarize(marks['fetch'], batch_size, warmup),
             'framework': framework_state(torch),
             'attention_implementations': ATTENTION,
+            'compilation': compilation_state(),
         }
         write_record(record)
 

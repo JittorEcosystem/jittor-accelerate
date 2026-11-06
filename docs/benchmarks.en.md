@@ -2,9 +2,9 @@
 
 [中文](benchmarks.md)
 
-This page compares three official accelerate 1.10.1 examples on a single NVIDIA GeForce RTX 4090, running the Jittor Torch frontend and native PyTorch CUDA. Both sides use the same data, model, batch size, seed and fp32 precision; Jittor runs strict CUDA math and native PyTorch has TF32 disabled. The original CPU three-step task measurement is kept at the end.
+This page compares three official accelerate 1.10.1 examples on a single NVIDIA GeForce RTX 4090, running the Jittor Torch frontend and native PyTorch CUDA. Every row names its comparison mode; no cross-mode head-to-head claim is made. The original CPU three-step task measurement is kept at the end.
 
-## Method
+## Method and hardware
 
 | Component | Jittor | Native PyTorch |
 |---|---|---|
@@ -19,29 +19,63 @@ The workloads are the official examples pinned at upstream `623cc0ba588d`, each 
 
 - `nlp_example`: GLUE/MRPC, `bert-base-cased`, batch 16, 3 epochs (687 steps).
 - `cv_example`: Oxford-IIIT Pets (3680 images), `resnet50d`, batch 64, 3 epochs (138 steps).
-- `inference/pippy/bert.py`: `bert-base-uncased`, sequence length 512, single-rank inference. The example hard-codes the measured batch to the number of ranks (2); on one GPU both sides cap that dimension at 1 so the native pipeline accepts it.
+- `inference/pippy/bert.py`: `bert-base-uncased`, sequence length 512, single-rank inference. The example's measured batch equals the number of ranks (hard-coded 2); on one GPU both sides cap it at 1.
 
-Timing: before every `optimizer.step` the harness synchronizes CUDA and records the instant; the gap between consecutive instants is one step. The first 5 steps are excluded and the median and p90 are reported. End-to-end is the `accelerate launch` subprocess wall time. Every Jittor run uses a JIT cache outside the repository; a cold-cache run is followed by a warm run on the same cache. DataLoader wait time is measured separately by wrapping `DataLoader.__iter__`.
+Timing: before every `optimizer.step` the harness synchronizes CUDA and records the instant; the gap between consecutive instants is one step. The first 5 steps are excluded and the median and p90 are reported. End-to-end is the `accelerate launch` subprocess wall time. Jittor uses a JIT cache outside the repository; a cold-cache run is followed by a warm run on the same cache. Repeated cv runs speed up as the page cache warms, so the table uses medians of repeats inside one time window.
 
-## Steady state
+## Comparison modes
 
-Warm cache, official workflow, one process, fp32:
+- **eager (default)**: no `torch.compile`. Native PyTorch runs eagerly (transformers' default SDPA attention kernels); Jittor runs through the compatibility layer, with no graph replay of training calls.
+- **compiled**: `torch.compile(backend="inductor")`. On the native side nlp uses `mode=default, dynamic=True` (dynamic padding would otherwise hit Dynamo's recompile limit and fall back to eager), cv uses `mode=reduce-overhead` (fixed shapes), and pippy is covered below. On the Jittor side the mode is `reduce-overhead`; the compatibility layer maps it to an `OptimizedModule` graph replay: no-grad calls replay, gradient-recording calls run eagerly.
 
-| Workload | Jittor median | PyTorch median | Jittor speed | Jittor p90 | PyTorch p90 | Jittor throughput | PyTorch throughput |
-|---|---|---|---|---|---|---|---|
-| nlp_example | 55.6 ms/step | 35.9 ms/step | 0.65x | 59.3 ms | 39.7 ms | 287.8 samples/s | 445.4 samples/s |
-| cv_example | 213.3 ms/step | 144.8 ms/step | 0.68x | 232.9 ms | 357.5 ms | 300.0 samples/s | 442.0 samples/s |
-| pippy bert inference | 24.4 ms/batch | 23.9 ms/batch | 0.98x | - | - | 41.0 batch/s | 41.9 batch/s |
+## Training results (warm cache, one process, fp32)
 
-"Jittor speed" is the PyTorch median divided by the Jittor median; below 1 means Jittor is slower.
+| Workload | Mode | Jittor median | PyTorch median | Jittor speed | Jittor p90 | PyTorch p90 | Jittor throughput | PyTorch throughput |
+|---|---|---|---|---|---|---|---|---|
+| nlp_example | eager | 55.6 ms/step | 35.9 ms/step | 0.65x | 59.3 ms | 39.7 ms | 287.8 samples/s | 445.4 samples/s |
+| nlp_example | compiled | 54.6 ms/step | 35.2 ms/step | 0.64x | 58.6 ms | 39.4 ms | 292.8 samples/s | 454.4 samples/s |
+| cv_example | eager | 187.6 ms/step | 135.6 ms/step | 0.72x | 208.4 ms | 324.2 ms | 341.2 samples/s | 472.0 samples/s |
+| cv_example | compiled | 186.4 ms/step | 138.7 ms/step | 0.74x | 209.7 ms | 316.6 ms | 343.3 samples/s | 461.4 samples/s |
 
-| Workload | Jittor end-to-end | PyTorch end-to-end | Jittor first timed point | PyTorch first timed point |
+"Jittor speed" is the PyTorch median divided by the Jittor median; below 1 means Jittor is slower. Each cell is the step-level median over one or two runs in the same mode; the underlying records are in the reproduction section.
+
+| Workload | Mode | Jittor end-to-end | PyTorch end-to-end | Jittor first timed point | PyTorch first timed point |
+|---|---|---|---|---|---|
+| nlp_example | eager | 119.3 s | 59.1 s | 10.3 s | 24.8 s |
+| nlp_example | compiled | 103.4 s | 163.3 s | 16.6 s | 59.1 s |
+| cv_example | eager | 44.1 s | 48.7 s | 5.8 s | 9.7 s |
+| cv_example | compiled | 55.7 s | 83.3 s | 6.4 s | 29.1 s |
+
+End-to-end includes process imports, data and model loading, and every training/evaluation round; the compiled side also includes the first Inductor compilation. "First timed point" is the time from process start to the first `optimizer.step`.
+
+### Compile-reference verification
+
+- Native nlp (`mode=default, dynamic=True`): Inductor generated 650 Triton kernels over 3 unique graphs and Dynamo captured 2094 calls; the log has no `recompile_limit`, graph break or fallback message. Without `dynamic=True`, dynamic padding hits `config.recompile_limit (8)` and falls back to eager from the ninth shape onward, which is why the reference enables dynamic shapes.
+- Native cv (`mode=reduce-overhead`): 418 Triton kernels, 3 unique graphs, 607 captured calls, no fallback.
+- Jittor's replay counters (`mode=reduce-overhead`) show that training calls are not replayed: nlp reports `captured=33, replayed=39` and cv `captured=6, replayed=36`, exactly the forward passes of the three evaluation loops; the 687/138 training steps run eagerly. Compiled-mode training is therefore essentially the eager number (54.6 versus 55.6 ms; 186.4 versus 187.6 ms), while evaluation is replayed, cutting nlp end-to-end from 119.3 to 103.4 s.
+- Native torch.compile gives these small training models almost nothing: nlp 35.2 versus eager 35.9 ms, cv 138.7 versus eager 135.6 ms (slightly slower). The gap stays at 0.64-0.74x.
+
+## Single-rank pippy inference
+
+| Mode | Jittor | PyTorch | Jittor speed | Note |
 |---|---|---|---|---|
-| nlp_example | 119.3 s | 59.1 s | 10.3 s | 24.8 s |
-| cv_example | 51.6 s | 47.4 s | 8.6 s | 6.1 s |
-| pippy bert inference | 12.3 s | 11.3 s | 0.36 s | 0.16 s |
+| eager (default SDPA) | 24.6 ms/batch | 23.9 ms/batch | 0.97x | same title on both sides, no `torch.compile` |
+| eager attention (paired) | 21.6 ms/batch | 24.4 ms/batch | 1.13x | `attn_implementation="eager"` on both sides; same math |
+| compiled (reduce-overhead) | 7.4 ms/batch | unsupported | - | native `torch.compile` cannot run this pipeline |
 
-End-to-end includes process imports, data and model loading, and every training/evaluation round. The nlp gap comes mainly from gathering, accumulating and converting Jittor tensors in the evaluation loop: the training steps themselves account for about 38 s (687 x 55.6 ms).
+- Jittor's 7.4 ms/batch comes from compatibility-layer graph replay: `captured/replayed` engage, and replay output is bit-identical to eager (maximum absolute error 0.0 over all 64 samples). It is 3.2x faster than Jittor's own default and about 3.2x faster than the native eager reference (23.9 ms).
+- Native `torch.compile` fails in the `torch.distributed.pipelining` stage of `bert.py`: both `mode=default` and `mode=reduce-overhead` raise `AttributeError: 'Tensor' object has no attribute 'output'` (the compiled stage changes the output structure). There is therefore no same-mode optimised-vs-optimised reference here; the last row above is not a compiled-vs-compiled win, and the only runnable native reference is eager at 23.9 ms.
+- The paired eager-attention result (21.6 versus 24.4) and the default result (24.6 versus 23.9) point in opposite directions, so this item is sensitive to attention implementation and run window; single runs vary by about ±8% and the table uses medians over 3-4 runs.
+
+## Data-loading diagnostic (cv)
+
+| Diagnostic | Jittor | PyTorch |
+|---|---|---|
+| Official workflow (`num_workers=4`) per step | 187.6 ms | 135.6 ms |
+| DataLoader wait per step (median) | about 136-144 ms | 12.5 ms |
+| `num_workers=0` on both sides (same window) | 191.3 ms | 200.5 ms |
+
+The compatibility layer in core `2be8a7ca` turns `num_workers>0` into serial fetching on the training thread; native PyTorch prefetches with four worker processes. With serial loading on both sides the per-step time returns to the same level (Jittor 5% faster). The official-workflow cv gap is therefore **loader-driven**, not convolution compute; Jittor already uses cuDNN and cuBLAS.
 
 ## First compilation
 
@@ -50,36 +84,19 @@ Jittor JIT-compiles kernels per tensor shape. The first run on an empty cache bo
 | Workload | Jittor cold end-to-end | Jittor cold first timed point | Jittor warm end-to-end |
 |---|---|---|---|
 | nlp_example | 3179.3 s | 370.5 s | 119.3 s |
-| cv_example | 273.6 s | 149.5 s | 51.6 s |
+| cv_example | 273.6 s | 149.5 s | 44.1 s |
 | pippy bert inference | 95.4 s | 59.5 s (first forward) | 12.3 s |
 
-Dynamic padding in nlp gives almost every batch a different maximum sequence length, so the cold run stalls for more than 50 s at times in epoch 0 (p90 55.9 s, max 215.9 s); epochs 1 and 2 fall back to roughly 60 ms p90, matching the warm run. Native PyTorch has no such phase.
+Dynamic padding in nlp gives almost every batch a different maximum sequence length, so the cold run stalls for more than 50 s at times in epoch 0 (p90 55.9 s, max 215.9 s); epochs 1 and 2 fall back to roughly 60 ms p90. The cold numbers come from eager/default runs. Native PyTorch has no such JIT phase, but compiled mode has its own first compilation (see the end-to-end table).
 
-## Diagnostics and optimisation findings
+## Findings
 
-| Diagnostic | Jittor | PyTorch |
-|---|---|---|
-| cv official `num_workers=4`, per step | 213.3 ms | 144.8 ms |
-| cv `num_workers=0`, serial loading on both sides | 208.9 ms | 205.7 ms |
-| cv DataLoader wait per step (median) | 163.4 ms | 10.4 ms |
-| nlp DataLoader wait per step (median) | 2.3 ms | negligible |
-| nlp epoch 0 / epochs 1+2 p90 | 55.9 s / 60 ms | 40 ms / 40 ms |
-
-- The cv gap is data loading, not convolution compute. The compatibility layer in core `2be8a7ca` turns `num_workers>0` into serial fetching on the training thread; setting `num_workers=0` on both sides brings the per-step time back to the same level (208.9 ms versus 205.7 ms). Closing the gap on the official workflow needs background prefetch for pure-tensor pipelines, or moving image decode/transform off the training thread.
-- The nlp steady-state gap (about 1.55x) comes from per-operator dispatch and evaluation-loop overhead; DataLoader wait is negligible on both sides. The cold-start gap is entirely per-shape JIT compilation and disappears once the cache is populated.
-- Single-rank pippy inference is within about 7% of native PyTorch with a warm cache.
-- Jittor uses cuDNN and cuBLAS (`get_library_ops("cudnn")` and `("cublas")` are both available), and the cuDNN convolution path is active.
-- `USE_TORCH_XLA=0` is required under the compatibility layer. Without it, the layer's on-demand fabrication of unknown submodules makes accelerate detect XLA, `PartialState.local_process_index` becomes -1, and pippy stage construction fails.
-- No runtime switch produced a steady-state speedup. In a cold pippy run with the kernel cache cleared, `JT_USE_PARALLEL_OP_COMPILER=16` gave no measurable gain over `0`: post-core time was 218.5 s versus 215.3 s and the first forward 90.6 s versus 88.4 s (core build itself was 328-359 s and varies with node load).
-
-### Attention implementation (single-rank pippy)
-
-| Configuration | Jittor | PyTorch |
-|---|---|---|
-| default (SDPA) | 24.4 ms/batch | 23.9 ms/batch |
-| eager | 21.6 ms/batch | 24.4 ms/batch |
-
-For single-rank pippy inference, the compatibility layer's SDPA wrapper reads the attention mask back to the host on every forward, preventing Jittor's graph replay. Switching both sides to transformers' eager implementation (same attention math, different reduction order) gives Jittor 21.6 ms/batch: about 13% faster than its own default and about 11% faster than the native default, having been about 2% slower before. BERT training sees no gain (Jittor 58.0 ms/step versus 55.6 default; native 36.4 versus 35.9), so training should keep the default SDPA path. The table uses medians over 3-4 runs; single runs vary by about ±8%. Reproduce with `--eager-attention`.
+- **Default (eager) mode**: Jittor is 0.65x on nlp and 0.72x on cv, and 0.97x on pippy (essentially level). No row shows Jittor faster in training.
+- **Compiled mode**: native Inductor does not materially accelerate these small training models (nlp 35.2 versus 35.9 ms; cv 138.7 versus 135.6 ms). Jittor's model-level compile cannot replay gradient-recording calls, so its training steps stay eager; it replays evaluation calls, cutting nlp end-to-end to 103.4 s. The speed ratios remain 0.64x and 0.74x.
+- **pippy inference**: Jittor's explicit replay drops 24.6 to 7.4 ms/batch (3.2x) with bit-identical outputs; native `torch.compile` cannot run the example, so this is not a same-mode comparison and no compiled-vs-compiled win is claimed.
+- The official cv gap is driven by the serial DataLoader; with serial loading on both sides the two backends are level. Closing the official gap needs background prefetch in the compatibility layer or moving image decode/transform off the training thread.
+- `USE_TORCH_XLA=0` is required under the compatibility layer; without it accelerate detects XLA and pippy's `local_process_index` becomes -1.
+- `JT_USE_PARALLEL_OP_COMPILER=16` gave no measurable gain over 0 in a cold pippy run with the kernel cache cleared: post-core 218.5 s versus 215.3 s, first forward 90.6 s versus 88.4 s.
 
 ## Reproduction
 
@@ -98,15 +115,19 @@ python tools/bench_examples.py --backend jittor --example cv --python "$JITTOR_P
   --data-dir "$STATE/extras/pets" \
   --output "$STATE/bench/runs/cv-jittor.json" --log "$STATE/bench/logs/cv-jittor.log"
 
-# Native PyTorch
+# Native PyTorch: eager and compiled
 python tools/bench_examples.py --backend torch --example nlp --python "$TORCH_PY" \
   --checkout "$CHECKOUT" \
   --output "$STATE/bench/runs/nlp-torch.json" --log "$STATE/bench/logs/nlp-torch.log"
+python tools/bench_examples.py --backend torch --example nlp --python "$TORCH_PY" \
+  --checkout "$CHECKOUT" --dynamo default --dynamo-dynamic \
+  --output "$STATE/bench/runs/nlp-torch-compiled.json" \
+  --log "$STATE/bench/logs/nlp-torch-compiled.log"
 
-# Single-rank pippy inference (point --hf-home at the local bert-base-uncased cache on both sides)
+# Single-rank pippy inference (add --dynamo reduce-overhead to the compiled row)
 python tools/bench_examples.py --backend jittor --example pippy --python "$JITTOR_PY" \
   --checkout "$CHECKOUT" --cache-root "$STATE/jittor-bench" \
-  --hf-home "$STATE/assets/pippy/hf-cache" \
+  --hf-home "$STATE/assets/pippy/hf-cache" --dynamo reduce-overhead \
   --output "$STATE/bench/runs/pippy-jittor.json" --log "$STATE/bench/logs/pippy-jittor.log"
 
 # Aggregate the table
@@ -114,9 +135,7 @@ python tools/bench_report.py --run "$STATE/bench/runs/nlp-jittor.json" \
   --run "$STATE/bench/runs/nlp-torch.json"
 ```
 
-The warm run repeats the same command on the same cache with new `--output`/`--log` paths; the cold-to-warm difference is the first-compilation cost.
-
-Each JSON record contains the command line, environment, script digest, device placement, fallback count, per-step intervals, DataLoader wait time and framework versions; raw logs and arrays stay outside the repository.
+The warm run repeats the same command on the same cache with new `--output`/`--log` paths. Each JSON record contains the command line, environment, mode, script digest, device placement, fallback count, per-step intervals, DataLoader wait, attention implementation, compile calls, Dynamo/Inductor counters and Jittor replay counters; raw logs and arrays stay outside the repository.
 
 ## CPU three-step task
 
