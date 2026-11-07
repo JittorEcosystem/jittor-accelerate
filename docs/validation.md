@@ -273,7 +273,7 @@
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
 | CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | jittor: 0/1 通过 | 其他变体与配置 |
+| CUDA | 1 个官方示例，world_size 1,2，精度 no | 已验证 | jittor: 1/2 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -283,6 +283,9 @@
 
 - `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **failed**; 7.5s; log `175714eac6879875ca5d376af3f9fe5c4232398b809c3057f2f01af30eb0bafd`; error `ValueError: 1 is not a valid ShardingStrategy`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --cpu --mixed_precision no --model_name_or_path bert-base-cased`
 - `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **failed**; 8.2s; log `a0899ac6eca2a49867d9c93179d2ab155d0e50e6f6a7560d601a76136d680969`; error `ValueError: 1 is not a valid ShardingStrategy`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --mixed_precision no --model_name_or_path bert-base-cased`
+- `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cuda, world_size 2, no，Jittor 来源 `2be8a7ca63a3`): **passed**; 3634.8s; log `257ae01a3500773f976800c58704e98a4f558a6763b5610d78c3b00c5f066883`；说明：`2-rank FSDP2 via accelerate launch --no_python and a per-rank wrapper. Requires per-rank JITTOR_HOME (the build lock is at the cache root) and auto_graph_replay=0 (a captured no_grad forward containing FSDP2 all-gathers hangs the peer). Declared framework patch: uyzhang/jittor PR #16 (compat/torch/distributed_cli/run.py), merged into the integration branch but not in the 2be8a7c pin.`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --no_python --num_processes 2 --mixed_precision no --use_fsdp --fsdp_version 2 /home/yizhang/.local/state/jittor-accelerate-dist-run/rank_wrapper.sh examples/by_feature/fsdp_with_peak_mem_tracking.py --model_name_or_path bert-base-cased --output_dir /home/yizhang/.local/state/jittor-accelerate-dist-run/output/fsdp2-evidence-final`
+
+- 受限：依赖待合并的 Jittor 修复 https://github.com/uyzhang/jittor/pull/16（补丁：compat/torch/distributed_cli/run.py）；合并后需重新固定并重跑。
 
 <a id="task-4c87855a4d6a"></a>
 

@@ -86,8 +86,6 @@ def main():
     wrapper = None
     wrapper_digest = None
     if args.wrapper:
-        if args.launcher != 'python':
-            raise ValueError('A wrapper prelude requires the python launcher')
         wrapper = pathlib.Path(args.wrapper).expanduser().resolve()
         if not wrapper.is_file():
             raise ValueError('Missing wrapper prelude: ' + str(wrapper))
@@ -102,9 +100,13 @@ def main():
                 command += ['--cpu']
             elif args.num_processes > 1:
                 command += ['--multi_gpu']
+        if wrapper is not None:
+            command += ['--no_python']
+        tail = [str(wrapper), script, *script_args] if wrapper is not None \
+            else [script, *script_args]
         command += ['--num_processes', str(args.num_processes),
                     '--mixed_precision', args.mixed_precision, *args.launch_arg,
-                    script, *script_args]
+                    *tail]
     elif wrapper is not None:
         command = [args.python, str(wrapper), script, *script_args]
     else:
