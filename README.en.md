@@ -27,7 +27,7 @@ The offline example runs three SGD steps through Accelerator.prepare/backward, c
 | Component | Version |
 |---|---|
 | Accelerate | `1.10.1` / [`623cc0ba588d`](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f) |
-| Jittor / jittor-compat | `2.0.2` / [`0a23c2410cf3`](https://github.com/Jittor/jittor/tree/0a23c2410cf3571e15200466b4caf4019f90d8cf) |
+| Jittor / jittor-compat | 2.0.2 / `e9f936937565` (local integration) |
 | Native reference | PyTorch `2.11.0+cpu` |
 | Python | 3.11 |
 

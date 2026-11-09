@@ -32,13 +32,21 @@ def measurement_hashes():
     return {name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in ['tools/runtime.py','tools/run_upstream_tests.py','examples/offline_training.py']}
 
 
-def initialize(backend):
+def initialize(backend, device="cpu"):
+    if device not in ("cpu", "cuda"):
+        raise ValueError("integration runner supports CPU/CUDA")
     config = verify_sources()
-    os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', ACCELERATE_USE_CPU='true', CUDA_VISIBLE_DEVICES='', JT_BACKEND='cpu', JT_USE_CUDA='0', use_cuda='0', JT_BUILD_USE_MPI='0', JT_BUILD_USE_NCCL='0', JT_BUILD_USE_MKL='0', JT_BUILD_USE_CUTT='0', JT_BUILD_NVCC_PATH='', nvcc_path='', DISABLE_MULTIPROCESSING='1', JT_USE_PARALLEL_OP_COMPILER='0', OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')
+    os.environ.update(USE_TORCH_XLA='0', ACCELERATE_USE_CPU=str(device=='cpu').lower(),
+                      DS_ACCELERATOR=device, JT_BACKEND=device, JT_USE_CUDA=str(int(device=='cuda')),
+                      use_cuda=str(int(device=='cuda')), JT_BUILD_USE_MPI='0',
+                      JT_BUILD_USE_MKL='0', JT_BUILD_USE_CUTT='0', DISABLE_MULTIPROCESSING='1',
+                      JT_USE_PARALLEL_OP_COMPILER='0', OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')
+    if device == 'cpu':
+        os.environ.update(CUDA_VISIBLE_DEVICES='', JT_BUILD_NVCC_PATH='', nvcc_path='', JT_BUILD_USE_NCCL='0')
     if backend == 'jittor':
         os.environ['JITTOR_TORCH_SHIM'] = '1'
         import jittor
-        jittor.flags.use_cuda = 0
+        jittor.flags.use_cuda = int(device == 'cuda')
     import torch
     is_candidate = hasattr(torch, '_torch_compat_install_context')
     if is_candidate != (backend == 'jittor'):
@@ -54,12 +62,16 @@ def initialize(backend):
     for name, digest in config['runtime_payload_sha256'].items():
         if hashlib.sha256((package/name).read_bytes()).hexdigest() != digest:
             raise RuntimeError('Installed upstream source differs from pin: '+name)
-    probe = torch.ones(2)
-    if probe.device.type != 'cpu':
-        raise RuntimeError('CPU probe did not execute on CPU')
+    probe = torch.ones(2, device=device)
+    if probe.device.type != device:
+        raise RuntimeError('probe did not execute on the requested device')
     cpuinfo = Path('/proc/cpuinfo')
     hardware = next((line.partition(':')[2].strip() for line in cpuinfo.read_text().splitlines() if line.startswith('model name')),platform.machine()) if cpuinfo.exists() else platform.machine()
-    identity = dict(hardware=hardware, python_version=platform.python_version(), numpy_version=importlib.metadata.version('numpy'), measurement_sha256=measurement_hashes(), runtime_payload_digest=payload_digest(config), placement_scope='CPU probe in the test process; selected nodes have explicit CPU inputs', backend=backend, device='cpu', torch_version=torch.__version__, torch_file=torch.__file__, library_version=library.__version__, library_file=library.__file__, upstream_commit=config['commit'])
+    if device == 'cuda':
+        hardware = torch.cuda.get_device_name(torch.cuda.current_device())
+    identity = dict(hardware=hardware, python_version=platform.python_version(), numpy_version=importlib.metadata.version('numpy'), measurement_sha256=measurement_hashes(), runtime_payload_digest=payload_digest(config), placement_scope='Explicit device probe; runtime test assertions check workload placement', backend=backend, device=device, torch_version=torch.__version__, torch_file=torch.__file__, library_version=library.__version__, library_file=library.__file__, upstream_commit=config['commit'])
+    if device == 'cuda':
+        identity['visible_devices'] = os.environ.get('CUDA_VISIBLE_DEVICES')
     if backend == 'jittor':
         source_root = Path(os.environ['JITTOR_SOURCE_ROOT']).resolve()
         commit = subprocess.check_output(['git','-C',str(source_root),'rev-parse','HEAD'],text=True).strip()
