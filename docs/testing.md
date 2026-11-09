@@ -62,3 +62,22 @@ CUDA 示例在计算节点上以单卡 `accelerate launch` 执行；记录中的
 CPU nightly 重跑当前通过的 5 个官方节点及三步数值示例。默认运行器另外保留两个已记录的 nested/fullgraph 限制节点。
 
 支持表仅展示 NVIDIA / CUDA、AMD / ROCm、Ascend。CPU 用于内部回归和数值对拍，已有 CPU 证据保留在验证记录中；每个示例无需先通过 CPU 验收。CUDA 可直接与同一设备上的独立原生 PyTorch 对拍，ROCm、Ascend 同理；前向、相关参数与输入梯度、容差、实际设备放置及零 fallback 要求保持不变。
+
+## 训练协议回归
+
+主仓的 Accelerate 训练控制与 scaler 协议用例在本仓 `tools/validation/` 中维护执行副本。`tools/run_integration_tests.py` 显式选择 CPU/CUDA，校验固定上游和安装后的框架源码，并记录每个节点的 setup/call/teardown、跳过、失败与回退计数。原生 PyTorch 使用独立解释器，候选使用配套的 core/compat 安装。
+
+```bash
+python tools/run_integration_tests.py --backend jittor --device cpu --output "$STATE/integration-candidate.json"
+python tools/run_integration_tests.py --backend torch --device cpu --output "$STATE/integration-reference.json"
+```
+
+CUDA 将设备参数改为 `cuda`，在同一物理设备分配内执行两端。维护工具的 `pytest` 与这些真实运行时用例分别执行；协议回归不扩大官方示例的验收范围。
+
+当前支持状态只使用与 `upstream/lock.json` 当前框架提交相符的执行；历史示例和补丁记录仍保留自身的源码身份。CUDA 协议对拍的同步配置必须在两端一致，`run_integration_tests.py` 记录 `CUDA_LAUNCH_BLOCKING`，导入器按运行时、设备和同步配置区分执行。失败保留为 finding；同步配置下通过的记录不授予异步配置支持。
+
+## 托管 CI 与本地运行时交付
+
+push/PR 的集成契约工作流属于 host 检查。定时/手动 CPU 运行时工作流在步骤中定义临时目录，避免在不支持 runner 上下文的 job env 位置引用它。数值执行要求能下载 `upstream/lock.json` 指定的核心提交；该集成提交尚未公开期间，应使用匹配的本地 wheel 交付复现。Host 成功不表示 GitHub 已完成定时运行时安装或 CPU/CUDA 验收。
+
+[旧框架证据归档](../support/prior-framework-evidence.json)保留上游 main 新增的昇腾记录、原始核心版本与原始结果文件哈希；这些记录需要在当前 pin 上重新执行后，才能授予当前设备验收。

@@ -21,3 +21,10 @@
 - Validation pages show a CPU row only when that task has a recorded CPU selection, state or run. Omit empty CPU placeholders; preserve recorded CPU tests and comparisons.
 
 - Collection folders such as `examples/by_feature` are not tasks. Review each semantic feature; flat scripts use a real representative file, with same-task model/launcher variants grouped in `tools/task_groups.py`. Reject new unclassified source entries.
+
+## Git identity and integration
+
+- Before each task, fetch origin/main and integrate it in a clean task worktree; preserve existing changes. Recheck main before merging.
+- New commits use user.name=changgaoqin and user.email=120615472+changgaoqin@users.noreply.github.com. Preserve existing authors and commit identities.
+- Use codex/ task branches. After the applicable tests and required checks pass, merge into main through a PR and push as changgaoqin; follow branch protections and do not force-push. The user has authorized this normal integration flow.
+- Do not push any branch or tag to Jittor/jittor. Keep unpublished core work local unless the user explicitly authorizes a separate publication target.

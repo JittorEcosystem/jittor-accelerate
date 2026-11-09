@@ -62,3 +62,22 @@ Unverified: matching execution evidence is missing. Partially verified: listed c
 The nightly CPU workflow reruns the five currently passing official nodes and the three-step numerical example. The default runner selection also includes the two documented nested/fullgraph limitations.
 
 The support table shows NVIDIA / CUDA, AMD / ROCm and Ascend. CPU remains available for internal regressions and numerical comparisons, with existing CPU evidence retained in validation records; CPU acceptance is not a prerequisite for each example. Validate CUDA directly against independent native PyTorch on the same device, and follow the same rule for ROCm and Ascend. Forward outputs, relevant parameter and input gradients, tolerances, actual device placement and zero fallback remain required.
+
+## Training protocol regressions
+
+Execution copies of the framework's Accelerate training-control and scaler-protocol cases are maintained under `tools/validation/`. `tools/run_integration_tests.py` selects CPU/CUDA explicitly, verifies the pinned upstream and installed framework source, and records setup/call/teardown, skips, failures and fallback counters for every node. Native PyTorch uses an independent interpreter; the candidate installs matching core/compat packages.
+
+```bash
+python tools/run_integration_tests.py --backend jittor --device cpu --output "$STATE/integration-candidate.json"
+python tools/run_integration_tests.py --backend torch --device cpu --output "$STATE/integration-reference.json"
+```
+
+For CUDA, select `cuda` and execute both runtimes within the same physical device allocation. Host tooling tests run separately from these real-runtime cases. Protocol regressions do not expand official-example acceptance.
+
+Current support states use executions matching the framework commit in `upstream/lock.json`; historical examples and patches retain their own source identity. CUDA protocol comparisons must use the same synchronization configuration on both sides. `run_integration_tests.py` records `CUDA_LAUNCH_BLOCKING`, and the importer distinguishes runtime, device and synchronization configuration. Failures remain findings; a passing synchronous profile does not grant asynchronous-profile support.
+
+## Hosted CI and local runtime delivery
+
+The push/PR integration-contract workflow is a host check. The scheduled/manual CPU runtime workflow defines temporary paths in a step, where the runner context is available. Its numerical run requires the exact core revision in `upstream/lock.json` to be downloadable; while that integration revision is unpublished, reproduce it with the matching local wheel delivery. Host success does not mean that scheduled runtime provisioning or CPU/CUDA acceptance ran on GitHub.
+
+The [prior-framework evidence archive](../support/prior-framework-evidence.json) retains upstream main's additional Ascend records with their original core pins and results-file hash. They require a new run on the current pin before granting current-device acceptance.
