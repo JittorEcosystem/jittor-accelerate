@@ -31,7 +31,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.85e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/nlp_example.py)
 
@@ -40,6 +40,7 @@
 - `examples/nlp_example.py` (torch, cpu, world_size 1, no): **passed**; 1542.6s; log `8d36e93f518c65006e33d134ff9d33a4fc050a1a0f8c5c9966008a778b0be5e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
 - `examples/nlp_example.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 1912.3s; log `abd694aee33a109fe88601e055faaf8e79af8bfee06e17972b4bbc82adba0c95`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
 - `examples/nlp_example.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 1620.9s; log `f58011b5a2ed33b4b179ee712bd99f5d0733e95244ddfbb80662fa1b105429ce`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/nlp_example.py --mixed_precision no`
+- `examples/nlp_example.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 814.8s; log `eff516c61241079dd9cf66cd3c25caf4bb340285cfe464333e64df92e22e76b7`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/nlp_example.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 
@@ -76,7 +77,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；功能对拍 5 个状态字段 | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；功能对拍 5 个状态字段 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f/examples/config_yaml_templates)
 
@@ -86,6 +87,7 @@
 - `examples/config_yaml_templates/run_me.py` (torch, cuda, world_size 1, no): **passed**; 12.9s; log `2770de7760331df959a5e81560a798c4ff7ebfcc56190c812cc7b7c04c2ee4b5`; `/home/yizhang/envs/accelerate-oracle-cuda/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cuda.yaml examples/config_yaml_templates/run_me.py`
 - `examples/config_yaml_templates/run_me.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 4.7s; log `23c7be08899613b2da6e4ccc8d6979b4a98817e6f64af3d831ee4c1dbb338596`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
 - `examples/config_yaml_templates/run_me.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 5.2s; log `a1b11f83515c4605210bd83d63a4f659720f35ee15e72dd6b1f69d365e2a1078`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cuda.yaml examples/config_yaml_templates/run_me.py`
+- `examples/config_yaml_templates/run_me.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 9.0s; log `dd5dabbc04173db0173ec635bb01ae4c71ade0053a7d30afdb299a293d71df36`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/config_yaml_templates/run_me.py`
 
 - 功能对拍（cpu，同一启动配置的 Accelerator 状态）：5 个字段一致，输出摘要 3fbf272e0e349113dd7d8e8d300809d28c0b15a8d03f84287230bdc0e9e7c633；Jittor 来源 `8ba6624df0f3`
 
@@ -100,7 +102,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/gradient_accumulation.py)
 
@@ -109,6 +111,7 @@
 - `examples/by_feature/gradient_accumulation.py` (torch, cpu, world_size 1, no): **passed**; 312.4s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
 - `examples/by_feature/gradient_accumulation.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 47.0s; log `aa39ea834290fd6f4ea0620d27a1878d054a81630e74551047a5017d3891ee75`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
 - `examples/by_feature/gradient_accumulation.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 19.7s; log `709c543dfb6bf1a85fa3114ee13fc9802f5424952fa5b112bcb5edbd3985e9f7`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --mixed_precision no --gradient_accumulation_steps 2`
+- `examples/by_feature/gradient_accumulation.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 747.1s; log `354c501c33f86280749a5ea1adc5c71e421e145d849c9a042843b078329ec99a`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/gradient_accumulation.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 
@@ -123,7 +126,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/checkpointing.py)
 
@@ -132,6 +135,7 @@
 - `examples/by_feature/checkpointing.py` (torch, cpu, world_size 1, no): **passed**; 246.7s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
 - `examples/by_feature/checkpointing.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 49.8s; log `9c323b542b0366af6133d2a67df7625243d39372a5a7f40cec23a5db88ca2bcc`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
 - `examples/by_feature/checkpointing.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 18.4s; log `c1200651c2ea7ace25fbf57c8bc291b80d3dbd05a84f7ed4d5678bf518a09591`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
+- `examples/by_feature/checkpointing.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 791.6s; log `4e64128b508ed41cd9e643e08a91b36791f673e8bea377f6fea058b6d827e0a6`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/checkpointing.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 
@@ -146,7 +150,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/tracking.py)
 
@@ -155,6 +159,7 @@
 - `examples/by_feature/tracking.py` (torch, cpu, world_size 1, no): **passed**; 247.6s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
 - `examples/by_feature/tracking.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 48.0s; log `01c16feb72bd191c60e5ba4d75cecb7aeff49a276d76153ee1cbe599cfb08110`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
 - `examples/by_feature/tracking.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 13.7s; log `6fc315ba7f9284e28afed03adbe59a9e10676b8c0f3a049804752b1c5b2834b8`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
+- `examples/by_feature/tracking.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 810.7s; log `eee102d6c0c2ec16946820e85b2b3dd402350b91caa47690efa2d741b1e8333a`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/tracking.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 
@@ -169,7 +174,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/multi_process_metrics.py)
 
@@ -178,6 +183,7 @@
 - `examples/by_feature/multi_process_metrics.py` (torch, cpu, world_size 1, no): **passed**; 23.1s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
 - `examples/by_feature/multi_process_metrics.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 44.0s; log `02831881835b4977b75fc4aecf16c23ff9a0868553d7a431b98b5512a65ca70e`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
 - `examples/by_feature/multi_process_metrics.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 11.9s; log `0f58ea89c4444ac199cdb39b06f0335eda6a1b81bd623b1edfc8d49034fbe4e6`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --mixed_precision no`
+- `examples/by_feature/multi_process_metrics.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 730.7s; log `9a5c8708ff42ef384d046781231bde974ff14f5c75be1285ef6c8f1e7acc810c`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/multi_process_metrics.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 
@@ -192,7 +198,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/early_stopping.py)
 
@@ -201,6 +207,7 @@
 - `examples/by_feature/early_stopping.py` (torch, cpu, world_size 1, no): **passed**; 372.8s; log `76b0bca84e2173ce29b9f8b9ac283a7648d6feea4a1e30a41fd9ae82948b8a6a`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
 - `examples/by_feature/early_stopping.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 129.4s; log `bf1c3fd9b59bdaa73a75b6aa84f7fa94c36bd14bd48eabc04aab686902f7e3ba`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
 - `examples/by_feature/early_stopping.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 722.5s; log `139929f3d7329a9dcbc350c2c2f36481b9eb087faebbb14470b6887abad0faf5`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --mixed_precision no`
+- `examples/by_feature/early_stopping.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 46.6s; log `67f0b1a7285cb5feb5edc5c268b5f5260ae9a34cddd271d5a94eb845f034a7df`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/early_stopping.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 
@@ -215,7 +222,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/cross_validation.py)
 
@@ -224,6 +231,7 @@
 - `examples/by_feature/cross_validation.py` (torch, cpu, world_size 1, no): **passed**; 1778.9s; log `9b239dba0df883908c29c2fc6c49dfe29614109a3217ac5e7b5c7592983701e1`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
 - `examples/by_feature/cross_validation.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 2168.5s; log `ce30a2cfcf6878922579b7f74465bd3bef7fe73b1530fe12c4c2f8ad0e3617b6`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --cpu --mixed_precision no --num_folds 2`
 - `examples/by_feature/cross_validation.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 441.8s; log `0be1097b6cd8d710d63910308e704423e93ba2fc1f5da7ad18a7cedea9f34372`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/cross_validation.py --mixed_precision no --num_folds 2`
+- `examples/by_feature/cross_validation.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 1509.3s; log `5f23188afc4e2ff4a49b5895ece1a5aaff55fdf9d1664b7f904fe2a4c8f13e20`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/cross_validation.py`
 
 <a id="task-86bf164d410a"></a>
 
@@ -234,7 +242,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/memory.py)
 
@@ -243,6 +251,7 @@
 - `examples/by_feature/memory.py` (torch, cpu, world_size 1, no): **passed**; 22.7s; log `05b88ea2a08647506a0d8156773127fc9f96f2c3d56824b5937e413787ecb0e7`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
 - `examples/by_feature/memory.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 43.7s; log `55241b007bff139e74407f4557c45a9b29c40a5471bf2fee8f12be20d0987f2f`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
 - `examples/by_feature/memory.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 11.8s; log `1a2ffff9309f042138ffccb37694f58876958403eee9bdc66689ff94723f640b`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/memory.py --mixed_precision no`
+- `examples/by_feature/memory.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 775.3s; log `029c89dd984cfa0851e5adb11bdbaee960f125ff917530f27240e929bf2a5313`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/memory.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 
@@ -342,7 +351,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/schedule_free.py)
 
@@ -350,6 +359,7 @@
 
 - `examples/by_feature/schedule_free.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 60.6s; log `77aa0d26cb8bd718baa8f7ffe81a7c5f016ab306dbbc5895a72381839bdf58cf`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --cpu --mixed_precision no`
 - `examples/by_feature/schedule_free.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 90.2s; log `51939402024faf043f6f2c3c018799e2c45b3f619740d785b9d7b092a800f61c`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/schedule_free.py --mixed_precision no`
+- `examples/by_feature/schedule_free.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 1058.7s; log `fba714b5d4cfe399160d4ab916f08d51c647680e07505af4dab8961588f62e5f`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/schedule_free.py`
 
 <a id="task-49a7112ea6c8"></a>
 
@@ -540,7 +550,7 @@
 | CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过；首步数值对拍最大绝对误差 1.37e-06；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
 | CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
-| Ascend | — | 未验证 | — | 待目标硬件执行 |
+| Ascend | 1 个官方示例，world_size 1，精度 no | 已验证 | jittor: 1/1 通过 | 其他变体与配置 |
 
 [官方示例](https://github.com/huggingface/accelerate/blob/623cc0ba588d192c77758939a6e340adf07edd4f/examples/by_feature/profiler.py)
 
@@ -549,6 +559,7 @@
 - `examples/by_feature/profiler.py` (torch, cpu, world_size 1, no): **passed**; 289.1s; log `e5aa007be69f6c89ea8fd99d9bdb9482642f61cadc5be089c5e7e0e067e03b5c`; `/home/yizhang/.local/state/jittor-accelerate/oracle/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
 - `examples/by_feature/profiler.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 46.4s; log `46398a80a70de385f2c58609010eb055f9dadadb98de6986470788822bef4a7d`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
 - `examples/by_feature/profiler.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 13.8s; log `23419c01a8ef4f6dc6df7ec364d78f8eb92c7eca976b125f6e1fce89071216c8`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
+- `examples/by_feature/profiler.py` (jittor, ascend, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **passed**; 935.9s; log `4490733233c35fd846834d4c625d7f5a88de68545e642844377f1b794ebad4cf`；说明：`Ascend run: prelude publishes the ACL core symbol table, imports torch before framework imports, routes cuRAND seeding to jt.set_global_seed and restores torch strict=False loading semantics`; `/beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/venv/bin/python /beegfs/home/yizhang/projects/jittor-lab/_state/accelerate-ascend/preload_wrapper.py examples/by_feature/profiler.py`
 
 - 首步数值对拍（cpu，相同权重与批次，201 个参数梯度及输入梯度）：最大绝对误差 1.37e-06；atol 1e-05，rtol 0.0001；Jittor 来源 `8ba6624df0f3`
 

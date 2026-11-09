@@ -24,13 +24,15 @@ def _report():
         return
     payload = {"pid": os.getpid(), "fallback": None, "jittor_version": None,
                "jittor_file": None, "torch_version": None, "torch_file": None,
-               "cuda_available": None, "cuda_memory": None, "accelerator_device": None}
+               "cuda_available": None, "cuda_memory": None, "accelerator_device": None,
+               "jittor_has_acl": None, "probe_device": None}
     jittor = sys.modules.get("jittor")
     if jittor is not None:
         try:
             payload["fallback"] = int(jittor.core.backend_fallback_count())
             payload["jittor_version"] = jittor.__version__
             payload["jittor_file"] = jittor.__file__
+            payload["jittor_has_acl"] = bool(getattr(getattr(jittor, "compiler", None), "has_acl", 0))
         except Exception:
             pass
     torch = sys.modules.get("torch")
@@ -41,6 +43,8 @@ def _report():
             payload["cuda_available"] = bool(torch.cuda.is_available())
             if payload["cuda_available"]:
                 payload["cuda_memory"] = int(torch.cuda.max_memory_allocated())
+            probe = "cuda" if payload.get("jittor_has_acl") else None
+            payload["probe_device"] = str(torch.zeros(1, device=probe).device if probe else torch.zeros(1).device)
         except Exception:
             pass
     jittor_state = sys.modules.get("jittor")
@@ -235,6 +239,12 @@ def environment(backend, device, cache_root, report_dir, extra_paths=()):
             env.update(JT_BACKEND='cpu', JT_USE_CUDA='0', use_cuda='0', JT_BUILD_USE_MPI='0',
                        JT_BUILD_USE_NCCL='0', JT_BUILD_USE_MKL='0', JT_BUILD_USE_CUTT='0',
                        JT_BUILD_NVCC_PATH='', nvcc_path='', JT_USE_PARALLEL_OP_COMPILER='0')
+        elif device == 'ascend':
+            # Jittor discovers the ACL backend from the CANN environment; naming
+            # another backend would select a build that this host cannot use.
+            env.pop('JT_BACKEND', None)
+            env.update(JT_USE_CUDA='1', use_cuda='1', JT_BUILD_USE_MPI='0',
+                       JT_BUILD_USE_NCCL='0', JT_BUILD_USE_CUTT='0', JT_USE_PARALLEL_OP_COMPILER='0')
         else:
             env.update(JT_BACKEND='cuda', JT_USE_CUDA='1', use_cuda='1', JT_BUILD_USE_MPI='0',
                        JT_BUILD_USE_NCCL='0', JT_BUILD_USE_CUTT='0', JT_USE_PARALLEL_OP_COMPILER='0')
@@ -262,7 +272,12 @@ def placement(device, log_text, payloads):
     chosen = set()
     for payload in payloads:
         value = (payload.get('accelerator_device') or '').lower()
-        if value.startswith('cuda'):
+        probe = (payload.get('probe_device') or '').lower()
+        if payload.get('jittor_has_acl') and probe.startswith('npu'):
+            # The Torch API names an Ascend device ``cuda`` when the Jittor ACL
+            # backend backs it; the real placement is the NPU.
+            chosen.add('ascend')
+        elif value.startswith('cuda'):
             chosen.add('cuda')
         elif value.startswith(('npu', 'ascend')):
             chosen.add('ascend')
