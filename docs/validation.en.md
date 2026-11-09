@@ -28,8 +28,8 @@ Selected nodes: `tests/test_utils.py::UtilsTester::test_send_to_device`, `tests/
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.85e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -41,12 +41,6 @@ Recorded runs:
 - `examples/nlp_example.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 1912.3s; log `abd694aee33a109fe88601e055faaf8e79af8bfee06e17972b4bbc82adba0c95`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/nlp_example.py --cpu --mixed_precision no`
 - `examples/nlp_example.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 1620.9s; log `f58011b5a2ed33b4b179ee712bd99f5d0733e95244ddfbb80662fa1b105429ce`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/nlp_example.py --mixed_precision no`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Per-step parity on cuda (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.85e-06; atol 0.0001, rtol 0.001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-9f0ff3684dab"></a>
 
 ## Image classification training
@@ -54,7 +48,7 @@ Recorded runs:
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 3/3 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 3/4 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -66,6 +60,7 @@ Recorded runs:
 - `examples/cv_example.py` (jittor, cuda, world_size 1, no, run 2, framework source `2be8a7ca63a3`): **passed**; 42.4s; log `4e6cc62381dfd9b62471aa19635b9b184c9c3c676847439a5fdca5178774747f`; note: `Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.33/88.04.`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
 - `examples/cv_example.py` (jittor, cuda, world_size 1, no, run 3, framework source `2be8a7ca63a3`): **passed**; 42.6s; log `c7dac6d190703375aa404a55fe790d6abc6f6f301e94b6c638a32e9e50d756d9`; note: `Serial loader (fix #15) with the example num_workers=4; epochs 79.89/85.19/88.04.`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
 - `examples/cv_example.py` (jittor, cpu, world_size 1, no, framework source `2be8a7ca63a3`): **passed**; 523.9s; log `60d3b0496f4bdaf3286fe480ac460ab43392718f44d59eca4701a1dcecbef9c4`; note: `oneDNN v3.9.1 built from the pinned codeload asset into the run cache (JT_BUILD_USE_MKL=1), 16 CPUs (QOS maximum per GPU allocation), example num_workers=4 with the serial loader fix; timm resnet50d, 3680 Oxford Pets images. Epochs 79.89/85.19/88.04 match CUDA. Without oneDNN a 64-image step takes 535.7 s (~8.6 h/epoch).`; `/home/yizhang/envs/jittor-accelerate-2be8a7c/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --cpu --mixed_precision no`
+- `examples/cv_example.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **failed**; 11.9s; log `a6656abdc3ec446029b8ee8178b709a1a5f8da412e6425d09f3f321ee9ef9e66`; error `subprocess.CalledProcessError: Command '['/home/yizhang/envs/jittor-accelerate/bin/python', 'examples/cv_example.py', '--data_dir', '/home/yizhang/.local/state/jittor-accelerate/extras/pets', '--mixed`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /home/yizhang/.local/state/jittor-accelerate/extras/pets --mixed_precision no`
 
 <a id="task-ebb201a6c982"></a>
 
@@ -73,8 +68,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; functional parity 5 state fields | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; functional parity 5 state fields | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -87,18 +82,14 @@ Recorded runs:
 - `examples/config_yaml_templates/run_me.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 4.7s; log `23c7be08899613b2da6e4ccc8d6979b4a98817e6f64af3d831ee4c1dbb338596`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cpu.yaml examples/config_yaml_templates/run_me.py`
 - `examples/config_yaml_templates/run_me.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 5.2s; log `a1b11f83515c4605210bd83d63a4f659720f35ee15e72dd6b1f69d365e2a1078`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no --config_file /home/yizhang/.local/state/jittor-accelerate/configs/cuda.yaml examples/config_yaml_templates/run_me.py`
 
-- Functional parity on cpu (Accelerator state from the same launch config): 5 fields matched, output digest 3fbf272e0e349113dd7d8e8d300809d28c0b15a8d03f84287230bdc0e9e7c633; framework source `8ba6624df0f3`
-
-- Functional parity on cuda (Accelerator state from the same launch config): 5 fields matched, output digest 2c132072abcbd6887cca2af70ccfc604319b012d0e0e60d142ec06e451c59326; framework source `8ba6624df0f3`
-
 <a id="task-4d78c33f6365"></a>
 
 ## Gradient accumulation
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -110,18 +101,14 @@ Recorded runs:
 - `examples/by_feature/gradient_accumulation.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 47.0s; log `aa39ea834290fd6f4ea0620d27a1878d054a81630e74551047a5017d3891ee75`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --cpu --mixed_precision no --gradient_accumulation_steps 2`
 - `examples/by_feature/gradient_accumulation.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 19.7s; log `709c543dfb6bf1a85fa3114ee13fc9802f5424952fa5b112bcb5edbd3985e9f7`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/gradient_accumulation.py --mixed_precision no --gradient_accumulation_steps 2`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-23ec68d05d8c"></a>
 
 ## Checkpoint saving and restoration
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -133,18 +120,14 @@ Recorded runs:
 - `examples/by_feature/checkpointing.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 49.8s; log `9c323b542b0366af6133d2a67df7625243d39372a5a7f40cec23a5db88ca2bcc`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --cpu --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
 - `examples/by_feature/checkpointing.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 18.4s; log `c1200651c2ea7ace25fbf57c8bc291b80d3dbd05a84f7ed4d5678bf518a09591`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/checkpointing.py --mixed_precision no --checkpointing_steps epoch --output_dir /home/yizhang/.local/state/jittor-accelerate/output/checkpointing`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-3d37e4862cb5"></a>
 
 ## Experiment tracking
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -156,18 +139,14 @@ Recorded runs:
 - `examples/by_feature/tracking.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 48.0s; log `01c16feb72bd191c60e5ba4d75cecb7aeff49a276d76153ee1cbe599cfb08110`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --cpu --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
 - `examples/by_feature/tracking.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 13.7s; log `6fc315ba7f9284e28afed03adbe59a9e10676b8c0f3a049804752b1c5b2834b8`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/tracking.py --mixed_precision no --with_tracking --project_dir /home/yizhang/.local/state/jittor-accelerate/output/tracking`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-001b150cf380"></a>
 
 ## Multiprocess metrics
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -179,18 +158,14 @@ Recorded runs:
 - `examples/by_feature/multi_process_metrics.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 44.0s; log `02831881835b4977b75fc4aecf16c23ff9a0868553d7a431b98b5512a65ca70e`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --cpu --mixed_precision no`
 - `examples/by_feature/multi_process_metrics.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 11.9s; log `0f58ea89c4444ac199cdb39b06f0335eda6a1b81bd623b1edfc8d49034fbe4e6`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/multi_process_metrics.py --mixed_precision no`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-623b36d9ba4d"></a>
 
 ## Early stopping
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -202,18 +177,14 @@ Recorded runs:
 - `examples/by_feature/early_stopping.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 129.4s; log `bf1c3fd9b59bdaa73a75b6aa84f7fa94c36bd14bd48eabc04aab686902f7e3ba`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --cpu --mixed_precision no`
 - `examples/by_feature/early_stopping.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 722.5s; log `139929f3d7329a9dcbc350c2c2f36481b9eb087faebbb14470b6887abad0faf5`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/early_stopping.py --mixed_precision no`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-3c2931c28157"></a>
 
 ## Cross-validation
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -231,8 +202,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -244,18 +215,14 @@ Recorded runs:
 - `examples/by_feature/memory.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 43.7s; log `55241b007bff139e74407f4557c45a9b29c40a5471bf2fee8f12be20d0987f2f`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/memory.py --cpu --mixed_precision no`
 - `examples/by_feature/memory.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 11.8s; log `1a2ffff9309f042138ffccb37694f58876958403eee9bdc66689ff94723f640b`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/memory.py --mixed_precision no`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-7380eb5eb7ea"></a>
 
 ## DeepSpeed configured training
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -272,8 +239,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1,2, precision no | Unverified | Historical pins only; jittor: 1/2 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1,2, precision no | Blocked | jittor: 1/2 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -293,8 +260,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -306,18 +273,14 @@ Recorded runs:
 - `examples/by_feature/local_sgd.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 43.9s; log `4288ffa7773d662788c0a02f6f86c6f8d99f23201b7ad11227b36aa1b7ee4e06`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --cpu --mixed_precision no --local_sgd_steps 2`
 - `examples/by_feature/local_sgd.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 11.8s; log `c198eb4abdde7957796e52ba20249c621cbf8164df66d560aeddab362effe0b3`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/local_sgd.py --mixed_precision no --local_sgd_steps 2`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-1ec97a9a830a"></a>
 
 ## DDP communication hooks
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -329,18 +292,14 @@ Recorded runs:
 - `examples/by_feature/ddp_comm_hook.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 44.0s; log `da6d98082d0905eea07b1bc1a325b90553bc2db3136d46202d1d226b01ac7a31`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --cpu --mixed_precision no`
 - `examples/by_feature/ddp_comm_hook.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 11.7s; log `e3429cdfbd6f93dc6b1794a40e81efc020d00312c7cbf714b629ac8c22132c04`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/ddp_comm_hook.py --mixed_precision no`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="task-7f52ce8b0a9e"></a>
 
 ## Schedule-free optimization
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -357,8 +316,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -375,8 +334,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -393,8 +352,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -411,8 +370,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -429,8 +388,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -447,8 +406,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -465,8 +424,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -483,8 +442,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -501,8 +460,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -519,8 +478,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -537,8 +496,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
-| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -550,10 +509,6 @@ Recorded runs:
 - `examples/by_feature/profiler.py` (jittor, cpu, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 46.4s; log `46398a80a70de385f2c58609010eb055f9dadadb98de6986470788822bef4a7d`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --cpu --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
 - `examples/by_feature/profiler.py` (jittor, cuda, world_size 1, no, framework source `8ba6624df0f3`): **passed**; 13.8s; log `23419c01a8ef4f6dc6df7ec364d78f8eb92c7eca976b125f6e1fce89071216c8`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/profiler.py --mixed_precision no --output_trace_dir /home/yizhang/.local/state/jittor-accelerate/output/profiler --profile_memory`
 
-- Per-step parity on cpu (identical weights and batch, 201 parameter tensors and input gradient): max abs delta 1.37e-06; atol 1e-05, rtol 0.0001; framework source `8ba6624df0f3`
-
-- Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.
-
 <a id="offline-training"></a>
 
 ## Local training comparison
@@ -564,22 +519,9 @@ Recorded runs:
 |---|---|---|---|---|
 | CPU | float32, batch=4, width=2, 3 steps | Partially verified | L3; max abs error=0; atol=1e-06, rtol=1e-05 | Distributed execution and other sizes/dtypes |
 
-<a id="training-protocols"></a>
-
-## Local training and scaler protocols
-
-These local contracts do not grant official example support.
-
-| Runtime | Device | Passed / skipped / failed | CUDA launch blocking | Framework source | Evidence |
-|---|---|---|---|---|---|
-| jittor | cpu | 23 / 2 / 0 | 0 | `e9f936937565ecf5608eabaa86b82f91385fcd60` | `cb554a719f883f320fb78375c4b0e9bb71fd14c43dd79642751d4c0d02a87aee` |
-| jittor | cuda | 25 / 0 / 0 | 1 | `e9f936937565ecf5608eabaa86b82f91385fcd60` | `c36818fa70689507a1a9fb37ad8802bae7f48782de8752a4f007782e57c04920` |
-| torch | cuda | 25 / 0 / 0 | 1 | `native` | `fd2bfbef5be3ebfed2dc191340ffc35d829ee8d247c471dc6e6c7237e8f0f885` |
-| torch | cpu | 23 / 2 / 0 | 0 | `native` | `5dbeb8c3545ee8801cd7d4df65ab514c19cf35d77b4776b40f23d7f8d8b360ae` |
-
 <a id="execution-results"></a>
 
 ## Execution evidence
 
-- jittor CPU: 5/7 official nodes passed; upstream 1.10.1; framework 2.0.2; Intel(R) Xeon(R) Gold 6348 CPU @ 2.60GHz; SHA256 `44e9fc4853fa3d7b42f5b1b03265cf8952652a567794dfaee28f2a7f8da65367`.
-- torch CPU: 7/7 official nodes passed; upstream 1.10.1; framework 2.11.0+cu126; Intel(R) Xeon(R) Gold 6348 CPU @ 2.60GHz; SHA256 `fc68ba5bca0a7ec4f62e6cb910c9c4760dbc147a5deb14cca3e9abde7bc86a4e`.
+- jittor CPU: 5/7 official nodes passed; upstream 1.10.1; framework 2.0.2; AMD EPYC 9554 64-Core Processor; SHA256 `2fffbe50f90d654faf559d4526c42a119a5ba8b901cb79f53cd04a7d49aa2767`.
+- torch CPU: 7/7 official nodes passed; upstream 1.10.1; framework 2.11.0+cpu; AMD EPYC 9554 64-Core Processor; SHA256 `e8efbb9f663b43c80244012305472c763e26fc7075de8072c57f0eaf5d459334`.
