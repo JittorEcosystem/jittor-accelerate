@@ -170,6 +170,16 @@ Prefer a GPU UUID in `CUDA_VISIBLE_DEVICES` and check the actual name with
 e.g. `--expected-device 'NVIDIA GeForce RTX 5090'`: CUDA's default numbering
 can differ from `nvidia-smi`. Results also record loaded CUDA library paths.
 
+On Linux, samples also include the current CPU frequency and GPU SM clock;
+results record CPU affinity and actual utilization clamps. Matching affinity
+does not guarantee matching CPU frequency: inspect these fields before
+comparing. Where supported, prefix **both** launch commands with
+`uclampset -m 1024 -M 1024`, then verify stable sampled frequencies.
+This constrains the process and does not guarantee fixed hardware clocks.
+Clock and memory sampling happens outside step timing. Preserve timings when
+frequencies are unknown or differ materially, but do not attribute the gap
+directly to the frameworks.
+
 The timer synchronizes at step boundaries and includes data transfer, forward,
 backward, scheduling, optimizer update and gradient clearing. Unlike intervals
 between optimizer calls, it excludes the evaluation gap between epochs. Run

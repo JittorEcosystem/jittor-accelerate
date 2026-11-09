@@ -163,6 +163,13 @@ batch 的性能实验，不是完整 MRPC 训练。`--warmup-steps` 覆盖 `--wa
 `--expected-device 'NVIDIA GeForce RTX 5090'` 等参数核对实际名称：CUDA 默认编号
 不一定与 `nvidia-smi` 的编号一致。结果记录实际加载的 CUDA 库路径。
 
+Linux 上同时采样当前 CPU 频率和 GPU SM 时钟，并记录 CPU affinity 与实际
+utilization clamp。相同 affinity 不保证相同 CPU 频率；比较前先核对这些字段。
+支持 `uclampset` 的主机可给**两侧**启动命令都加 `uclampset -m 1024 -M 1024`，
+再检查采样频率是否稳定。这只约束该进程，不是固定硬件时钟的保证。
+时钟和显存采样都在 step 计时之外；频率未知或两侧状态明显不同时，保留时间数据，
+但不能把差异直接归因于框架。
+
 计时器在 step 边界同步，包括数据传输、前向、反向、调度器、优化器更新与梯度清理。
 相比相邻 optimizer 调用之间的间隔，这种计时排除了 epoch 之间的验证开销。先运行
 一次填充 JIT 缓存，再复跑获得热缓存结果。若分配器或算子选择仍未稳定，用

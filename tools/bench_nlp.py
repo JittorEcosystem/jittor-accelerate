@@ -107,14 +107,24 @@ def main():
     records = []
     memory_samples = []
     import pynvml
+    import psutil
     pynvml.nvmlInit()
+    process = psutil.Process()
     memory_handles = [pynvml.nvmlDeviceGetHandleByIndex(i) for i in range(pynvml.nvmlDeviceGetCount())]
 
     def sample_memory(step):
-        used = sum(process.usedGpuMemory for handle in memory_handles
-                   for process in pynvml.nvmlDeviceGetComputeRunningProcesses(handle)
-                   if process.pid == os.getpid())
-        memory_samples.append(dict(step=step, process_bytes=used))
+        used, clocks = 0, {}
+        for handle in memory_handles:
+            owned = [entry for entry in pynvml.nvmlDeviceGetComputeRunningProcesses(handle)
+                     if entry.pid == os.getpid()]
+            if owned:
+                used += sum(entry.usedGpuMemory for entry in owned)
+                clocks[pynvml.nvmlDeviceGetUUID(handle)] = pynvml.nvmlDeviceGetClockInfo(handle, pynvml.NVML_CLOCK_SM)
+        cpu = process.cpu_num()
+        frequency = pathlib.Path('/sys/devices/system/cpu/cpu%d/cpufreq/scaling_cur_freq' % cpu)
+        memory_samples.append(dict(step=step, process_bytes=used, cpu=cpu,
+                                   cpu_frequency_khz=int(frequency.read_text()) if frequency.exists() else None,
+                                   gpu_sm_clocks_mhz=clocks))
     active = {}
     models = []
     original_load = AutoModelForSequenceClassification.from_pretrained
@@ -275,6 +285,12 @@ def main():
                       cycles=args.cycles, warmup_steps=warmup_steps, window_steps=args.window_steps,
                       process_memory_samples=memory_samples,
                       cpu_affinity=sorted(os.sched_getaffinity(0)),
+                      cpu_utilization_clamp={line.split(':')[0].strip(): int(line.split(':')[1])
+                                             for line in pathlib.Path('/proc/self/sched').read_text().splitlines()
+                                             if 'uclamp.' in line},
+                      runtime_flags=None if jt is None else {
+                          name: getattr(jt.flags, name) for name in
+                          ('auto_flush_ops', 'auto_flush_bytes', 'async_execution', 'backend_fallback')},
                       packages={name: importlib.metadata.version(name) for name in
                                 ('numpy', 'transformers', 'datasets', 'evaluate', 'accelerate', 'pyarrow')},
                       torch_version=torch.__version__,
