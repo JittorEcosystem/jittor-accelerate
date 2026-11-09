@@ -12,7 +12,7 @@ Ordered by recommended implementation priority; complete the tasks above first.
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 7 selected official nodes | Partially verified | jittor: 5/7 passed, framework source `8ba6624df0f3`; torch: 7/7 passed | Remaining official tests and distributed workers |
+| CPU | 7 selected official nodes | Partially verified | jittor: 5/7 passed; torch: 7/7 passed | Remaining official tests and distributed workers |
 | CUDA | — | Unverified | — | Hardware execution pending |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
@@ -28,8 +28,8 @@ Selected nodes: `tests/test_utils.py::UtilsTester::test_send_to_device`, `tests/
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.85e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.85e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -53,8 +53,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 3/3 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 3/3 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -73,8 +73,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; functional parity 5 state fields | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; functional parity 5 state fields | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; functional parity 5 state fields | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; functional parity 5 state fields | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -97,8 +97,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -120,8 +120,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -143,8 +143,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -166,8 +166,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -189,8 +189,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -212,8 +212,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -231,8 +231,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -254,8 +254,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -272,8 +272,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1,2, precision no | Verified | jittor: 1/2 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1,2, precision no | Unverified | Historical pins only; jittor: 1/2 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -293,8 +293,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -316,8 +316,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -339,8 +339,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -357,8 +357,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -375,8 +375,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -393,8 +393,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -411,8 +411,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -429,8 +429,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -447,8 +447,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -465,8 +465,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -483,8 +483,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -501,8 +501,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -519,8 +519,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Blocked | jittor: 0/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 0/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -537,8 +537,8 @@ Recorded runs:
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| CPU | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Other variants and configurations |
-| CUDA | 1 official example, world_size 1, precision no | Verified | jittor: 1/1 passed | Other variants and configurations |
+| CPU | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed; per-step parity max abs delta 1.37e-06; epoch accuracy/f1 not compared (different RNG streams) | Rerun at the current framework pin |
+| CUDA | 1 official example, world_size 1, precision no | Unverified | Historical pins only; jittor: 1/1 passed | Rerun at the current framework pin |
 | ROCm | — | Unverified | — | Hardware execution pending |
 | Ascend | — | Unverified | — | Hardware execution pending |
 
@@ -564,9 +564,22 @@ Recorded runs:
 |---|---|---|---|---|
 | CPU | float32, batch=4, width=2, 3 steps | Partially verified | L3; max abs error=0; atol=1e-06, rtol=1e-05 | Distributed execution and other sizes/dtypes |
 
+<a id="training-protocols"></a>
+
+## Local training and scaler protocols
+
+These local contracts do not grant official example support.
+
+| Runtime | Device | Passed / skipped / failed | CUDA launch blocking | Framework source | Evidence |
+|---|---|---|---|---|---|
+| jittor | cpu | 23 / 2 / 0 | 0 | `e9f936937565ecf5608eabaa86b82f91385fcd60` | `cb554a719f883f320fb78375c4b0e9bb71fd14c43dd79642751d4c0d02a87aee` |
+| jittor | cuda | 25 / 0 / 0 | 1 | `e9f936937565ecf5608eabaa86b82f91385fcd60` | `c36818fa70689507a1a9fb37ad8802bae7f48782de8752a4f007782e57c04920` |
+| torch | cuda | 25 / 0 / 0 | 1 | `native` | `fd2bfbef5be3ebfed2dc191340ffc35d829ee8d247c471dc6e6c7237e8f0f885` |
+| torch | cpu | 23 / 2 / 0 | 0 | `native` | `5dbeb8c3545ee8801cd7d4df65ab514c19cf35d77b4776b40f23d7f8d8b360ae` |
+
 <a id="execution-results"></a>
 
 ## Execution evidence
 
-- jittor CPU: 5/7 official nodes passed; upstream 1.10.1; framework 2.0.2; AMD EPYC 7763 64-Core Processor; SHA256 `15d5f324d6807a523a06f09a65864a8411c720361b655aad14a0b73f0345a192`.
-- torch CPU: 7/7 official nodes passed; upstream 1.10.1; framework 2.11.0+cpu; AMD EPYC 9554 64-Core Processor; SHA256 `11d594ea85ff03b8223714a6721588d34061603187ce9318774ebfba7796b2f5`.
+- jittor CPU: 5/7 official nodes passed; upstream 1.10.1; framework 2.0.2; Intel(R) Xeon(R) Gold 6348 CPU @ 2.60GHz; SHA256 `44e9fc4853fa3d7b42f5b1b03265cf8952652a567794dfaee28f2a7f8da65367`.
+- torch CPU: 7/7 official nodes passed; upstream 1.10.1; framework 2.11.0+cu126; Intel(R) Xeon(R) Gold 6348 CPU @ 2.60GHz; SHA256 `fc68ba5bca0a7ec4f62e6cb910c9c4760dbc147a5deb14cca3e9abde7bc86a4e`.

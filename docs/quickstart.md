@@ -13,7 +13,7 @@ source "$STATE/candidate/bin/activate"
 python -m pip install -r requirements.txt
 export JITTOR_SOURCE_ROOT="$STATE/jittor-source"
 git clone https://github.com/Jittor/jittor.git "$JITTOR_SOURCE_ROOT"
-git -C "$JITTOR_SOURCE_ROOT" checkout 367faf24d1021b0192625b6d04f6de22ad89b409
+git -C "$JITTOR_SOURCE_ROOT" checkout e9f936937565ecf5608eabaa86b82f91385fcd60
 python -m pip install "$JITTOR_SOURCE_ROOT" "$JITTOR_SOURCE_ROOT/compat"
 export JITTOR_HOME="$STATE/cache/candidate"
 export JT_BACKEND=cpu JT_USE_CUDA=0 use_cuda=0 CUDA_VISIBLE_DEVICES=""
