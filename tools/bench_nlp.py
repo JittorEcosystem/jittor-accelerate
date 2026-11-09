@@ -1,0 +1,245 @@
+#!/usr/bin/env python3
+"""Short, repeatable execution of the pinned official NLP training loop.
+
+Select real MRPC batches once and repeat them across short epochs. The first
+epoch warms every selected shape. Evaluation batches are excluded from step
+timings. --phases synchronizes each stage for diagnosis (not throughput).
+--parity saves all parameter gradients and updated parameters, with dropout
+disabled and an explicitly shared initial state. Outputs stay outside Git.
+"""
+import argparse
+import cProfile
+import hashlib
+import importlib.metadata
+import json
+import os
+import pathlib
+import runpy
+import statistics
+import subprocess
+import time
+
+import numpy as np
+
+
+def select_indices(lengths, batches, batch_size):
+    """Sample distinct real examples from short, middle and long length bins."""
+    bins = np.array_split(np.argsort(lengths, kind='stable'), batches)
+    if any(len(part) < batch_size for part in bins):
+        raise ValueError('not enough examples for the requested batches')
+    rng = np.random.RandomState(42)
+    return np.concatenate([rng.choice(part, batch_size, replace=False) for part in bins]).tolist()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--checkout', required=True)
+    parser.add_argument('--backend', choices=('torch', 'jittor'), required=True)
+    parser.add_argument('--output', required=True)
+    parser.add_argument('--batches', type=int, default=3)
+    parser.add_argument('--epochs', type=int, default=6)
+    parser.add_argument('--warmup-epochs', type=int, default=1)
+    parser.add_argument('--phases', action='store_true')
+    parser.add_argument('--profile-step', type=int, default=-1)
+    parser.add_argument('--parity', action='store_true')
+    parser.add_argument('--initial-state')
+    parser.add_argument('--metric', help='Local official GLUE metric script, for offline execution')
+    args = parser.parse_args()
+    if args.batches < 1 or args.epochs < 1 or args.warmup_epochs < 0:
+        parser.error('batches and epochs must be positive; warmup epochs must be nonnegative')
+    out = pathlib.Path(args.output).resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    import torch
+    from accelerate import Accelerator
+    from transformers import AutoModelForSequenceClassification
+    from safetensors.numpy import load_file, save_file
+    import example_runtime
+    if args.metric:
+        import evaluate
+        original_metric = evaluate.load
+        def metric(path, *a, **kw):
+            return original_metric(args.metric if path == 'glue' else path, *a, **kw)
+        evaluate.load = metric
+
+    checkout, config = example_runtime.checkout_identity(args.checkout)
+    script = checkout / 'examples/nlp_example.py'
+    candidate = hasattr(torch, '_torch_compat_install_context')
+    assert candidate == (args.backend == 'jittor'), torch.__file__
+    assert torch.cuda.is_available()
+    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = False
+    jt = None
+    if candidate:
+        import jittor as jt
+        assert jt.flags.use_cuda == 1
+    synchronize = torch.cuda.synchronize
+    records = []
+    active = {}
+    models = []
+    original_load = AutoModelForSequenceClassification.from_pretrained
+
+    def load_model(*a, **kw):
+        if args.parity:
+            # BERT SDPA keeps its own dropout_prob outside nn.Dropout. Set
+            # the config before construction so attention dropout is also off.
+            kw.update(attention_probs_dropout_prob=0.0, hidden_dropout_prob=0.0,
+                      classifier_dropout=0.0)
+        model = original_load(*a, **kw)
+        if args.initial_state:
+            state = {k: torch.from_numpy(v) for k, v in load_file(args.initial_state).items()}
+            model.load_state_dict(state, strict=True)
+        if args.parity:
+            for module in model.modules():
+                if isinstance(module, torch.nn.Dropout):
+                    module.p = 0.0
+            if not args.initial_state:
+                save_file({k: np.ascontiguousarray(v.detach().cpu().numpy())
+                           for k, v in model.state_dict().items()}, str(out / 'initial.safetensors'))
+        models.append(model)
+        return model
+
+    AutoModelForSequenceClassification.from_pretrained = load_model
+
+    def timed(name, fn):
+        def call(*a, **kw):
+            if not active:
+                return fn(*a, **kw)
+            if args.phases:
+                synchronize()
+            start = time.perf_counter()
+            result = fn(*a, **kw)
+            if args.phases:
+                synchronize()
+            active[name] = active.get(name, 0.0) + time.perf_counter() - start
+            if name == 'forward':
+                active['_loss'] = result.loss.detach()
+            return result
+        return call
+
+    class MeasuredLoader:
+        def __init__(self, loader):
+            self.loader = loader
+        def __len__(self):
+            return len(self.loader)
+        def __iter__(self):
+            iterator = iter(self.loader)
+            for _ in range(len(self.loader)):
+                synchronize()
+                start = time.perf_counter()
+                batch = next(iterator)
+                synchronize()
+                active.update(start=start, data=time.perf_counter()-start,
+                              shape=list(batch['input_ids'].shape), step=len(records))
+                assert all(value.device.type == 'cuda' for value in batch.values())
+                if args.parity:
+                    active['batch_sha256'] = hashlib.sha256(b''.join(
+                        key.encode() + batch[key].detach().cpu().numpy().tobytes()
+                        for key in sorted(batch))).hexdigest()
+                if len(records) == args.profile_step:
+                    if jt is not None:
+                        prof = jt.profile(memory=False, python=True)
+                        prof.__enter__()
+                        active['_profile'] = prof
+                    cpu = cProfile.Profile()
+                    cpu.enable()
+                    active['_cpu_profile'] = cpu
+                yield batch
+
+    original_prepare = Accelerator.prepare
+
+    def prepare(accelerator, model, optimizer, train, evaluation, scheduler):
+        model, optimizer, train, evaluation, scheduler = original_prepare(
+            accelerator, model, optimizer, train, evaluation, scheduler)
+        assert all(p.device.type == 'cuda' for p in model.parameters())
+        model.forward = timed('forward', model.forward)
+        accelerator.backward = timed('backward', accelerator.backward)
+        original_step = optimizer.step
+        def step(*a, **kw):
+            if args.parity:
+                save_file({k: np.ascontiguousarray(p.grad.detach().cpu().numpy())
+                           for k, p in model.named_parameters() if p.grad is not None},
+                          str(out / ('grad-%d.safetensors' % len(records))))
+            result = original_step(*a, **kw)
+            if args.parity:
+                save_file({k: np.ascontiguousarray(p.detach().cpu().numpy())
+                           for k, p in model.named_parameters()},
+                          str(out / ('param-%d.safetensors' % len(records))))
+            return result
+        optimizer.step = timed('optimizer', step)
+        original_zero = optimizer.zero_grad
+        def zero_grad(*a, **kw):
+            start = time.perf_counter()
+            result = original_zero(*a, **kw)
+            active['zero_grad'] = time.perf_counter() - start
+            start = time.perf_counter()
+            synchronize()
+            active['drain'] = time.perf_counter() - start
+            active['total'] = time.perf_counter() - active.pop('start')
+            cpu = active.pop('_cpu_profile', None)
+            if cpu is not None:
+                cpu.disable()
+                cpu.dump_stats(str(out / 'host.prof'))
+            prof = active.pop('_profile', None)
+            if prof is not None:
+                prof.__exit__(None, None, None)
+                (out / 'profile.txt').write_text(prof.summary(row_limit=30))
+                prof.export_chrome_trace(str(out / 'trace.json'))
+            active['loss'] = float(active.pop('_loss').item())
+            records.append(dict(active))
+            print(json.dumps(records[-1]), flush=True)
+            active.clear()
+            return result
+        optimizer.zero_grad = zero_grad
+        return model, optimizer, MeasuredLoader(train), evaluation, scheduler
+
+    Accelerator.prepare = prepare
+    namespace = runpy.run_path(str(script))
+    training = namespace['training_function']
+    original_dataloaders = training.__globals__['get_dataloaders']
+    def dataloaders(accelerator, batch_size):
+        train, evaluation = original_dataloaders(accelerator, batch_size)
+        indices = select_indices([len(x) for x in train.dataset['input_ids']], args.batches, batch_size)
+        train = torch.utils.data.DataLoader(
+            train.dataset.select(indices), batch_size=batch_size,
+            collate_fn=train.collate_fn, shuffle=False, drop_last=True)
+        evaluation = torch.utils.data.DataLoader(
+            evaluation.dataset.select(list(range(min(32, len(evaluation.dataset))))),
+            batch_size=32, collate_fn=evaluation.collate_fn, shuffle=False)
+        return train, evaluation
+    training.__globals__['get_dataloaders'] = dataloaders
+    start = time.perf_counter()
+    completed = False
+    try:
+        training({'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16},
+                 argparse.Namespace(cpu=False, mixed_precision='no'))
+        assert len(records) == args.epochs * args.batches
+        if jt is not None:
+            assert jt.core.backend_fallback_count() == 0
+        completed = True
+    finally:
+        steady = [r for r in records[args.batches * args.warmup_epochs:] if r['step'] != args.profile_step]
+        core = None
+        if jt is not None:
+            source = pathlib.Path(jt.__file__).resolve().parents[2]
+            core = dict(commit=subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip(),
+                        diff_sha256=hashlib.sha256(subprocess.check_output(['git', '-C', str(source), 'diff', 'HEAD'])).hexdigest())
+        record = dict(backend=args.backend, torch_file=torch.__file__,
+                      completed=completed, requested_steps=args.epochs * args.batches,
+                      visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
+                      core=core, profile_step=args.profile_step, warmup_epochs=args.warmup_epochs,
+                      packages={name: importlib.metadata.version(name) for name in
+                                ('numpy', 'transformers', 'datasets', 'evaluate', 'accelerate', 'pyarrow')},
+                      torch_version=torch.__version__,
+                      upstream_commit=config['commit'],
+                      script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
+                      jittor_file=None if jt is None else jt.__file__,
+                      fallback=None if jt is None else int(jt.core.backend_fallback_count()),
+                      device=torch.cuda.get_device_name(0), phases=args.phases,
+                      parity=args.parity, records=records,
+                      wall_seconds=time.perf_counter()-start,
+                      steady_median_ms=1000*statistics.median(r['total'] for r in steady) if steady else None)
+        (out / 'result.json').write_text(json.dumps(record, indent=2)+'\n')
+
+
+if __name__ == '__main__':
+    main()

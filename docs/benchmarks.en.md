@@ -137,6 +137,51 @@ python tools/bench_report.py --run "$STATE/bench/runs/nlp-jittor.json" \
 
 The warm run repeats the same command on the same cache with new `--output`/`--log` paths. Each JSON record contains the command line, environment, mode, script digest, device placement, fallback count, per-step intervals, DataLoader wait, attention implementation, compile calls, Dynamo/Inductor counters and Jittor replay counters; raw logs and arrays stay outside the repository.
 
+## Short NLP diagnosis
+
+`tools/bench_nlp.py` executes the pinned official NLP training function with
+small, deterministic subsets of real MRPC data. It samples one batch from
+each token-length stratum and repeats those batches across short epochs;
+the default is three batches and six epochs. The first epoch warms each
+shape. One validation batch runs per epoch, outside the training timer.
+These runs measure short-step behavior, not full-training convergence or
+dataset accuracy. Preserve separate native Torch and Jittor environments,
+use the same CUDA device, and prepare the model/data cache before measuring.
+
+```bash
+# In each independently configured environment; choose a new output directory.
+python tools/bench_nlp.py --checkout "$CHECKOUT" --backend torch --output "$STATE/nlp-torch"
+python tools/bench_nlp.py --checkout "$CHECKOUT" --backend jittor --output "$STATE/nlp-jittor"
+```
+
+The timer synchronizes at step boundaries and includes data transfer, forward,
+backward, scheduling, optimizer update and gradient clearing. Unlike intervals
+between optimizer calls, it excludes the evaluation gap between epochs. Run
+once to populate the JIT cache and repeat for the warm result. Increase
+`--warmup-epochs` if allocator or kernel-selection transients have not settled.
+`--phases`
+adds synchronization around forward/backward/update for attribution; report
+that diagnostic separately from ordinary throughput. `--profile-step 9`
+saves a Python call profile and, on Jittor, a native operator/device trace.
+`--metric /path/to/glue.py` uses a locally cached official metric script.
+
+For numerical validation, use `--parity --epochs 1` in the Torch environment,
+then the same arguments in Jittor with
+`--initial-state "$STATE/reference/initial.safetensors"`. Dropout is disabled
+on both sides for this check. Every parameter gradient and updated parameter
+is saved after each step, together with losses and device/fallback identity.
+Integer token inputs have no input gradient. These snapshots are large and
+their I/O is deliberately excluded from performance claims.
+
+```bash
+python tools/compare_nlp.py --reference "$STATE/reference" \
+  --candidate "$STATE/candidate" --output "$STATE/nlp-parity.json"
+```
+
+The comparison rejects missing tensors, mismatched shapes/dtypes, nonfinite
+values and tolerance failures. Raw profiles, snapshots and run records belong
+outside the repository; record measured findings in the task issue/PR.
+
 ## CPU three-step task
 
 Measure the three-step CPU training task, including setup and tensor materialization. Run correctness comparison first, then use matching dimensions, thread count and hardware for timing.
