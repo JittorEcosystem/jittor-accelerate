@@ -159,6 +159,28 @@ def test_declared_patch_pass_is_verified_with_the_fix_named():
         assert 'https://github.com/Jittor/jittor/pull/18069' in ledger
 
 
+def test_historical_patch_stays_bound_to_its_recorded_base_after_repin():
+    config=deepcopy(verify_sources())
+    record=patched_record(config)
+    old=config['core_commit']
+    config['core_commit']='f'*40
+    config['previous_core_commits']=[old]
+    results={'runs':[],'comparison':None,'examples':[record],'example_comparisons':[]}
+    validate(results,config)
+    record['framework_patch']['base_commit']=config['core_commit']
+    with pytest.raises(ValueError,match='different base commit'):
+        validate(results,config)
+
+
+def test_historical_pass_does_not_grant_the_current_pin_device_support():
+    config=verify_sources()
+    task=next(t for t in tasks(config)[1:] if t['directory']=='examples/nlp_example.py')
+    results={'runs':[],'examples':[example_record(config)]}
+    assert state(task,'CPU',results,current_core=config['core_commit'])=='verified'
+    assert state(task,'CPU',results,current_core='f'*40)=='unverified'
+    assert results['examples'][0]['outcome']=='passed'
+
+
 @pytest.mark.parametrize('change',[dict(base_commit='0'*40),dict(source='https://example.com/fix'),
                                    dict(manifest_sha256='0'),dict(files=[])])
 def test_declared_patch_must_be_complete_and_on_the_pinned_base(change):
@@ -252,7 +274,7 @@ def test_numerical_record_rejects_invalid_evidence(corruption):
 
 
 def test_mixed_suite_preserves_passes_and_failure():
-    run=dict(backend='jittor',kind='official-tests',exit_code=1,collection_errors=[],collected=['passed','failed'],reports=[dict(nodeid=n,phase=p,outcome='failed' if n=='failed' and p=='call' else 'passed',xfail=False) for n in ['passed','failed'] for p in ['setup','call','teardown']])
+    run=dict(backend='jittor',core_commit=verify_sources()['core_commit'],kind='official-tests',exit_code=1,collection_errors=[],collected=['passed','failed'],reports=[dict(nodeid=n,phase=p,outcome='failed' if n=='failed' and p=='call' else 'passed',xfail=False) for n in ['passed','failed'] for p in ['setup','call','teardown']])
     assert passed_nodes(run)==['passed']
     assert state({'id':'unit-tests'},'CPU',{'runs':[run]})=='partial'
     run['backend']='torch'
@@ -299,7 +321,8 @@ def test_template_four_links_and_preserved_cpu_comparison():
             assert item['node'] in ledger
         for node in config['official_nodes']:
             assert node in ledger
-        cuda_tasks={run['task'] for run in results.get('examples',[]) if run['device']=='cuda'}
+        cuda_tasks={run['task'] for run in results.get('examples',[]) if run['device']=='cuda'
+                    and run.get('framework_source_commit',run.get('core_commit'))==config['core_commit']}
         assert all((state(row,'CUDA',results)!='unverified')==(row['directory'] in cuda_tasks) for row in tasks(config)[1:])
 
 

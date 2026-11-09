@@ -78,6 +78,7 @@ def pin_suffix(item, en):
 
 
 def validate(results,config):
+    validate_integration_runs(results.get('integration_runs', []), config)
     for run in results['runs']:
         if run['upstream_commit']!=config['commit'] or run['library_version']!=config['version']:raise ValueError('Stale runtime evidence')
         if run.get('measurement_sha256')!=measurement_hashes():raise ValueError('Stale measurement code')
@@ -95,6 +96,45 @@ def validate(results,config):
         if set(comp['input_sha256'])!={'candidate','oracle'} or comp['scalar_observations']<=0:raise ValueError('Incomplete comparison')
     validate_examples(results,config)
     validate_parity(results,config)
+
+
+def validate_integration_runs(runs, config):
+    """Local protocols retain their own source/device scope and failed findings."""
+    expected = {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                for path in (ROOT / 'tools/validation').glob('test_*.py')}
+    for run in runs:
+        if run.get('kind') != 'integration-tests' or run.get('backend') not in ('jittor', 'torch'):
+            raise ValueError('Unknown local protocol runtime')
+        if run.get('device') not in ('cpu', 'cuda') or not run.get('hardware'):
+            raise ValueError('Missing local protocol device identity')
+        if run.get('test_sources_sha256') != expected or run.get('measurement_sha256') != measurement_hashes():
+            raise ValueError('Stale local protocol source')
+        if run.get('upstream_commit') != config['commit'] or run.get('runtime_payload_digest') != payload_digest(config):
+            raise ValueError('Stale local protocol upstream')
+        if not _digest(run.get('raw_sha256')):
+            raise ValueError('Missing raw local protocol evidence')
+        if run['backend'] == 'jittor':
+            record_core_commit(run, config, 'Local protocol')
+            if run.get('fallback_before') != run.get('fallback_after') or run.get('fallback_before') is None:
+                raise ValueError('Local protocol fallback evidence missing')
+        collected = run.get('collected', [])
+        reports = run.get('reports', [])
+        if not collected or len(collected) != len(set(collected)) or run.get('collection_errors'):
+            raise ValueError('Incomplete local protocol collection')
+        failed = False
+        for node in collected:
+            phases = {row['phase']: row for row in reports if row['nodeid'] == node}
+            if set(phases) != {'setup', 'call', 'teardown'}:
+                # A fixture skip has setup/teardown but no call.
+                if set(phases) != {'setup', 'teardown'} or phases['setup']['outcome'] != 'skipped':
+                    raise ValueError('Incomplete local protocol phases')
+            if any(row['outcome'] not in OUTCOMES or row.get('xfail') for row in phases.values()):
+                raise ValueError('Unknown local protocol outcome')
+            failed |= any(row['outcome'] == 'failed' for row in phases.values())
+        if run.get('exit_code') != int(failed) or run.get('status') != ('failed' if failed else 'passed'):
+            raise ValueError('Local protocol outcome mismatch')
+        if failed and not run.get('finding'):
+            raise ValueError('Failed local protocol requires an explicit finding')
 
 
 def example_parity(task, device, results):
@@ -244,7 +284,7 @@ def validate_examples(results, config):
                 for key in ('base_commit', 'files', 'manifest_sha256'):
                     if key not in patch:
                         raise ValueError('Declared framework patch is missing ' + key)
-                if patch['base_commit'] != config['core_commit']:
+                if patch['base_commit'] != record_core_commit(run, config, 'Patched example'):
                     raise ValueError('Declared framework patch has a different base commit')
                 sources = patch.get('sources') or ([patch['source']] if patch.get('source') else [])
                 if not isinstance(sources, list) or not sources or not all(
@@ -310,14 +350,18 @@ def validate_examples(results, config):
                 raise ValueError('Comparison tolerance exceeded: ' + name)
 
 
-def state(task,device,results):
+def state(task,device,results,current_core=None):
+    if current_core is None:
+        current_core=json.loads((ROOT/'upstream/lock.json').read_text())['core_commit']
+    def current(run):
+        return run.get('framework_source_commit',run.get('core_commit')) == current_core
     if task['id']=='unit-tests':
         if device!='CPU':return 'unverified'
-        candidates=[r for r in results['runs'] if r['backend']=='jittor' and r['kind']=='official-tests']
+        candidates=[r for r in results['runs'] if r['backend']=='jittor' and r['kind']=='official-tests' and current(r)]
         if any(passed_nodes(r) for r in candidates):return 'partial'
         if candidates:return 'blocked'
         return 'unverified'
-    runs=example_runs(task,device,results)
+    runs=[r for r in example_runs(task,device,results) if current(r)]
     if not runs:return 'unverified'
     if any(run['outcome']=='passed' for run in runs):return 'verified'
     return 'blocked'
@@ -350,6 +394,9 @@ def render(config,results,en):
                 if functional_parity:evidence+=('; functional parity '+str(sum(len(item['fields']) for item in functional_parity))+' state fields' if en else '；功能对拍 '+str(sum(len(item['fields']) for item in functional_parity))+' 个状态字段')
                 if numeric_parity:evidence+=('; epoch accuracy/f1 not compared (different RNG streams)' if en else '；epoch accuracy/f1 未对比（RNG 流不同）')
                 uncovered='Other variants and configurations' if en else '其他变体与配置'
+                if status=='unverified':
+                    evidence=('Historical pins only; ' if en else '仅历史提交；')+evidence
+                    uncovered='Rerun at the current framework pin' if en else '需在当前框架提交复验'
             elif d!='CPU':uncovered='Hardware execution pending' if en else '待目标硬件执行'
             validation.append(f'| {d} | {scope} | {states[status]} | {evidence} | {uncovered} |')
         if task['id']=='unit-tests':
@@ -419,6 +466,22 @@ def render(config,results,en):
                        '[examples/offline_training.py](../examples/offline_training.py)', '',
                        ('| Device | Selected configuration | Result | Evidence | Not covered |' if en else '| 芯片 | 选定配置 | 结果 | 证据 | 未覆盖 |'), '|---|---|---|---|---|',
                        f"| CPU | float32, batch={c['batch']}, width={c['width']}, 3 steps | "+('Partially verified' if en else '部分验证')+f" | L3; max abs error={c['max_abs_error']:.3g}; atol={c['atol']}, rtol={c['rtol']} | "+('Distributed execution and other sizes/dtypes' if en else '分布式执行及其他规模/精度')+' |', '']
+    if results.get('integration_runs'):
+        validation += ['<a id="training-protocols"></a>', '',
+                       ('## Local training and scaler protocols' if en else '## 本地训练与 scaler 协议'), '',
+                       ('These local contracts do not grant official example support.' if en else '这些本地契约不授予官方示例支持状态。'), '',
+                       ('| Runtime | Device | Passed / skipped / failed | CUDA launch blocking | Framework source | Evidence |' if en else '| 运行时 | 芯片 | 通过 / 跳过 / 失败 | CUDA 同步配置 | 框架来源 | 证据 |'),
+                       '|---|---|---|---|---|---|']
+        for run in results['integration_runs']:
+            counts = {outcome: sum(row['phase'] == 'call' and row['outcome'] == outcome
+                                  for row in run['reports']) for outcome in OUTCOMES}
+            counts['skipped'] += sum(row['phase'] == 'setup' and row['outcome'] == 'skipped'
+                                     for row in run['reports'])
+            validation += [f"| {run['backend']} | {run['device']} | {counts['passed']} / {counts['skipped']} / {counts['failed']} | {run.get('cuda_launch_blocking', '0')} | `{run.get('core_commit', 'native')}` | `{run['raw_sha256']}` |"]
+        validation += ['']
+        for run in results['integration_runs']:
+            if run.get('finding'):
+                validation += ['- ' + run['finding'], '']
     validation+=['<a id="execution-results"></a>','',('## Execution evidence' if en else '## 执行证据'),'']
     for r in results['runs']:
         validation += [f"- {r['backend']} CPU: {len(passed_nodes(r))}/{len(r['collected'])} "+('official nodes passed' if en else '官方节点通过')+f"; upstream {config['version']}; framework {r['torch_version']}; {r['hardware']}; SHA256 `{r['raw_sha256']}`."]

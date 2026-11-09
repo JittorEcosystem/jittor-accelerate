@@ -3,8 +3,13 @@
   "version": "1.10.1",
   "upstream": "https://github.com/huggingface/accelerate",
   "commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-  "core_commit": "2be8a7ca63a390d37746638bffdea92c484fe30c",
+  "core_commit": "367faf24d1021b0192625b6d04f6de22ad89b409",
   "previous_core_commits": [
+    "539c76133a58740654b12245f807682f19b9076d",
+    "dd2ef751faf8ab422eed52d82bc45258830c4a4c",
+    "7428c032fe9ad6fa48843388702fdd56789cc1b8",
+    "c8c7543d4f9b11f548b98447b29062f65707df7b",
+    "2be8a7ca63a390d37746638bffdea92c484fe30c",
     "8ba6624df0f3372d4375a8d418f985c93cca9c45"
   ],
   "official_nodes": [
