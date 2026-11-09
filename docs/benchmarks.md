@@ -137,7 +137,7 @@ python tools/bench_report.py --run "$STATE/bench/runs/nlp-jittor.json" \
 
 热运行使用相同的命令和缓存，只更换 `--output`/`--log` 路径。每个 JSON 记录包含命令行、环境、模式、脚本摘要、设备放置、fallback 计数、逐步区间、DataLoader 等待、注意力实现、编译调用、Dynamo/Inductor 计数和 Jittor 重放计数；原始日志与数组保存在仓库之外。
 
-## NLP 短程诊断
+## NLP 训练诊断
 
 `tools/bench_nlp.py` 使用真实 MRPC 数据的小规模确定性子集，执行固定版本官方 NLP
 训练函数。它从各个 token 长度分层抽取一个 batch，在多个短 epoch 中重复这些 batch；
@@ -150,6 +150,18 @@ batch，不计入训练计时。这些运行只衡量短程 step，不代表完�
 python tools/bench_nlp.py --checkout "$CHECKOUT" --backend torch --output "$STATE/nlp-torch"
 python tools/bench_nlp.py --checkout "$CHECKOUT" --backend jittor --output "$STATE/nlp-jittor"
 ```
+
+长时间连续训练可加 `--cycles 100 --epochs 2 --warmup-steps 30`：每个 epoch 将
+所选的三个 batch 循环 100 次，共 600 步，前 30 步排除在统计外。它仍是重复真实
+batch 的性能实验，不是完整 MRPC 训练。`--warmup-steps` 覆盖 `--warmup-epochs`；
+未指定时按整个 epoch 排除预热。`--window-steps 30` 控制窗口统计，JSON 保留各窗口
+中位数、P95、吞吐和首尾 loss，以及逐步时间和 loss。非有限 loss 会使运行失败。
+安装 `nvidia-ml-py` 后运行；每个窗口在计时区间外采样 NVML 的本进程显存，便于检查
+长训练的显存漂移。这些离散采样不是峰值显存。4090、5090 等设备分别记录与比较，
+不能把不同卡的两侧耗时合成框架速度比。
+优先用 GPU UUID 设置 `CUDA_VISIBLE_DEVICES`，并用
+`--expected-device 'NVIDIA GeForce RTX 5090'` 等参数核对实际名称：CUDA 默认编号
+不一定与 `nvidia-smi` 的编号一致。结果记录实际加载的 CUDA 库路径。
 
 计时器在 step 边界同步，包括数据传输、前向、反向、调度器、优化器更新与梯度清理。
 相比相邻 optimizer 调用之间的间隔，这种计时排除了 epoch 之间的验证开销。先运行

@@ -31,6 +31,22 @@ def select_indices(lengths, batches, batch_size):
     return np.concatenate([rng.choice(part, batch_size, replace=False) for part in bins]).tolist()
 
 
+def summarize_steps(records, warmup_steps, profile_step=-1, window_steps=30):
+    """Keep warmup and instrumented steps out of every reported window."""
+    steady = [r for r in records if r['step'] >= warmup_steps and r['step'] != profile_step]
+    windows = []
+    for start in range(0, len(steady), window_steps):
+        rows = steady[start:start + window_steps]
+        times = [r['total'] * 1000 for r in rows]
+        windows.append(dict(first_step=rows[0]['step'], last_step=rows[-1]['step'],
+                            count=len(rows), median_ms=statistics.median(times),
+                            p95_ms=float(np.percentile(times, 95)),
+                            steps_per_second=1000 * len(times) / sum(times),
+                            loss_first=rows[0]['loss'], loss_last=rows[-1]['loss']))
+    return dict(measured_steps=len(steady), windows=windows,
+                steady_median_ms=1000 * statistics.median(r['total'] for r in steady) if steady else None)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--checkout', required=True)
@@ -39,14 +55,25 @@ def main():
     parser.add_argument('--batches', type=int, default=3)
     parser.add_argument('--epochs', type=int, default=6)
     parser.add_argument('--warmup-epochs', type=int, default=1)
+    parser.add_argument('--cycles', type=int, default=1,
+                        help='Repeat the selected batch sequence within each epoch')
+    parser.add_argument('--warmup-steps', type=int,
+                        help='Override epoch-based warmup for long continuous runs')
+    parser.add_argument('--window-steps', type=int, default=30)
+    parser.add_argument('--expected-device', help='Require this exact CUDA device name')
     parser.add_argument('--phases', action='store_true')
     parser.add_argument('--profile-step', type=int, default=-1)
     parser.add_argument('--parity', action='store_true')
     parser.add_argument('--initial-state')
     parser.add_argument('--metric', help='Local official GLUE metric script, for offline execution')
     args = parser.parse_args()
-    if args.batches < 1 or args.epochs < 1 or args.warmup_epochs < 0:
-        parser.error('batches and epochs must be positive; warmup epochs must be nonnegative')
+    if min(args.batches, args.epochs, args.cycles, args.window_steps) < 1 or args.warmup_epochs < 0:
+        parser.error('batches, epochs, cycles and window steps must be positive; warmup epochs must be nonnegative')
+    if args.warmup_steps is not None and args.warmup_steps < 0:
+        parser.error('warmup steps must be nonnegative')
+    warmup_steps = (args.warmup_steps if args.warmup_steps is not None
+                    else args.batches * args.cycles * args.warmup_epochs)
+    requested_steps = args.epochs * args.batches * args.cycles
     out = pathlib.Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
     import torch
@@ -66,14 +93,28 @@ def main():
     candidate = hasattr(torch, '_torch_compat_install_context')
     assert candidate == (args.backend == 'jittor'), torch.__file__
     assert torch.cuda.is_available()
+    device_name = torch.cuda.get_device_name(0)
+    if args.expected_device and device_name != args.expected_device:
+        raise RuntimeError('Expected %s, selected %s' % (args.expected_device, device_name))
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     jt = None
     if candidate:
         import jittor as jt
         assert jt.flags.use_cuda == 1
+        jt.flags.backend_fallback = 'error'
     synchronize = torch.cuda.synchronize
     records = []
+    memory_samples = []
+    import pynvml
+    pynvml.nvmlInit()
+    memory_handles = [pynvml.nvmlDeviceGetHandleByIndex(i) for i in range(pynvml.nvmlDeviceGetCount())]
+
+    def sample_memory(step):
+        used = sum(process.usedGpuMemory for handle in memory_handles
+                   for process in pynvml.nvmlDeviceGetComputeRunningProcesses(handle)
+                   if process.pid == os.getpid())
+        memory_samples.append(dict(step=step, process_bytes=used))
     active = {}
     models = []
     original_load = AutoModelForSequenceClassification.from_pretrained
@@ -185,7 +226,11 @@ def main():
                 (out / 'profile.txt').write_text(prof.summary(row_limit=30))
                 prof.export_chrome_trace(str(out / 'trace.json'))
             active['loss'] = float(active.pop('_loss').item())
+            if not np.isfinite(active['loss']):
+                raise RuntimeError('Nonfinite training loss at step %d' % len(records))
             records.append(dict(active))
+            if len(records) == 1 or len(records) % args.window_steps == 0 or len(records) == requested_steps:
+                sample_memory(len(records) - 1)
             print(json.dumps(records[-1]), flush=True)
             active.clear()
             return result
@@ -200,7 +245,7 @@ def main():
         train, evaluation = original_dataloaders(accelerator, batch_size)
         indices = select_indices([len(x) for x in train.dataset['input_ids']], args.batches, batch_size)
         train = torch.utils.data.DataLoader(
-            train.dataset.select(indices), batch_size=batch_size,
+            train.dataset.select(indices * args.cycles), batch_size=batch_size,
             collate_fn=train.collate_fn, shuffle=False, drop_last=True)
         evaluation = torch.utils.data.DataLoader(
             evaluation.dataset.select(list(range(min(32, len(evaluation.dataset))))),
@@ -212,21 +257,24 @@ def main():
     try:
         training({'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16},
                  argparse.Namespace(cpu=False, mixed_precision='no'))
-        assert len(records) == args.epochs * args.batches
+        assert len(records) == requested_steps
         if jt is not None:
             assert jt.core.backend_fallback_count() == 0
         completed = True
     finally:
-        steady = [r for r in records[args.batches * args.warmup_epochs:] if r['step'] != args.profile_step]
+        summary = summarize_steps(records, warmup_steps, args.profile_step, args.window_steps)
         core = None
         if jt is not None:
             source = pathlib.Path(jt.__file__).resolve().parents[2]
             core = dict(commit=subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip(),
                         diff_sha256=hashlib.sha256(subprocess.check_output(['git', '-C', str(source), 'diff', 'HEAD'])).hexdigest())
         record = dict(backend=args.backend, torch_file=torch.__file__,
-                      completed=completed, requested_steps=args.epochs * args.batches,
+                      completed=completed, requested_steps=requested_steps,
                       visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
                       core=core, profile_step=args.profile_step, warmup_epochs=args.warmup_epochs,
+                      cycles=args.cycles, warmup_steps=warmup_steps, window_steps=args.window_steps,
+                      process_memory_samples=memory_samples,
+                      cpu_affinity=sorted(os.sched_getaffinity(0)),
                       packages={name: importlib.metadata.version(name) for name in
                                 ('numpy', 'transformers', 'datasets', 'evaluate', 'accelerate', 'pyarrow')},
                       torch_version=torch.__version__,
@@ -234,10 +282,14 @@ def main():
                       script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                       jittor_file=None if jt is None else jt.__file__,
                       fallback=None if jt is None else int(jt.core.backend_fallback_count()),
-                      device=torch.cuda.get_device_name(0), phases=args.phases,
+                      device=device_name, phases=args.phases,
+                      cuda_version=torch.version.cuda,
+                      cuda_libraries=sorted({line.split()[-1] for line in pathlib.Path('/proc/self/maps').read_text().splitlines()
+                                             if '/' in line and any(name in line for name in
+                                                 ('libcudart.', 'libcublas.', 'libcublasLt.', 'libcudnn', 'libnvrtc.', 'libcupti.'))}),
                       parity=args.parity, records=records,
                       wall_seconds=time.perf_counter()-start,
-                      steady_median_ms=1000*statistics.median(r['total'] for r in steady) if steady else None)
+                      **summary)
         (out / 'result.json').write_text(json.dumps(record, indent=2)+'\n')
 
 

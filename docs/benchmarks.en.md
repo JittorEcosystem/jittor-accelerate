@@ -137,7 +137,7 @@ python tools/bench_report.py --run "$STATE/bench/runs/nlp-jittor.json" \
 
 The warm run repeats the same command on the same cache with new `--output`/`--log` paths. Each JSON record contains the command line, environment, mode, script digest, device placement, fallback count, per-step intervals, DataLoader wait, attention implementation, compile calls, Dynamo/Inductor counters and Jittor replay counters; raw logs and arrays stay outside the repository.
 
-## Short NLP diagnosis
+## NLP training diagnosis
 
 `tools/bench_nlp.py` executes the pinned official NLP training function with
 small, deterministic subsets of real MRPC data. It samples one batch from
@@ -153,6 +153,22 @@ use the same CUDA device, and prepare the model/data cache before measuring.
 python tools/bench_nlp.py --checkout "$CHECKOUT" --backend torch --output "$STATE/nlp-torch"
 python tools/bench_nlp.py --checkout "$CHECKOUT" --backend jittor --output "$STATE/nlp-jittor"
 ```
+
+For longer continuous training, add `--cycles 100 --epochs 2 --warmup-steps 30`.
+Each epoch repeats the three selected batches 100 times: 600 total steps,
+with the first 30 excluded from statistics. This remains a performance
+experiment repeating real batches, not complete MRPC training.
+`--warmup-steps` overrides `--warmup-epochs`; otherwise whole epochs are
+excluded. `--window-steps 30` controls windows reporting median, P95,
+throughput and first/last loss, alongside all per-step times and losses.
+Nonfinite loss fails the run. Install `nvidia-ml-py`; NVML samples this
+process's device memory outside the timed interval at window boundaries
+to reveal memory drift. These discrete samples are not peak memory.
+Record and compare each physical device separately, including 4090 and
+5090; never form a framework speed ratio from different GPUs.
+Prefer a GPU UUID in `CUDA_VISIBLE_DEVICES` and check the actual name with
+e.g. `--expected-device 'NVIDIA GeForce RTX 5090'`: CUDA's default numbering
+can differ from `nvidia-smi`. Results also record loaded CUDA library paths.
 
 The timer synchronizes at step boundaries and includes data transfer, forward,
 backward, scheduling, optimizer update and gradient clearing. Unlike intervals

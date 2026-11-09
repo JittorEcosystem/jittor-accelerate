@@ -6,7 +6,7 @@ import numpy as np
 from safetensors.numpy import save_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from bench_nlp import select_indices
+from bench_nlp import select_indices, summarize_steps
 from compare_nlp import compare_files
 
 
@@ -23,6 +23,24 @@ def test_short_benchmark_covers_lengths_without_repeating_examples():
 def test_short_benchmark_refuses_insufficient_data():
     with pytest.raises(ValueError, match='not enough'):
         select_indices([10] * 47, 3, 16)
+
+
+def test_long_windows_exclude_warmup_and_profile_and_keep_partial_window():
+    rows = [dict(step=i, total=(i + 1) / 1000, loss=1 / (i + 1)) for i in range(9)]
+    summary = summarize_steps(rows, warmup_steps=2, profile_step=4, window_steps=4)
+    assert summary['measured_steps'] == 6
+    assert summary['steady_median_ms'] == pytest.approx(6.5)
+    first, last = summary['windows']
+    assert (first['first_step'], first['last_step'], first['count']) == (2, 6, 4)
+    assert first['median_ms'] == pytest.approx(5)
+    assert first['steps_per_second'] == pytest.approx(200)
+    assert (last['first_step'], last['last_step'], last['count']) == (7, 8, 2)
+    assert last['loss_last'] == rows[-1]['loss']
+
+
+def test_no_measured_steps_does_not_publish_latency():
+    assert summarize_steps([], 0) == dict(measured_steps=0, windows=[], steady_median_ms=None)
+    assert summarize_steps([dict(step=0, total=1, loss=1)], 1)['windows'] == []
 
 
 def test_parity_checks_every_tensor_and_rejects_nonfinite(tmp_path):
