@@ -6,6 +6,8 @@ observation outside the compiled callable. This is not the unmodified official
 example; bench_nlp records the selected execution mode in every result.
 """
 
+import time
+
 
 def train_steps(namespace, config, args, execution, parity, finish, out):
     import torch
@@ -43,8 +45,10 @@ def train_steps(namespace, config, args, execution, parity, finish, out):
         return loss.detach(), gradients
 
     step_number = 0
-    for _ in range(config['num_epochs']):
+    epoch_times = []
+    for epoch in range(config['num_epochs']):
         model.train()
+        train_start = time.perf_counter()
         for batch in train:
             batch.to(accelerator.device)
             signature = tuple((key, tuple(value.shape), str(value.dtype)) for key, value in sorted(batch.items()))
@@ -65,10 +69,20 @@ def train_steps(namespace, config, args, execution, parity, finish, out):
                           str(out / ('param-%d.safetensors' % step_number)))
             step_number += 1
         # Keep the same evaluation transitions, outside training-step timings.
+        eval_start = time.perf_counter()
         model.eval()
         with torch.no_grad():
             for batch in evaluation:
                 model(**batch)
+        torch.cuda.synchronize()
+        wait_start = time.perf_counter()
+        # A fast rank must not time the slow rank's evaluation as its first
+        # training step, especially when the eval shape compiles once.
+        if accelerator.num_processes > 1:
+            accelerator.wait_for_everyone()
+        epoch_times.append(dict(epoch=epoch, training_wall_seconds=eval_start-train_start,
+                                eval_seconds=wait_start-eval_start,
+                                eval_rank_wait_seconds=time.perf_counter()-wait_start))
     accelerator.end_training()
     captures = []
     for signature, runner in runners.items():
@@ -79,4 +93,4 @@ def train_steps(namespace, config, args, execution, parity, finish, out):
             if execution == 'compiled-step' and step_number >= 18:
                 assert runner.refused is None, capture
                 assert runner.stats['graph'] > 0, capture
-    return captures
+    return captures, epoch_times

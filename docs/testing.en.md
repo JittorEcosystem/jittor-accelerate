@@ -111,6 +111,9 @@ Prefetch, IPC, transfer and per-epoch worker startup stay in the corresponding
 timing scope; less data waiting alone does not establish a faster full step.
 Exclude `--profile-step` records from single-device and distributed steady
 latency and throughput, while preserving the raw per-step records.
+Equivalent step modes drain evaluation work and align ranks after each epoch.
+Evaluation and rank-wait times are recorded separately and remain in process
+wall time; the next training step is timed after this boundary.
 `drop_last=True` discards a tail that cannot form a complete global batch;
 per-rank epoch steps use the actual sharded floor, including odd batch counts
 in short two-device runs. Equivalent step modes accept `--ddp-bucket-cap-mb`

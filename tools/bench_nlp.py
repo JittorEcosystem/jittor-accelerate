@@ -390,6 +390,7 @@ def main():
     start = time.perf_counter()
     completed = False
     captures = []
+    epoch_times = []
     try:
         config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16}
         runtime_args = argparse.Namespace(cpu=False, mixed_precision='no',
@@ -399,7 +400,8 @@ def main():
             training(config_training, runtime_args)
         else:
             from nlp_step_loop import train_steps
-            captures = train_steps(namespace, config_training, runtime_args, args.execution, args.parity, finish_record, out)
+            captures, epoch_times = train_steps(namespace, config_training, runtime_args,
+                                                args.execution, args.parity, finish_record, out)
         assert len(records) == requested_steps
         if jt is not None:
             assert jt.core.backend_fallback_count() == 0
@@ -418,7 +420,7 @@ def main():
                       global_batch_size=16*world_size,
                       execution=args.execution, tensor_learning_rate=args.tensor_learning_rate,
                       num_workers=args.num_workers, ddp_bucket_cap_mb=args.ddp_bucket_cap_mb,
-                      steps_per_epoch=epoch_steps, captures=captures,
+                      steps_per_epoch=epoch_steps, captures=captures, epochs=epoch_times,
                       steady_mean_ms=(1000 * statistics.mean(r['total'] for r in records
                                       if r['step'] >= warmup_steps and r['step'] != args.profile_step)
                                       if summary['measured_steps'] else None),
