@@ -98,6 +98,15 @@ push/PR 的集成契约工作流属于 host 检查。定时/手动 CPU 运行时
 仅 `--phases` 在取完数据后增加阶段同步；正常计时只在整步边界同步，保留步内重叠。
 学习率观测位于计时结束后，记录调度器更新后的值，避免为观测增加 GPU clone。
 
+NLP 可用 `--num-workers` 指定 CPU 数据 worker 数（默认 0）。两侧同时测试相同
+worker 配置，记录各自最快的有效参考；预取、IPC、传输和每轮 worker 启动均保留
+在对应计时范围，不能只用数据等待变短推断整步加速。开启 `--profile-step` 的记录
+不纳入单卡或双卡稳定时延与吞吐，但原始逐步记录保留。
+`drop_last=True` 会丢弃不足一个全局 batch 的尾部；每 rank 的 epoch 步数按
+实际分片取整，奇数个 batch 的两卡短跑不能按向上取整推算。等价 step 模式可用
+`--ddp-bucket-cap-mb` 比较通信桶，记录该配置，并在原生 Torch 上验证相同配置；
+该选项不修改固定官方源码。
+
 每个窗口在计时区间外采样进程显存、分配器占用与保留量、GPU 温度、功耗及频率；
 Jittor 还记录内存池统计和存活变量／算子数。比较相同形状和相同统计量的前后窗口，
 区分内存持续增长、缓存保留与硬件频率变化。进程显存包括运行时和设备图开销，
@@ -121,6 +130,8 @@ Triton 实际选择的汇编器，不能仅凭 `torch.version.cuda` 判断编译
 传输、训练、优化器、调度器与同步，评估单独记录。两端使用相同 worker 数和每
 rank CPU 预算；调整 `--num-workers` 时同时调整参考和候选。rank 的 `wall_seconds`
 覆盖训练与评估循环，launcher 的同名字段覆盖整个子进程生命周期。
+用 `--persistent-workers` 在两端复用训练 worker，评估仍使用独立迭代器。
+训练轮切换仍计入原始用时；报告是否开启复用，避免把重启 worker 的停顿当作 GPU 开销。
 
 `tools/cv_parity.py` 接收外部共享 safetensors 权重、真实裁剪 images / labels 数组，
 逐步保存全部分类头梯度、更新参数和 BatchNorm buffer，并验证冻结权重未变化。

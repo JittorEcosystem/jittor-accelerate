@@ -32,6 +32,11 @@ def select_indices(lengths, batches, batch_size):
     return np.concatenate([rng.choice(part, batch_size, replace=False) for part in bins]).tolist()
 
 
+def steps_per_rank(batches, cycles, world_size):
+    """The selected loader drops incomplete distributed groups of batches."""
+    return batches * cycles // world_size
+
+
 def summarize_steps(records, warmup_steps, profile_step=-1, window_steps=30):
     """Keep warmup and instrumented steps out of every reported window."""
     steady = [r for r in records if r['step'] >= warmup_steps and r['step'] != profile_step]
@@ -61,6 +66,8 @@ def main():
     parser.add_argument('--warmup-steps', type=int,
                         help='Override epoch-based warmup for long continuous runs')
     parser.add_argument('--window-steps', type=int, default=30)
+    parser.add_argument('--num-workers', type=int, default=0,
+                        help='CPU data workers for real tokenization/padding; fetch and transfer remain timed')
     parser.add_argument('--expected-device', help='Require this exact CUDA device name')
     parser.add_argument('--execution', choices=('official-eager', 'step-eager', 'compiled-step'), default='official-eager')
     parser.add_argument('--tensor-learning-rate', action='store_true',
@@ -68,6 +75,8 @@ def main():
     parser.add_argument('--phases', action='store_true')
     parser.add_argument('--profile-step', type=int, default=-1)
     parser.add_argument('--ddp-diagnostics', action='store_true', help='Record actual DDP/legacy communication call sites')
+    parser.add_argument('--ddp-bucket-cap-mb', type=float,
+                        help='Use the same public DDP bucket cap on the candidate and native reference')
     parser.add_argument('--parity', action='store_true')
     parser.add_argument('--initial-state')
     parser.add_argument('--metric', help='Local official GLUE metric script, for offline execution')
@@ -75,18 +84,29 @@ def main():
     if int(os.environ.get('JT_BENCH_STACK_SECONDS', '0')):
         faulthandler.enable()
         faulthandler.dump_traceback_later(int(os.environ['JT_BENCH_STACK_SECONDS']), repeat=True)
-    if min(args.batches, args.epochs, args.cycles, args.window_steps) < 1 or args.warmup_epochs < 0:
-        parser.error('batches, epochs, cycles and window steps must be positive; warmup epochs must be nonnegative')
+    if (min(args.batches, args.epochs, args.cycles, args.window_steps) < 1
+            or args.warmup_epochs < 0 or args.num_workers < 0):
+        parser.error('batches, epochs, cycles and window steps must be positive; warmup epochs and workers must be nonnegative')
     if args.warmup_steps is not None and args.warmup_steps < 0:
         parser.error('warmup steps must be nonnegative')
     if args.tensor_learning_rate and (args.backend != 'torch' or args.execution != 'compiled-step'):
         parser.error('--tensor-learning-rate requires native Torch compiled-step')
     if args.phases and args.execution != 'official-eager':
         parser.error('--phases requires official-eager')
+    if args.ddp_bucket_cap_mb is not None:
+        if not np.isfinite(args.ddp_bucket_cap_mb) or args.ddp_bucket_cap_mb <= 0:
+            parser.error('--ddp-bucket-cap-mb must be finite and positive')
+        if args.execution == 'official-eager':
+            parser.error('--ddp-bucket-cap-mb requires step-eager or compiled-step')
     world_size = int(os.environ.get('WORLD_SIZE', '1'))
+    if args.ddp_diagnostics and (world_size <= 1 or args.backend != 'jittor'):
+        parser.error('--ddp-diagnostics requires multi-rank Jittor')
+    epoch_steps = steps_per_rank(args.batches, args.cycles, world_size)
+    if not epoch_steps:
+        parser.error('selection must contain at least one complete distributed group of batches')
     warmup_steps = (args.warmup_steps if args.warmup_steps is not None
-                    else ((args.batches * args.cycles + world_size - 1) // world_size) * args.warmup_epochs)
-    requested_steps = args.epochs * ((args.batches * args.cycles + world_size - 1) // world_size)
+                    else epoch_steps * args.warmup_epochs)
+    requested_steps = args.epochs * epoch_steps
     out = pathlib.Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
     import torch
@@ -133,6 +153,20 @@ def main():
                 ddp_diagnostics.append(dict(kind='native-many', tensors=len(values), options=kw))
                 return original_many(values, *a, **kw)
             native_ops.nccl_all_reduce_many = diagnose_many
+            deferred = getattr(native_ops, 'nccl_all_reduce_deferred', None)
+            wait_many = getattr(native_ops, 'nccl_wait_many', None)
+            if callable(deferred) and callable(wait_many):
+                def diagnose_deferred(value, *a, **kw):
+                    ddp_diagnostics.append(dict(kind='deferred-bucket', elements=value.numel(),
+                                                bytes=value.numel()*value.element_size(), options=kw))
+                    return deferred(value, *a, **kw)
+
+                def diagnose_wait(values):
+                    ddp_diagnostics.append(dict(kind='bucket-join', buckets=len(values)))
+                    return wait_many(values)
+
+                native_ops.nccl_all_reduce_deferred = diagnose_deferred
+                native_ops.nccl_wait_many = diagnose_wait
 
             def diagnose_reduce(leaves):
                 managed = [p for p in leaves if getattr(p, '_jittor_ddp_state', None) is not None]
@@ -143,7 +177,7 @@ def main():
             def diagnose_group(pending):
                 ddp_diagnostics.append(dict(kind='group', tensors=len(pending),
                                             bytes=sum(g.numel()*g.element_size() for _, g, _ in pending),
-                                            wait_available=callable(getattr(jt.compile_extern.nccl_ops, 'nccl_wait_after', None)),
+                                            wait_available=callable(wait_many),
                                             bucket_bytes=getattr(pending[0][2], 'bucket_cap_bytes', None),
                                             dtypes=sorted({str(g.dtype) for _, g, _ in pending})))
                 return original_group(pending)
@@ -347,10 +381,10 @@ def main():
         indices = select_indices([len(x) for x in train.dataset['input_ids']], args.batches, batch_size)
         train = torch.utils.data.DataLoader(
             train.dataset.select(indices * args.cycles), batch_size=batch_size,
-            collate_fn=train.collate_fn, shuffle=False, drop_last=True)
+            collate_fn=train.collate_fn, shuffle=False, drop_last=True, num_workers=args.num_workers)
         evaluation = torch.utils.data.DataLoader(
             evaluation.dataset.select(list(range(min(32, len(evaluation.dataset))))),
-            batch_size=32, collate_fn=evaluation.collate_fn, shuffle=False)
+            batch_size=32, collate_fn=evaluation.collate_fn, shuffle=False, num_workers=args.num_workers)
         return train, evaluation
     training.__globals__['get_dataloaders'] = dataloaders
     start = time.perf_counter()
@@ -358,7 +392,9 @@ def main():
     captures = []
     try:
         config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16}
-        runtime_args = argparse.Namespace(cpu=False, mixed_precision='no', tensor_learning_rate=args.tensor_learning_rate)
+        runtime_args = argparse.Namespace(cpu=False, mixed_precision='no',
+                                          tensor_learning_rate=args.tensor_learning_rate,
+                                          ddp_bucket_cap_mb=args.ddp_bucket_cap_mb)
         if args.execution == 'official-eager':
             training(config_training, runtime_args)
         else:
@@ -380,7 +416,9 @@ def main():
                       ddp_diagnostics=ddp_diagnostics,
                       rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=16,
                       global_batch_size=16*world_size,
-                      execution=args.execution, tensor_learning_rate=args.tensor_learning_rate, captures=captures,
+                      execution=args.execution, tensor_learning_rate=args.tensor_learning_rate,
+                      num_workers=args.num_workers, ddp_bucket_cap_mb=args.ddp_bucket_cap_mb,
+                      steps_per_epoch=epoch_steps, captures=captures,
                       steady_mean_ms=(1000 * statistics.mean(r['total'] for r in records
                                       if r['step'] >= warmup_steps and r['step'] != args.profile_step)
                                       if summary['measured_steps'] else None),

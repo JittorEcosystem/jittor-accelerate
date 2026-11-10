@@ -6,7 +6,7 @@ import numpy as np
 from safetensors.numpy import save_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from bench_nlp import select_indices, summarize_steps
+from bench_nlp import select_indices, summarize_steps, steps_per_rank
 from compare_nlp import compare_files
 
 
@@ -23,6 +23,17 @@ def test_short_benchmark_covers_lengths_without_repeating_examples():
 def test_short_benchmark_refuses_insufficient_data():
     with pytest.raises(ValueError, match='not enough'):
         select_indices([10] * 47, 3, 16)
+
+
+@pytest.mark.parametrize('batches,cycles', [(3, 1), (3, 2), (3, 3)])
+def test_requested_rank_steps_match_accelerate_drop_last_sharding(batches, cycles):
+    torch = pytest.importorskip('torch')
+    sampler = pytest.importorskip('accelerate.data_loader').BatchSamplerShard
+    raw = torch.utils.data.BatchSampler(
+        torch.utils.data.SequentialSampler(range(batches*cycles*16)), 16, True)
+    for rank in range(2):
+        shard = sampler(raw, num_processes=2, process_index=rank)
+        assert steps_per_rank(batches, cycles, 2) == len(shard) == len(list(shard))
 
 
 def test_long_windows_exclude_warmup_and_profile_and_keep_partial_window():

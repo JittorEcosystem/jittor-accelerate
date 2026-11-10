@@ -32,6 +32,19 @@ def test_distributed_step_uses_maximum_and_preserves_warmup_alignment():
     assert result['global_samples_per_second'] == pytest.approx(128 / .035)
 
 
+def test_distributed_profiles_are_excluded_from_latency_and_processed_samples():
+    ranks = [dict(completed=True, local_batch_size=16, profile_step=profile,
+                  records=[dict(total=value, batch_size=count) for value, count in rows])
+             for profile, rows in [(1, [(9, 16), (5, 16), (.02, 8), (8, 16)]),
+                                   (3, [(9, 16), (5, 16), (.03, 8), (8, 16)])]]
+    result = aggregate(ranks, 1)
+    assert result['measured_steps'] == 1
+    assert result['excluded_profile_steps'] == [1, 3]
+    assert result['steady_mean_ms'] == pytest.approx(30)
+    assert result['max_rank_mean_ms'] == pytest.approx(30)
+    assert result['global_samples_per_second'] == pytest.approx(16/.03)
+
+
 def test_distributed_incomplete_or_misaligned_runs_do_not_publish_throughput():
     a = dict(completed=True, records=[dict(total=.01)])
     with pytest.raises(ValueError, match='same number'):

@@ -14,7 +14,11 @@ def train_steps(namespace, config, args, execution, parity, finish, out):
     from accelerate import Accelerator
     from transformers import AutoModelForSequenceClassification, get_linear_schedule_with_warmup, set_seed
 
-    accelerator = Accelerator(cpu=args.cpu, mixed_precision=args.mixed_precision)
+    options = {}
+    if getattr(args, 'ddp_bucket_cap_mb', None) is not None:
+        from accelerate.utils import DistributedDataParallelKwargs
+        options['kwargs_handlers'] = [DistributedDataParallelKwargs(bucket_cap_mb=args.ddp_bucket_cap_mb)]
+    accelerator = Accelerator(cpu=args.cpu, mixed_precision=args.mixed_precision, **options)
     set_seed(config['seed'])
     train, evaluation = namespace['training_function'].__globals__['get_dataloaders'](accelerator, config['batch_size'])
     model = AutoModelForSequenceClassification.from_pretrained('bert-base-cased', return_dict=True).to(accelerator.device)

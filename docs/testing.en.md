@@ -105,6 +105,18 @@ synchronizes at step boundaries and preserves overlap within the step. Learning
 rate observation happens after timing and records the post-scheduler value,
 avoiding an extra GPU clone solely for observation.
 
+NLP accepts `--num-workers` for CPU data workers (default 0). Test the same
+worker configurations on both backends and retain each fastest valid reference.
+Prefetch, IPC, transfer and per-epoch worker startup stay in the corresponding
+timing scope; less data waiting alone does not establish a faster full step.
+Exclude `--profile-step` records from single-device and distributed steady
+latency and throughput, while preserving the raw per-step records.
+`drop_last=True` discards a tail that cannot form a complete global batch;
+per-rank epoch steps use the actual sharded floor, including odd batch counts
+in short two-device runs. Equivalent step modes accept `--ddp-bucket-cap-mb`
+for communication-bucket comparisons. Record it and test the same configuration
+on native Torch; this option does not change the pinned official source.
+
 At each window boundary, outside timing, sample process GPU memory, allocator
 allocated and reserved bytes, GPU temperature, power and clocks. Jittor also
 records pool statistics and live variable/operator counts. Compare matching
@@ -135,6 +147,9 @@ training, optimizer, scheduler and synchronization. Evaluation is separate.
 Match worker counts and CPU budgets per rank; change `--num-workers` for both
 implementations. Rank `wall_seconds` covers training and evaluation; the
 launcher's field covers entire subprocess lifetimes.
+Use `--persistent-workers` on both sides to reuse training workers; evaluation
+keeps separate iterators. Epoch transitions remain in the raw timings. Report
+whether workers are reused so restart stalls are visible separately from GPU work.
 
 `tools/cv_parity.py` takes external shared safetensors weights and real cropped
 images / labels arrays. It saves every classifier gradient, updated parameter

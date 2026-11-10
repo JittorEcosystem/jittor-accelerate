@@ -48,6 +48,8 @@ def main():
     parser.add_argument('--warmup-steps', type=int, default=10)
     parser.add_argument('--window-steps', type=int, default=50)
     parser.add_argument('--num-workers', type=int, default=4)
+    parser.add_argument('--persistent-workers', action='store_true',
+                        help='Reuse training workers across epochs on both frameworks')
     parser.add_argument('--expected-device')
     parser.add_argument('--initial-state')
     parser.add_argument('--phases', action='store_true', help='Synchronize stages for diagnosis only')
@@ -59,6 +61,8 @@ def main():
     if (args.epochs < 1 or args.cycles < 1 or args.num_workers < 0
             or args.warmup_steps < 0 or args.window_steps < 1):
         parser.error('epochs/cycles/windows must be positive; workers/warmup nonnegative')
+    if args.persistent_workers and not args.num_workers:
+        parser.error('--persistent-workers requires --num-workers > 0')
     out = Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
 
@@ -111,7 +115,7 @@ def main():
 
     batch_size = 64
     train = DataLoader(training, batch_sampler=RepeatedBatches(RandomSampler(training), batch_size, False),
-                       num_workers=args.num_workers)
+                       num_workers=args.num_workers, persistent_workers=args.persistent_workers)
     evaluation = DataLoader(evaluation, batch_size=batch_size, num_workers=args.num_workers)
     model = timm.create_model('resnet50d', pretrained=True, num_classes=len(labels)).to(device)
     if args.initial_state:
@@ -247,7 +251,8 @@ def main():
                       rank=accelerator.process_index, world_size=accelerator.num_processes,
                       local_batch_size=batch_size, global_batch_size=batch_size*accelerator.num_processes,
                       batches_per_epoch=len(train), cycles=args.cycles, epochs=epochs, warmup_steps=args.warmup_steps,
-                      phases=args.phases, num_workers=args.num_workers, records=records, captures=captures,
+                      phases=args.phases, num_workers=args.num_workers,
+                      persistent_workers=args.persistent_workers, records=records, captures=captures,
                       core=core, upstream_commit=config['commit'], script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                       measurement_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                       torch_file=torch.__file__, torch_version=torch.__version__, cuda_version=torch.version.cuda,

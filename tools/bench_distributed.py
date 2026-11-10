@@ -22,20 +22,22 @@ def aggregate(ranks, warmup):
     lengths = {len(rank['records']) for rank in ranks}
     if len(lengths) != 1 or not all(rank['completed'] for rank in ranks):
         raise ValueError('All ranks must finish the same number of steps')
-    times = [max(rank['records'][i]['total'] for rank in ranks) * 1000
-             for i in range(next(iter(lengths)))][warmup:]
+    profiled = {rank.get('profile_step', -1) for rank in ranks}
+    indices = [i for i in range(warmup, next(iter(lengths))) if i not in profiled]
+    times = [max(rank['records'][i]['total'] for rank in ranks) * 1000 for i in indices]
     if not times:
         raise ValueError('No measured steps after warmup')
     batch = ranks[0].get('local_batch_size', 16) * len(ranks)
     samples = sum(rank['records'][i].get('batch_size', rank.get('local_batch_size', 16))
-                  for rank in ranks for i in range(warmup, next(iter(lengths))))
+                  for rank in ranks for i in indices)
     tail = times[-max(1, len(times)//2):]
     return dict(world_size=len(ranks), global_batch_size=batch, measured_steps=len(times),
+                excluded_profile_steps=sorted(i for i in profiled if i >= warmup),
                 steady_mean_ms=statistics.mean(times), steady_median_ms=statistics.median(times),
                 tail_mean_ms=statistics.mean(tail), tail_median_ms=statistics.median(tail),
                 p95_ms=float(np.percentile(times, 95)), global_samples_per_second=samples*1000/sum(times),
                 timing='per-step maximum across ranks, including fetch/transfer/update/synchronization',
-                max_rank_mean_ms=max(statistics.mean(row['total']*1000 for row in rank['records'][warmup:]) for rank in ranks))
+                max_rank_mean_ms=max(statistics.mean(rank['records'][i]['total']*1000 for i in indices) for rank in ranks))
 
 
 def main():
