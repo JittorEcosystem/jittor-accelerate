@@ -81,3 +81,73 @@ CUDA 将设备参数改为 `cuda`，在同一物理设备分配内执行两端�
 push/PR 的集成契约工作流属于 host 检查。定时/手动 CPU 运行时工作流在步骤中定义临时目录，避免在不支持 runner 上下文的 job env 位置引用它。数值执行要求能下载 `upstream/lock.json` 指定的核心提交；该集成提交尚未公开期间，应使用匹配的本地 wheel 交付复现。Host 成功不表示 GitHub 已完成定时运行时安装或 CPU/CUDA 验收。
 
 [旧框架证据归档](../support/prior-framework-evidence.json)保留上游 main 新增的昇腾记录、原始核心版本与原始结果文件哈希；这些记录需要在当前 pin 上重新执行后，才能授予当前设备验收。
+
+## NLP 训练步测速
+
+`tools/bench_nlp.py` 默认 `--execution official-eager`，执行固定版本官方 NLP
+训练函数。`--execution step-eager` 和 `--execution compiled-step` 使用
+`tools/nlp_step_loop.py` 的等价训练步：保持 BERT、真实 MRPC batch、AdamW 与
+学习率计划，编译模式将前向、反向、更新和清梯度放进一个步函数，按输入签名复用。
+这些模式必须分别报告，不能把编译结果称为未修改官方 eager 的性能。
+
+使用 `--cycles` 增加每个 epoch 内的步数，`--warmup-steps` 排除预热，
+`--window-steps` 输出连续窗口。稳定用时包含数据准备、设备传输、训练步、学习率
+更新和最终同步；首次编译保留在原始记录中。`--parity --initial-state PATH`
+关闭普通及注意力 dropout，并保存全部梯度、参数和输入指纹用于数值对拍；
+性能测试不启用 `--parity`。编译模式的观测与文件写入均在被捕获函数外。
+仅 `--phases` 在取完数据后增加阶段同步；正常计时只在整步边界同步，保留步内重叠。
+学习率观测位于计时结束后，记录调度器更新后的值，避免为观测增加 GPU clone。
+
+每个窗口在计时区间外采样进程显存、分配器占用与保留量、GPU 温度、功耗及频率；
+Jittor 还记录内存池统计和存活变量／算子数。比较相同形状和相同统计量的前后窗口，
+区分内存持续增长、缓存保留与硬件频率变化。进程显存包括运行时和设备图开销，
+不能用一端的进程显存与另一端的张量分配量直接比较。
+
+原生 Torch 编译参考可以加 `--tensor-learning-rate`，让学习率计划更新 CUDA 标量，
+避免 Python 浮点学习率每步变化导致重复编译；该设置单独写入结果。CUDA 12.8
+对照中须同时设置 `TRITON_PTXAS_PATH` 和 `TRITON_PTXAS_BLACKWELL_PATH`，并检查
+Triton 实际选择的汇编器，不能仅凭 `torch.version.cuda` 判断编译工具版本。
+
+## CV 与两卡训练步测速
+
+`tools/bench_cv.py` 使用固定官方示例的 PetsDataset、真实 JPEG、切分、224×224
+变换、预训练 ResNet50d、冻结主干、分类头训练以及 Adam / OneCycleLR。
+这是等价训练循环，不是未修改官方脚本的用时。`--execution eager` 保留普通调用；
+`compiled-features` 只编译冻结的 `forward_features`，分类头和训练更新仍正常运行，
+训练态 BatchNorm 的 running stats 与计数器继续更新。
+
+`--cycles` 在每个 epoch 内重复完整的打乱遍历，每次重新解码和变换图片。
+`--warmup-steps` 排除预热，原始记录仍包含首次编译。计时包含迭代器创建、取数、
+传输、训练、优化器、调度器与同步，评估单独记录。两端使用相同 worker 数和每
+rank CPU 预算；调整 `--num-workers` 时同时调整参考和候选。rank 的 `wall_seconds`
+覆盖训练与评估循环，launcher 的同名字段覆盖整个子进程生命周期。
+
+`tools/cv_parity.py` 接收外部共享 safetensors 权重、真实裁剪 images / labels 数组，
+逐步保存全部分类头梯度、更新参数和 BatchNorm buffer，并验证冻结权重未变化。
+两卡每 rank 选择不同图片 batch，和独立 Torch 的同一 rank 对拍。
+`tools/compare_cv.py` 使用通用 FP32 L2 预算 `atol=1e-5, rtol=1e-4`，整数计数必须
+精确一致；可以另跑严格预算并保留其失败。数值快照与性能测试分别执行。
+原生 Torch 的 `--fp64-reference` 仅用于诊断近零梯度的舍入和优化器放大效应，
+不参与 FP32 性能比较；比较工具会拒绝混合 dtype 的轨迹。
+
+`tools/bench_distributed.py` 启动一或两个真实 CUDA rank，设置独立编译缓存、CPU
+亲和性、rank 来源与外部超时。`--example nlp` / `cv` 运行对应测速工具，
+`cv-parity` 保存数值轨迹。MPI-free NCCL 的 include / library 路径由环境显式提供。
+
+```bash
+python tools/bench_distributed.py --backend jittor --example cv --python "$CANDIDATE_PYTHON" \
+  --gpus "$GPU_UUIDS" --cpus "$RANK_CPU_AFFINITIES" --cache-roots "$RANK_CACHES" \
+  --output "$STATE/cv-two-ranks" -- --checkout "$UPSTREAM_CHECKOUT" \
+  --data-dir "$PETS_IMAGES" --execution compiled-features --cycles 32 \
+  --warmup-steps 736 --num-workers 8
+```
+
+每卡 batch 保持 NLP 16、CV 64，两卡 global batch 分别为 32、128。聚合 step 取
+两 rank 相同步编号的最大值，同时报告最慢 rank 的均值。总吞吐等于 global batch
+除以聚合 step 用时；弱扩展效率等于两卡吞吐除以单卡吞吐的两倍。单卡参考保持
+相同精度、执行模式和每 rank CPU 预算。记录物理卡型、互连、编译成本、末段和
+显存；异构组合、不同精度或统计量不能混为同一比较。
+
+NLP `--ddp-diagnostics` 记录实际同步调用、张量数量、原生分组参数与遗留调用位置，
+用于排查通路；诊断与最终性能验收分别执行。JSON、原始日志和数组保留在仓库外，
+执行结论和未解决事项记在 GitHub issue / PR。

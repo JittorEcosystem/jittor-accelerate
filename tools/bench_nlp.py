@@ -9,6 +9,7 @@ disabled and an explicitly shared initial state. Outputs stay outside Git.
 """
 import argparse
 import cProfile
+import faulthandler
 import hashlib
 import importlib.metadata
 import json
@@ -61,19 +62,31 @@ def main():
                         help='Override epoch-based warmup for long continuous runs')
     parser.add_argument('--window-steps', type=int, default=30)
     parser.add_argument('--expected-device', help='Require this exact CUDA device name')
+    parser.add_argument('--execution', choices=('official-eager', 'step-eager', 'compiled-step'), default='official-eager')
+    parser.add_argument('--tensor-learning-rate', action='store_true',
+                        help='Native Torch compiled reference: keep scheduler LR in a CUDA scalar to avoid recompiles')
     parser.add_argument('--phases', action='store_true')
     parser.add_argument('--profile-step', type=int, default=-1)
+    parser.add_argument('--ddp-diagnostics', action='store_true', help='Record actual DDP/legacy communication call sites')
     parser.add_argument('--parity', action='store_true')
     parser.add_argument('--initial-state')
     parser.add_argument('--metric', help='Local official GLUE metric script, for offline execution')
     args = parser.parse_args()
+    if int(os.environ.get('JT_BENCH_STACK_SECONDS', '0')):
+        faulthandler.enable()
+        faulthandler.dump_traceback_later(int(os.environ['JT_BENCH_STACK_SECONDS']), repeat=True)
     if min(args.batches, args.epochs, args.cycles, args.window_steps) < 1 or args.warmup_epochs < 0:
         parser.error('batches, epochs, cycles and window steps must be positive; warmup epochs must be nonnegative')
     if args.warmup_steps is not None and args.warmup_steps < 0:
         parser.error('warmup steps must be nonnegative')
+    if args.tensor_learning_rate and (args.backend != 'torch' or args.execution != 'compiled-step'):
+        parser.error('--tensor-learning-rate requires native Torch compiled-step')
+    if args.phases and args.execution != 'official-eager':
+        parser.error('--phases requires official-eager')
+    world_size = int(os.environ.get('WORLD_SIZE', '1'))
     warmup_steps = (args.warmup_steps if args.warmup_steps is not None
-                    else args.batches * args.cycles * args.warmup_epochs)
-    requested_steps = args.epochs * args.batches * args.cycles
+                    else ((args.batches * args.cycles + world_size - 1) // world_size) * args.warmup_epochs)
+    requested_steps = args.epochs * ((args.batches * args.cycles + world_size - 1) // world_size)
     out = pathlib.Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
     import torch
@@ -93,16 +106,64 @@ def main():
     candidate = hasattr(torch, '_torch_compat_install_context')
     assert candidate == (args.backend == 'jittor'), torch.__file__
     assert torch.cuda.is_available()
-    device_name = torch.cuda.get_device_name(0)
+    if world_size > 1:
+        torch.cuda.set_device(int(os.environ['LOCAL_RANK']))
+    device_name = torch.cuda.get_device_name(torch.cuda.current_device())
     if args.expected_device and device_name != args.expected_device:
         raise RuntimeError('Expected %s, selected %s' % (args.expected_device, device_name))
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     jt = None
+    ddp_diagnostics = []
     if candidate:
         import jittor as jt
         assert jt.flags.use_cuda == 1
         jt.flags.backend_fallback = 'error'
+        if args.ddp_diagnostics:
+            import inspect
+            import jittor.compat.torch.installers.tensor as owner
+            import jittor.compat.torch.installers.tensor.distributed as ddp_owner
+            original_reduce = owner._ddp_all_reduce_grads
+            original_group = ddp_owner._ddp_all_reduce_grouped
+            original_mpi = jt.Var.mpi_all_reduce
+            native_ops = jt.compile_extern.nccl_ops
+            original_many = native_ops.nccl_all_reduce_many
+
+            def diagnose_many(values, *a, **kw):
+                ddp_diagnostics.append(dict(kind='native-many', tensors=len(values), options=kw))
+                return original_many(values, *a, **kw)
+            native_ops.nccl_all_reduce_many = diagnose_many
+
+            def diagnose_reduce(leaves):
+                managed = [p for p in leaves if getattr(p, '_jittor_ddp_state', None) is not None]
+                ddp_diagnostics.append(dict(kind='backward', leaves=len(leaves), managed=len(managed),
+                                            sync_enabled=[bool(p._jittor_ddp_state.sync_enabled) for p in managed[:1]]))
+                return original_reduce(leaves)
+
+            def diagnose_group(pending):
+                ddp_diagnostics.append(dict(kind='group', tensors=len(pending),
+                                            bytes=sum(g.numel()*g.element_size() for _, g, _ in pending),
+                                            wait_available=callable(getattr(jt.compile_extern.nccl_ops, 'nccl_wait_after', None)),
+                                            bucket_bytes=getattr(pending[0][2], 'bucket_cap_bytes', None),
+                                            dtypes=sorted({str(g.dtype) for _, g, _ in pending})))
+                return original_group(pending)
+
+            def diagnose_mpi(value, op='mean'):
+                frame = inspect.currentframe().f_back
+                ddp_diagnostics.append(dict(kind='individual', caller=frame.f_code.co_filename,
+                                            function=frame.f_code.co_name, elements=value.numel()))
+                return original_mpi(value, op)
+
+            owner._ddp_all_reduce_grads = diagnose_reduce
+            ddp_owner._ddp_all_reduce_grouped = diagnose_group
+            jt.Var.mpi_all_reduce = diagnose_mpi
+    assembler = None
+    if args.backend == 'torch' and args.execution == 'compiled-step':
+        from triton.backends.nvidia.compiler import get_ptxas
+        major, minor = torch.cuda.get_device_capability(0)
+        tool = get_ptxas(major * 10 + minor)
+        assembler = dict(path=tool.path, version=tool.version)
+        print('Triton assembler: ' + json.dumps(assembler), flush=True)
     synchronize = torch.cuda.synchronize
     records = []
     memory_samples = []
@@ -113,18 +174,28 @@ def main():
     memory_handles = [pynvml.nvmlDeviceGetHandleByIndex(i) for i in range(pynvml.nvmlDeviceGetCount())]
 
     def sample_memory(step):
-        used, clocks = 0, {}
+        used, clocks, telemetry = 0, {}, {}
         for handle in memory_handles:
             owned = [entry for entry in pynvml.nvmlDeviceGetComputeRunningProcesses(handle)
                      if entry.pid == os.getpid()]
             if owned:
                 used += sum(entry.usedGpuMemory for entry in owned)
-                clocks[pynvml.nvmlDeviceGetUUID(handle)] = pynvml.nvmlDeviceGetClockInfo(handle, pynvml.NVML_CLOCK_SM)
+                uuid = pynvml.nvmlDeviceGetUUID(handle)
+                clocks[uuid] = pynvml.nvmlDeviceGetClockInfo(handle, pynvml.NVML_CLOCK_SM)
+                telemetry[uuid] = dict(temperature_c=pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU),
+                                       power_w=pynvml.nvmlDeviceGetPowerUsage(handle) / 1000,
+                                       memory_clock_mhz=pynvml.nvmlDeviceGetClockInfo(handle, pynvml.NVML_CLOCK_MEM))
         cpu = process.cpu_num()
         frequency = pathlib.Path('/sys/devices/system/cpu/cpu%d/cpufreq/scaling_cur_freq' % cpu)
         memory_samples.append(dict(step=step, process_bytes=used, cpu=cpu,
                                    cpu_frequency_khz=int(frequency.read_text()) if frequency.exists() else None,
-                                   gpu_sm_clocks_mhz=clocks))
+                                   gpu_sm_clocks_mhz=clocks, gpu_telemetry=telemetry,
+                                   allocator_allocated_bytes=int(torch.cuda.memory_allocated(torch.cuda.current_device())),
+                                   allocator_reserved_bytes=int(torch.cuda.memory_reserved(torch.cuda.current_device())),
+                                   allocator_peak_bytes=int(torch.cuda.max_memory_allocated(torch.cuda.current_device())),
+                                   jittor_pools=None if jt is None else list(jt.core.device_pool_stats(torch.cuda.current_device())),
+                                   jittor_live_vars=None if jt is None else int(jt.introspection.counters.live_vars),
+                                   jittor_live_ops=None if jt is None else int(jt.introspection.counters.live_ops)))
     active = {}
     models = []
     original_load = AutoModelForSequenceClassification.from_pretrained
@@ -175,10 +246,24 @@ def main():
         def __iter__(self):
             iterator = iter(self.loader)
             for _ in range(len(self.loader)):
+                if len(records) == args.profile_step:
+                    if jt is not None:
+                        prof = jt.profile(memory=False, python=True)
+                        prof.__enter__()
+                        active['_profile'] = prof
+                    else:
+                        prof = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
+                                                                  torch.profiler.ProfilerActivity.CUDA])
+                        prof.__enter__()
+                        active['_torch_profile'] = prof
+                    cpu = cProfile.Profile()
+                    cpu.enable()
+                    active['_cpu_profile'] = cpu
                 synchronize()
                 start = time.perf_counter()
                 batch = next(iterator)
-                synchronize()
+                if args.phases:
+                    synchronize()
                 active.update(start=start, data=time.perf_counter()-start,
                               shape=list(batch['input_ids'].shape), step=len(records))
                 assert all(value.device.type == 'cuda' for value in batch.values())
@@ -186,15 +271,39 @@ def main():
                     active['batch_sha256'] = hashlib.sha256(b''.join(
                         key.encode() + batch[key].detach().cpu().numpy().tobytes()
                         for key in sorted(batch))).hexdigest()
-                if len(records) == args.profile_step:
-                    if jt is not None:
-                        prof = jt.profile(memory=False, python=True)
-                        prof.__enter__()
-                        active['_profile'] = prof
-                    cpu = cProfile.Profile()
-                    cpu.enable()
-                    active['_cpu_profile'] = cpu
                 yield batch
+
+    def finish_record(loss=None, learning_rate=None):
+        start = time.perf_counter()
+        synchronize()
+        active['drain'] = time.perf_counter() - start
+        active['total'] = time.perf_counter() - active.pop('start')
+        cpu = active.pop('_cpu_profile', None)
+        if cpu is not None:
+            cpu.disable()
+            cpu.dump_stats(str(out / 'host.prof'))
+        prof = active.pop('_profile', None)
+        if prof is not None:
+            prof.__exit__(None, None, None)
+            (out / 'profile.txt').write_text(prof.summary(row_limit=30))
+            prof.export_chrome_trace(str(out / 'trace.json'))
+        torch_prof = active.pop('_torch_profile', None)
+        if torch_prof is not None:
+            torch_prof.__exit__(None, None, None)
+            torch_prof.export_chrome_trace(str(out / 'trace.json'))
+            (out / 'profile.txt').write_text(torch_prof.key_averages().table(sort_by='self_device_time_total', row_limit=30))
+        if loss is None:
+            loss = active.pop('_loss')
+        active['loss'] = float(loss.item())
+        if learning_rate is not None:
+            active['learning_rate_after_scheduler'] = float(learning_rate)
+        if not np.isfinite(active['loss']):
+            raise RuntimeError('Nonfinite training loss at step %d' % len(records))
+        records.append(dict(active))
+        if len(records) == 1 or len(records) % args.window_steps == 0 or len(records) == requested_steps:
+            sample_memory(len(records) - 1)
+        print(json.dumps(records[-1]), flush=True)
+        active.clear()
 
     original_prepare = Accelerator.prepare
 
@@ -202,6 +311,8 @@ def main():
         model, optimizer, train, evaluation, scheduler = original_prepare(
             accelerator, model, optimizer, train, evaluation, scheduler)
         assert all(p.device.type == 'cuda' for p in model.parameters())
+        if args.execution != 'official-eager':
+            return model, optimizer, MeasuredLoader(train), evaluation, scheduler
         model.forward = timed('forward', model.forward)
         accelerator.backward = timed('backward', accelerator.backward)
         original_step = optimizer.step
@@ -222,27 +333,7 @@ def main():
             start = time.perf_counter()
             result = original_zero(*a, **kw)
             active['zero_grad'] = time.perf_counter() - start
-            start = time.perf_counter()
-            synchronize()
-            active['drain'] = time.perf_counter() - start
-            active['total'] = time.perf_counter() - active.pop('start')
-            cpu = active.pop('_cpu_profile', None)
-            if cpu is not None:
-                cpu.disable()
-                cpu.dump_stats(str(out / 'host.prof'))
-            prof = active.pop('_profile', None)
-            if prof is not None:
-                prof.__exit__(None, None, None)
-                (out / 'profile.txt').write_text(prof.summary(row_limit=30))
-                prof.export_chrome_trace(str(out / 'trace.json'))
-            active['loss'] = float(active.pop('_loss').item())
-            if not np.isfinite(active['loss']):
-                raise RuntimeError('Nonfinite training loss at step %d' % len(records))
-            records.append(dict(active))
-            if len(records) == 1 or len(records) % args.window_steps == 0 or len(records) == requested_steps:
-                sample_memory(len(records) - 1)
-            print(json.dumps(records[-1]), flush=True)
-            active.clear()
+            finish_record()
             return result
         optimizer.zero_grad = zero_grad
         return model, optimizer, MeasuredLoader(train), evaluation, scheduler
@@ -264,9 +355,15 @@ def main():
     training.__globals__['get_dataloaders'] = dataloaders
     start = time.perf_counter()
     completed = False
+    captures = []
     try:
-        training({'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16},
-                 argparse.Namespace(cpu=False, mixed_precision='no'))
+        config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16}
+        runtime_args = argparse.Namespace(cpu=False, mixed_precision='no', tensor_learning_rate=args.tensor_learning_rate)
+        if args.execution == 'official-eager':
+            training(config_training, runtime_args)
+        else:
+            from nlp_step_loop import train_steps
+            captures = train_steps(namespace, config_training, runtime_args, args.execution, args.parity, finish_record, out)
         assert len(records) == requested_steps
         if jt is not None:
             assert jt.core.backend_fallback_count() == 0
@@ -274,11 +371,19 @@ def main():
     finally:
         summary = summarize_steps(records, warmup_steps, args.profile_step, args.window_steps)
         core = None
+        tool_source = pathlib.Path(__file__).resolve().parent
         if jt is not None:
             source = pathlib.Path(jt.__file__).resolve().parents[2]
             core = dict(commit=subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip(),
                         diff_sha256=hashlib.sha256(subprocess.check_output(['git', '-C', str(source), 'diff', 'HEAD'])).hexdigest())
         record = dict(backend=args.backend, torch_file=torch.__file__,
+                      ddp_diagnostics=ddp_diagnostics,
+                      rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=16,
+                      global_batch_size=16*world_size,
+                      execution=args.execution, tensor_learning_rate=args.tensor_learning_rate, captures=captures,
+                      steady_mean_ms=(1000 * statistics.mean(r['total'] for r in records
+                                      if r['step'] >= warmup_steps and r['step'] != args.profile_step)
+                                      if summary['measured_steps'] else None),
                       completed=completed, requested_steps=requested_steps,
                       visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
                       core=core, profile_step=args.profile_step, warmup_epochs=args.warmup_epochs,
@@ -296,10 +401,15 @@ def main():
                       torch_version=torch.__version__,
                       upstream_commit=config['commit'],
                       script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
+                      measurement_sha256={name: hashlib.sha256((tool_source / name).read_bytes()).hexdigest()
+                                          for name in ('bench_nlp.py', 'nlp_step_loop.py')},
                       jittor_file=None if jt is None else jt.__file__,
                       fallback=None if jt is None else int(jt.core.backend_fallback_count()),
                       device=device_name, phases=args.phases,
-                      cuda_version=torch.version.cuda,
+                      cuda_version=torch.version.cuda, triton_assembler=assembler,
+                      torch_sdp_backends=(None if candidate else {
+                          name: bool(getattr(torch.backends.cuda, name + '_sdp_enabled')())
+                          for name in ('flash', 'mem_efficient', 'math', 'cudnn')}),
                       cuda_libraries=sorted({line.split()[-1] for line in pathlib.Path('/proc/self/maps').read_text().splitlines()
                                              if '/' in line and any(name in line for name in
                                                  ('libcudart.', 'libcublas.', 'libcublasLt.', 'libcudnn', 'libnvrtc.', 'libcupti.'))}),
