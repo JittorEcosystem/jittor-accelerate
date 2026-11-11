@@ -34,7 +34,7 @@ def main():
     import timm
     from accelerate import Accelerator
     from accelerate.utils import set_seed
-    from model_profile import disable_stochastic_layers, use_math_attention_reference
+    from model_profile import disable_stochastic_layers, install_compiled_features, use_math_attention_reference
 
     out = Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -84,16 +84,9 @@ def main():
     before = frozen_hash()
     optimizer = torch.optim.Adam(model.parameters(), lr=.03/25)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=.03, epochs=3, steps_per_epoch=46)
-    features, runners = model.forward_features, {}
+    runners = {}
     if args.execution == 'compiled-features':
-        def compiled_features(inputs):
-            key = tuple(inputs.shape)
-            if key not in runners:
-                runners[key] = torch.compile(features, mode='reduce-overhead', dynamic=False)
-            torch.compiler.cudagraph_mark_step_begin()
-            with torch.no_grad():
-                return runners[key](inputs)
-        model.forward_features = compiled_features
+        runners = install_compiled_features(model, torch)
     dtype = next(model.get_classifier().parameters()).dtype
     mean = torch.tensor(model.default_cfg['mean'], device=accelerator.device, dtype=dtype)[None, :, None, None]
     std = torch.tensor(model.default_cfg['std'], device=accelerator.device, dtype=dtype)[None, :, None, None]

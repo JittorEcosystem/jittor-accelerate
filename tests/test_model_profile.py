@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from model_profile import disable_stochastic_layers, install_tokenizer_selection, numerical_model_options
+from model_profile import (disable_stochastic_layers, install_compiled_features,
+                           install_tokenizer_selection, numerical_model_options)
 
 
 @pytest.mark.parametrize('family', ['gpt2', 't5'])
@@ -87,3 +88,43 @@ def test_model_without_padding_or_eos_is_rejected_before_training():
     install_tokenizer_selection(AutoTokenizer, 'missing-padding')
     with pytest.raises(ValueError, match='neither padding nor EOS'):
         AutoTokenizer.from_pretrained('bert-base-cased')
+
+
+def test_vit_feature_wrapper_forwards_mask_and_keeps_head_trainable():
+    torch = pytest.importorskip('torch')
+    if not str(getattr(torch._C, '__file__', '')).endswith(('.so', '.pyd', '.dylib')):
+        pytest.skip('independent native Torch is required for this model contract')
+    timm = pytest.importorskip('timm')
+    from types import SimpleNamespace
+
+    calls, compilations = [], []
+
+    def compile_method(method, **options):
+        compilations.append(options)
+
+        def run(*args, **kwargs):
+            calls.append(kwargs)
+            return method(*args, **kwargs)
+        return run
+
+    backend = SimpleNamespace(compile=compile_method, no_grad=torch.no_grad,
+                              compiler=SimpleNamespace(cudagraph_mark_step_begin=lambda: None))
+    model = timm.create_model('vit_tiny_patch16_224', pretrained=False, img_size=32, num_classes=3)
+    for parameter in model.parameters():
+        parameter.requires_grad_(False)
+    for parameter in model.get_classifier().parameters():
+        parameter.requires_grad_(True)
+    runners = install_compiled_features(model, backend)
+    inputs = torch.randn(2, 3, 32, 32)
+    model.train()
+    output = model(inputs, attn_mask=None)
+    assert output.shape == (2, 3) and output.requires_grad
+    output.sum().backward()
+    assert model.get_classifier().weight.grad is not None
+    assert all(p.grad is None for name, p in model.named_parameters() if not name.startswith('head.'))
+    model.eval()
+    assert model(inputs, attn_mask=None).shape == (2, 3)
+    model.train()
+    model(inputs, attn_mask=None)
+    assert len(compilations) == len(runners) == 2
+    assert all('attn_mask' in kwargs and kwargs['attn_mask'] is None for kwargs in calls)

@@ -152,6 +152,9 @@ same model. They retain 224×224 inputs, a frozen backbone, trainable
 `--initial-state` supplies the complete state, pretrained weights are not
 downloaded again. Loading is strict and normalization uses that model's mean/std.
 Buffer and classifier names need not match ResNet.
+The feature compiler forwards the original positional and keyword arguments,
+including ViT's `attn_mask`. Training and evaluation keep separate runners, while
+the classifier remains outside the no-gradient region.
 
 Numerical probes disable ordinary dropout, direct probability fields such as T5
 attention dropout, and timm DropPath, and select native math SDPA as the reference.

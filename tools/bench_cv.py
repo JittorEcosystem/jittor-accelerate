@@ -148,17 +148,8 @@ def main():
     std = torch.tensor(model.default_cfg['std'], device=device)[None, :, None, None]
     runners = {}
     if args.execution == 'compiled-features':
-        original_features = model.forward_features
-
-        def features(inputs):
-            key = (bool(model.training), tuple(inputs.shape), str(inputs.dtype))
-            if key not in runners:
-                runners[key] = torch.compile(original_features, mode='reduce-overhead', dynamic=False)
-            torch.compiler.cudagraph_mark_step_begin()
-            with torch.no_grad():
-                return runners[key](inputs)
-
-        model.forward_features = features
+        from model_profile import install_compiled_features
+        runners = install_compiled_features(model, torch)
     optimizer = torch.optim.Adam(model.parameters(), lr=.03 / 25)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=.03, epochs=args.epochs,
                                                    steps_per_epoch=len(train))
@@ -290,6 +281,7 @@ def main():
                                             if args.initial_state else None),
                       core=core, upstream_commit=config['commit'], script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                       measurement_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                      model_profile_sha256=hashlib.sha256(Path(__file__).with_name('model_profile.py').read_bytes()).hexdigest(),
                       torch_file=torch.__file__, torch_version=torch.__version__, cuda_version=torch.version.cuda,
                       triton_assembler=assembler, visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
                       cpu_affinity=sorted(os.sched_getaffinity(0)), resources=resources,

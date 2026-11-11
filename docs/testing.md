@@ -133,6 +133,8 @@ KV cache。两端必须使用同一 checkpoint、分词器、真实输入和初�
 模型入口，保持 224×224 输入、冻结主干、训练 `get_classifier()` 的参数及训练态
 buffer 更新。`--initial-state` 提供完整状态时不再额外下载预训练权重；状态严格加载，
 归一化仍使用该模型的 mean/std。不同模型的 buffer 与分类头名称不要求和 ResNet 相同。
+特征编译封装保留原方法的位置参数和关键字参数，包括 ViT 的 `attn_mask`；训练和评估
+分别缓存，不把分类头放进无梯度区域。
 
 数值探针关闭普通 dropout、T5 等模型直接使用的概率值和 timm DropPath，原生参考选择
 math SDPA；正常测速保留模型的训练配置与默认注意力后端。先在实际设备比较 loss、全部相关梯度、更新参数与 buffer，再记录

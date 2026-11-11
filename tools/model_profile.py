@@ -50,6 +50,23 @@ def use_math_attention_reference(torch):
     torch.backends.cuda.enable_math_sdp(True)
 
 
+def install_compiled_features(model, torch):
+    """Compile frozen features while preserving each model's calling contract."""
+    original = model.forward_features
+    runners = {}
+
+    def features(inputs, *args, **kwargs):
+        key = (bool(model.training), tuple(inputs.shape), str(inputs.dtype))
+        if key not in runners:
+            runners[key] = torch.compile(original, mode='reduce-overhead', dynamic=False)
+        torch.compiler.cudagraph_mark_step_begin()
+        with torch.no_grad():
+            return runners[key](inputs, *args, **kwargs)
+
+    model.forward_features = features
+    return runners
+
+
 def install_tokenizer_selection(auto_tokenizer, model, revision=None):
     """Use the selected model's tokenizer inside the unmodified official loader.
 
