@@ -8,6 +8,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install pytest==7.4.4
+      - run: python -m pip install pytest==7.4.4 numpy==1.26.4 Pillow==11.3.0 safetensors==0.8.0
       - run: python -m pytest -q
       - run: python tools/support_matrix.py

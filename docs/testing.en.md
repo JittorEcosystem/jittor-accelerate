@@ -81,3 +81,128 @@ Current support states use executions matching the framework commit in `upstream
 The push/PR integration-contract workflow is a host check. The scheduled/manual CPU runtime workflow defines temporary paths in a step, where the runner context is available. Its numerical run requires the exact core revision in `upstream/lock.json` to be downloadable; while that integration revision is unpublished, reproduce it with the matching local wheel delivery. Host success does not mean that scheduled runtime provisioning or CPU/CUDA acceptance ran on GitHub.
 
 The [prior-framework evidence archive](../support/prior-framework-evidence.json) retains upstream main's additional Ascend records with their original core pins and results-file hash. They require a new run on the current pin before granting current-device acceptance.
+
+## NLP training-step benchmarks
+
+`tools/bench_nlp.py` defaults to `--execution official-eager`, running the pinned
+upstream NLP training function. `--execution step-eager` and
+`--execution compiled-step` use the equivalent training step in
+`tools/nlp_step_loop.py`: the same BERT model, real MRPC batches, AdamW and learning
+rate schedule. Compiled mode puts forward, backward, updates and gradient clearing
+in one callable, reused per input signature. Report these modes separately;
+compiled results do not establish unmodified official eager performance.
+
+Increase steps within each epoch with `--cycles`, exclude warmup with
+`--warmup-steps`, and report consecutive windows with `--window-steps`. Steady
+latency includes data preparation, device transfer, the training step, scheduler
+update and final synchronization. Raw records retain initial compilation costs.
+`--parity --initial-state PATH` disables ordinary and attention dropout and saves
+all gradients, parameters and input fingerprints for numerical comparison.
+Performance runs omit `--parity`. Compiled mode keeps observation and file IO
+outside the captured function.
+Only `--phases` adds a synchronization after data fetching; ordinary timing
+synchronizes at step boundaries and preserves overlap within the step. Learning
+rate observation happens after timing and records the post-scheduler value,
+avoiding an extra GPU clone solely for observation.
+
+NLP accepts `--num-workers` for CPU data workers (default 0). Test the same
+worker configurations on both backends and retain each fastest valid reference.
+Prefetch, IPC, transfer and per-epoch worker startup stay in the corresponding
+timing scope; less data waiting alone does not establish a faster full step.
+Exclude `--profile-step` records from single-device and distributed steady
+latency and throughput, while preserving the raw per-step records.
+Equivalent step modes drain evaluation work and align ranks after each epoch.
+Evaluation and rank-wait times are recorded separately and remain in process
+wall time; the next training step is timed after this boundary.
+`drop_last=True` discards a tail that cannot form a complete global batch;
+per-rank epoch steps use the actual sharded floor, including odd batch counts
+in short two-device runs. Equivalent step modes accept `--ddp-bucket-cap-mb`
+for communication-bucket comparisons. Record it and test the same configuration
+on native Torch; this option does not change the pinned official source.
+
+At each window boundary, outside timing, sample process GPU memory, allocator
+allocated and reserved bytes, GPU temperature, power and clocks. Jittor also
+records pool statistics and live variable/operator counts. Compare matching
+shapes and statistics across early and late windows to distinguish memory
+growth, retained caches and hardware clock changes. Process memory includes
+runtime and device-graph overhead; compare it with the same measure on the
+other framework rather than with tensor allocations alone.
+
+The native Torch compiled reference can use `--tensor-learning-rate`, allowing the
+scheduler to update a CUDA scalar without recompiling for each Python float LR.
+Results record this option separately. CUDA 12.8 comparisons must set both
+`TRITON_PTXAS_PATH` and `TRITON_PTXAS_BLACKWELL_PATH` and inspect Triton's selected
+assembler; `torch.version.cuda` alone does not identify the compilation tools.
+
+## CV and two-GPU training-step benchmarks
+
+`tools/bench_cv.py` retains the pinned example's PetsDataset, real JPEGs,
+split, 224×224 transforms, pretrained ResNet50d, frozen backbone, trainable
+classifier and Adam / OneCycleLR. This is an equivalent loop, not the unchanged
+official script. `--execution eager` uses ordinary calls; `compiled-features`
+compiles only frozen `forward_features`. The classifier and training updates
+still run normally; training BatchNorm keeps updating statistics and counters.
+
+`--cycles` repeats complete shuffled passes inside each epoch, decoding and
+transforming images again. `--warmup-steps` excludes warmup; raw records retain
+initial compilation. Timings include iterator creation, fetching, transfer,
+training, optimizer, scheduler and synchronization. Evaluation is separate.
+Match worker counts and CPU budgets per rank; change `--num-workers` for both
+implementations. Rank `wall_seconds` covers training and evaluation; the
+launcher's field covers entire subprocess lifetimes.
+Use `--persistent-workers` on both sides to reuse training workers; evaluation
+keeps separate iterators. Epoch transitions remain in the raw timings. Report
+whether workers are reused so restart stalls are visible separately from GPU work.
+
+For a cross-framework fairness audit, use `--shared-input-pipeline --initial-state PATH`.
+The common PIL / NumPy path selects crops by pass and sample index, with
+log-uniform aspect ratios, identical interpolation, pixel scaling and sample
+order. Every visit still decodes the JPEG. Results record hashes of the input
+plan, implementation and initial state. Framework transforms use independent
+implementations; matching argument names do not establish equal pixels or
+distributions. Compare `compiled-features` on both sides and retain valid native
+Torch eager results, distinguishing matched modes from faster configurations.
+Report warm step timing, whole training epochs including observation, cold
+compilation and evaluation separately. Alternate reruns for small differences;
+one run does not establish a universal winner.
+Step timing here is latency with synchronization at every step boundary, not
+throughput without per-step synchronization. Excluding cold compilation also
+does not establish first-run wall time or full unmodified official-script runtime.
+
+`tools/cv_parity.py` takes external shared safetensors weights and real cropped
+images / labels arrays. It saves every classifier gradient, updated parameter
+and BatchNorm buffer and verifies frozen parameters remain unchanged. With two
+ranks, each rank selects different images and compares against the independent
+Torch run's same rank. `tools/compare_cv.py` uses general FP32 L2 budgets,
+`atol=1e-5, rtol=1e-4`, with exact integer counters. Stricter runs and their
+failures can be retained separately. Snapshot and timing runs are separate.
+Native Torch `--fp64-reference` diagnoses near-zero gradient rounding and
+optimizer amplification. It is excluded from FP32 timing comparisons, and the
+comparison tool rejects trajectories with different dtypes.
+
+`tools/bench_distributed.py` launches one or two real CUDA ranks with independent
+compilation caches, CPU affinities, rank metadata and an external timeout.
+`--example nlp` / `cv` run their timing tools; `cv-parity` saves numerical
+trajectories. Supply MPI-free NCCL include / library paths explicitly.
+
+```bash
+python tools/bench_distributed.py --backend jittor --example cv --python "$CANDIDATE_PYTHON" \
+  --gpus "$GPU_UUIDS" --cpus "$RANK_CPU_AFFINITIES" --cache-roots "$RANK_CACHES" \
+  --output "$STATE/cv-two-ranks" -- --checkout "$UPSTREAM_CHECKOUT" \
+  --data-dir "$PETS_IMAGES" --execution compiled-features --cycles 32 \
+  --warmup-steps 736 --num-workers 8
+```
+
+Per-device batches stay at NLP 16 and CV 64, giving global batches of 32 and
+128 on two GPUs. Aggregate each step using the maximum of corresponding rank
+records, also reporting the slowest rank's mean. Global throughput is global
+batch divided by aggregate step time. Weak scaling efficiency is two-device
+throughput divided by twice single-device throughput. Match precision, execution
+mode and CPU budget per rank for the single-device reference. Record physical
+hardware, interconnect, compilation, tail timings and memory; heterogeneous
+pairs, different precisions and statistics are separate comparisons.
+
+NLP `--ddp-diagnostics` records actual synchronization calls, tensor counts,
+native group arguments and legacy call sites. Run diagnostics separately from
+final acceptance measurements. Keep JSON, raw logs and arrays outside Git;
+record execution conclusions and unresolved findings in GitHub issues / PRs.
