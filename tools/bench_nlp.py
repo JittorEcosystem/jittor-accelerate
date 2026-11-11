@@ -58,6 +58,9 @@ def main():
     parser.add_argument('--checkout', required=True)
     parser.add_argument('--backend', choices=('torch', 'jittor'), required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--model', default='bert-base-cased',
+                        help='Sequence-classification checkpoint or shared local model directory')
+    parser.add_argument('--model-revision', help='Immutable Hugging Face revision, when using a Hub ID')
     parser.add_argument('--batches', type=int, default=3)
     parser.add_argument('--epochs', type=int, default=6)
     parser.add_argument('--warmup-epochs', type=int, default=1)
@@ -111,9 +114,13 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     import torch
     from accelerate import Accelerator
-    from transformers import AutoModelForSequenceClassification
+    from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
     from safetensors.numpy import load_file, save_file
+    from model_profile import (disable_stochastic_layers, file_digest,
+                               install_tokenizer_selection, numerical_model_options,
+                               use_math_attention_reference)
     import example_runtime
+    tokenizer_observations = install_tokenizer_selection(AutoTokenizer, args.model, args.model_revision)
     if args.metric:
         import evaluate
         original_metric = evaluate.load
@@ -133,6 +140,8 @@ def main():
         raise RuntimeError('Expected %s, selected %s' % (args.expected_device, device_name))
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    if args.parity and not candidate:
+        use_math_attention_reference(torch)
     jt = None
     ddp_diagnostics = []
     if candidate:
@@ -234,20 +243,22 @@ def main():
     models = []
     original_load = AutoModelForSequenceClassification.from_pretrained
 
-    def load_model(*a, **kw):
+    def load_model(_official_name, *a, **kw):
+        config_options = {} if args.model_revision is None else dict(revision=args.model_revision)
+        selected_config = AutoConfig.from_pretrained(args.model, **config_options)
+        kw.update(config_options)
+        if tokenizer_observations:
+            kw['pad_token_id'] = tokenizer_observations[-1]['pad_token_id']
+        if args.model != 'bert-base-cased' and hasattr(selected_config, 'use_cache'):
+            kw['use_cache'] = False
         if args.parity:
-            # BERT SDPA keeps its own dropout_prob outside nn.Dropout. Set
-            # the config before construction so attention dropout is also off.
-            kw.update(attention_probs_dropout_prob=0.0, hidden_dropout_prob=0.0,
-                      classifier_dropout=0.0)
-        model = original_load(*a, **kw)
+            kw.update(numerical_model_options(selected_config))
+        model = original_load(args.model, *a, **kw)
         if args.initial_state:
             state = {k: torch.from_numpy(v) for k, v in load_file(args.initial_state).items()}
             model.load_state_dict(state, strict=True)
         if args.parity:
-            for module in model.modules():
-                if isinstance(module, torch.nn.Dropout):
-                    module.p = 0.0
+            disable_stochastic_layers(model, torch)
             if not args.initial_state:
                 save_file({k: np.ascontiguousarray(v.detach().cpu().numpy())
                            for k, v in model.state_dict().items()}, str(out / 'initial.safetensors'))
@@ -395,7 +406,8 @@ def main():
         config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16}
         runtime_args = argparse.Namespace(cpu=False, mixed_precision='no',
                                           tensor_learning_rate=args.tensor_learning_rate,
-                                          ddp_bucket_cap_mb=args.ddp_bucket_cap_mb)
+                                          ddp_bucket_cap_mb=args.ddp_bucket_cap_mb,
+                                          model=args.model)
         if args.execution == 'official-eager':
             training(config_training, runtime_args)
         else:
@@ -415,6 +427,9 @@ def main():
             core = dict(commit=subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip(),
                         diff_sha256=hashlib.sha256(subprocess.check_output(['git', '-C', str(source), 'diff', 'HEAD'])).hexdigest())
         record = dict(backend=args.backend, torch_file=torch.__file__,
+                      model=args.model, model_revision=args.model_revision,
+                      tokenizer=tokenizer_observations,
+                      initial_state_sha256=file_digest(args.initial_state),
                       ddp_diagnostics=ddp_diagnostics,
                       rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=16,
                       global_batch_size=16*world_size,
@@ -442,7 +457,7 @@ def main():
                       upstream_commit=config['commit'],
                       script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                       measurement_sha256={name: hashlib.sha256((tool_source / name).read_bytes()).hexdigest()
-                                          for name in ('bench_nlp.py', 'nlp_step_loop.py')},
+                                          for name in ('bench_nlp.py', 'nlp_step_loop.py', 'model_profile.py')},
                       jittor_file=None if jt is None else jt.__file__,
                       fallback=None if jt is None else int(jt.core.backend_fallback_count()),
                       device=device_name, phases=args.phases,

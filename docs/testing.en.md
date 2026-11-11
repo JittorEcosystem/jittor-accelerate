@@ -136,6 +136,32 @@ assembler; `torch.version.cuda` alone does not identify the compilation tools.
 
 ## CV and two-GPU training-step benchmarks
 
+### Additional model architectures
+
+`bench_nlp.py --model CHECKPOINT` selects both the sequence classifier and the
+tokenizer used by the official data loader. `--model-revision SHA` pins a Hub
+commit; an immutable local model directory is also accepted. Decoder classifiers
+without padding reuse EOS without adding a vocabulary entry, and training models
+disable unused KV caches. Both frameworks must share the checkpoint, tokenizer,
+real inputs and initial classifier state; equal random seeds alone do not prove
+equal weights. Records include the model, tokenizer input fields and initial-state digest.
+
+`bench_cv.py --model TIMM_MODEL` and `cv_parity.py --model TIMM_MODEL` select the
+same model. They retain 224×224 inputs, a frozen backbone, trainable
+`get_classifier()` parameters and training-mode buffer updates. When
+`--initial-state` supplies the complete state, pretrained weights are not
+downloaded again. Loading is strict and normalization uses that model's mean/std.
+Buffer and classifier names need not match ResNet.
+
+Numerical probes disable ordinary dropout, direct probability fields such as T5
+attention dropout, and timm DropPath, and select native math SDPA as the reference.
+Timing retains the model's training configuration and default attention backends.
+Compare losses, all relevant gradients, updated parameters and
+buffers on the actual device before reporting warm performance. Preserve
+unsupported cases, compiler refusals and numerical failures separately; another
+model's pass is not evidence for them. Model variants are adapted local
+benchmarks, not modifications or broader acceptance of the pinned official example.
+
 `tools/bench_cv.py` retains the pinned example's PetsDataset, real JPEGs,
 split, 224×224 transforms, pretrained ResNet50d, frozen backbone, trainable
 classifier and Adam / OneCycleLR. This is an equivalent loop, not the unchanged

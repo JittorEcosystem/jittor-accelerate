@@ -40,6 +40,10 @@ def main():
     assert a['parity'] and b['parity']
     assert a['completed'] and b['completed']
     assert a['backend'] == 'torch' and b['backend'] == 'jittor'
+    for key, default in (('model', 'bert-base-cased'), ('model_revision', None),
+                         ('initial_state_sha256', None)):
+        if a.get(key, default) != b.get(key, default):
+            raise ValueError('Incompatible parity runs: ' + key)
     assert b['fallback'] == 0
     assert len(a['records']) == len(b['records']) > 0
     assert len(a['records']) == a['requested_steps'] == b['requested_steps']

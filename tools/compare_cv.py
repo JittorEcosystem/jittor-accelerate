@@ -41,6 +41,8 @@ def main():
     a, b = Path(args.reference), Path(args.candidate)
     x, y = [json.loads((path/'result.json').read_text()) for path in (a, b)]
     assert x['backend'] == 'torch' and y['backend'] == 'jittor'
+    if x.get('model', 'resnet50d') != y.get('model', 'resnet50d'):
+        raise ValueError('Incompatible parity runs: model')
     for key in ('rank', 'world_size', 'fixture_sha256', 'trainable', 'dtype'):
         if x.get(key, 'torch.float32' if key == 'dtype' else None) != y.get(key, 'torch.float32' if key == 'dtype' else None):
             raise ValueError('Incompatible parity runs: '+key)

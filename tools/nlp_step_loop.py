@@ -23,7 +23,8 @@ def train_steps(namespace, config, args, execution, parity, finish, out):
     accelerator = Accelerator(cpu=args.cpu, mixed_precision=args.mixed_precision, **options)
     set_seed(config['seed'])
     train, evaluation = namespace['training_function'].__globals__['get_dataloaders'](accelerator, config['batch_size'])
-    model = AutoModelForSequenceClassification.from_pretrained('bert-base-cased', return_dict=True).to(accelerator.device)
+    model = AutoModelForSequenceClassification.from_pretrained(
+        getattr(args, 'model', 'bert-base-cased'), return_dict=True).to(accelerator.device)
     optimizer_options = {}
     lr = config['lr']
     if args.tensor_learning_rate:

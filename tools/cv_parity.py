@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 
 import numpy as np
 from safetensors.numpy import load_file, save_file
@@ -23,6 +24,8 @@ def main():
     parser.add_argument('--images', required=True)
     parser.add_argument('--labels', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--model', default='resnet50d', help='Same timm model as the performance run')
+    parser.add_argument('--expected-device', help='Require this exact CUDA device name')
     parser.add_argument('--execution', choices=('eager', 'compiled-features'), default='eager')
     parser.add_argument('--steps', type=int, default=8)
     parser.add_argument('--fp64-reference', action='store_true', help='Native Torch numerical diagnosis only')
@@ -31,6 +34,7 @@ def main():
     import timm
     from accelerate import Accelerator
     from accelerate.utils import set_seed
+    from model_profile import disable_stochastic_layers, use_math_attention_reference
 
     out = Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -42,15 +46,21 @@ def main():
         parser.error('FP64 diagnosis requires native Torch eager')
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    if not candidate:
+        use_math_attention_reference(torch)
     accelerator = Accelerator(mixed_precision='no')
     assert accelerator.device.type == 'cuda'
+    hardware = torch.cuda.get_device_name(torch.cuda.current_device())
+    if args.expected_device and hardware != args.expected_device:
+        raise RuntimeError('Expected %s, got %s' % (args.expected_device, hardware))
     set_seed(42)
     if candidate:
         import jittor as jt
         jt.flags.backend_fallback = 'error'
         assert jt.flags.use_cuda
-    model = timm.create_model('resnet50d', pretrained=False, num_classes=37).to(accelerator.device)
+    model = timm.create_model(args.model, pretrained=False, num_classes=37).to(accelerator.device)
     model.load_state_dict({key: torch.from_numpy(value) for key, value in load_file(args.initial_state).items()}, strict=True)
+    disabled_stochasticity = disable_stochastic_layers(model, torch)
     if args.fp64_reference:
         model = model.double()
     for parameter in model.parameters():
@@ -84,10 +94,11 @@ def main():
             with torch.no_grad():
                 return runners[key](inputs)
         model.forward_features = compiled_features
-    dtype = model.get_classifier().weight.dtype
+    dtype = next(model.get_classifier().parameters()).dtype
     mean = torch.tensor(model.default_cfg['mean'], device=accelerator.device, dtype=dtype)[None, :, None, None]
     std = torch.tensor(model.default_cfg['std'], device=accelerator.device, dtype=dtype)[None, :, None, None]
     model, optimizer, scheduler = accelerator.prepare(model, optimizer, scheduler)
+    assert all(parameter.device.type == 'cuda' for parameter in model.parameters())
     images = np.load(args.images, mmap_mode='r')
     labels = np.load(args.labels, mmap_mode='r')
     assert images.shape[1:] == (64, 3, 224, 224) and labels.shape == images.shape[:2]
@@ -99,6 +110,7 @@ def main():
         if args.fp64_reference:
             x = x.double()
         y = torch.from_numpy(np.array(labels[index], copy=True)).to(accelerator.device)
+        assert x.device.type == y.device.type == 'cuda'
         loss = torch.nn.functional.cross_entropy(model((x-mean)/std), y)
         accelerator.backward(loss)
         save_file({name: snapshot(parameter.grad) for name, parameter in trainable}, str(out/f'grad-{step}.safetensors'))
@@ -113,8 +125,15 @@ def main():
                             learning_rate=float(optimizer.param_groups[0]['lr']),
                             betas=list(optimizer.param_groups[0]['betas'])))
     result = dict(backend=args.backend, execution=args.execution, completed=True, dtype=str(dtype),
+                  model=args.model, disabled_stochasticity=disabled_stochasticity,
+                  torch_file=torch.__file__, torch_version=torch.__version__, cuda_version=torch.version.cuda,
+                  core_commit=(subprocess.check_output(
+                      ['git', '-C', str(Path(jt.__file__).resolve().parents[2]), 'rev-parse', 'HEAD'],
+                      text=True).strip() if candidate else None),
+                  measurement_sha256={name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                                      for name in ('cv_parity.py', 'model_profile.py')},
                   rank=accelerator.process_index, world_size=accelerator.num_processes,
-                  device=torch.cuda.get_device_name(torch.cuda.current_device()), records=records,
+                  device=hardware, records=records,
                   frozen_unchanged=before == frozen_hash(), trainable=[key for key, _ in trainable],
                   fixture_sha256={key: hashlib.sha256(Path(getattr(args, key)).read_bytes()).hexdigest()
                                   for key in ('initial_state', 'images', 'labels')},

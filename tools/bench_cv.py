@@ -44,6 +44,7 @@ def main():
     parser.add_argument('--backend', required=True, choices=('jittor', 'torch'))
     parser.add_argument('--data-dir', required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--model', default='resnet50d', help='timm architecture or pinned hf-hub: model')
     parser.add_argument('--execution', choices=('eager', 'compiled-features'), default='eager')
     parser.add_argument('--epochs', type=int, default=3)
     parser.add_argument('--cycles', type=int, default=1)
@@ -134,7 +135,8 @@ def main():
     train = DataLoader(training, batch_sampler=batches,
                        num_workers=args.num_workers, persistent_workers=args.persistent_workers)
     evaluation = DataLoader(evaluation, batch_size=batch_size, num_workers=args.num_workers)
-    model = timm.create_model('resnet50d', pretrained=True, num_classes=len(labels)).to(device)
+    model = timm.create_model(args.model, pretrained=not bool(args.initial_state),
+                              num_classes=len(labels)).to(device)
     if args.initial_state:
         from safetensors.numpy import load_file
         model.load_state_dict({name: torch.from_numpy(value) for name, value in load_file(args.initial_state).items()}, strict=True)
@@ -274,6 +276,7 @@ def main():
             tool = get_ptxas(major * 10 + minor)
             assembler = dict(path=tool.path, version=tool.version)
         result = dict(backend=args.backend, completed=completed, execution=args.execution, device=hardware,
+                      model=args.model,
                       rank=accelerator.process_index, world_size=accelerator.num_processes,
                       local_batch_size=batch_size, global_batch_size=batch_size*accelerator.num_processes,
                       batches_per_epoch=len(train), cycles=args.cycles, epochs=epochs, warmup_steps=args.warmup_steps,

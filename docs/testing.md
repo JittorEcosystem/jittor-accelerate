@@ -121,6 +121,24 @@ Triton 实际选择的汇编器，不能仅凭 `torch.version.cuda` 判断编译
 
 ## CV 与两卡训练步测速
 
+### 扩展模型架构
+
+`bench_nlp.py --model CHECKPOINT` 同时替换序列分类模型和官方数据加载器中的
+分词器；`--model-revision SHA` 固定 Hub 提交，也可以传入已固定的本地模型目录。
+解码器分类器没有 padding token 时复用 EOS，不新增词表项；训练模型关闭不使用的
+KV cache。两端必须使用同一 checkpoint、分词器、真实输入和初始分类头，不能仅设置
+相同随机种子就认为权重相同。结果记录模型、分词器输入字段和共享初值摘要。
+
+`bench_cv.py --model TIMM_MODEL` 与 `cv_parity.py --model TIMM_MODEL` 使用相同
+模型入口，保持 224×224 输入、冻结主干、训练 `get_classifier()` 的参数及训练态
+buffer 更新。`--initial-state` 提供完整状态时不再额外下载预训练权重；状态严格加载，
+归一化仍使用该模型的 mean/std。不同模型的 buffer 与分类头名称不要求和 ResNet 相同。
+
+数值探针关闭普通 dropout、T5 等模型直接使用的概率值和 timm DropPath，原生参考选择
+math SDPA；正常测速保留模型的训练配置与默认注意力后端。先在实际设备比较 loss、全部相关梯度、更新参数与 buffer，再记录
+预热后的性能；不支持、编译拒绝与数值失败分别保留，不以其它模型的通过结果替代。
+模型变体属于本地适配测速，不改变锁定的官方示例，也不扩大官方支持表的验收范围。
+
 `tools/bench_cv.py` 使用固定官方示例的 PetsDataset、真实 JPEG、切分、224×224
 变换、预训练 ResNet50d、冻结主干、分类头训练以及 Adam / OneCycleLR。
 这是等价训练循环，不是未修改官方脚本的用时。`--execution eager` 保留普通调用；
