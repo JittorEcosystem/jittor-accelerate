@@ -135,6 +135,16 @@ rank CPU 预算；调整 `--num-workers` 时同时调整参考和候选。rank �
 用 `--persistent-workers` 在两端复用训练 worker，评估仍使用独立迭代器。
 训练轮切换仍计入原始用时；报告是否开启复用，避免把重启 worker 的停顿当作 GPU 开销。
 
+跨框架公平性审计使用 `--shared-input-pipeline --initial-state PATH`。共享的
+PIL / NumPy 通路按 pass 和样本索引确定裁剪，使用对数均匀宽高比、同样的插值、
+像素缩放和抽样顺序；每次仍重新解码 JPEG。结果记录输入计划、实现及初值哈希。
+框架默认 transforms 使用各自实现，即便参数同名也不能据此认定像素或分布一致。
+同时比较两端 `compiled-features`，并保留原生 Torch eager 的有效结果，明确区分
+同模式对照与较快配置对照。预热后的 step 用时、包含观测的整轮训练用时、冷编译
+及评估分别报告；小幅差异需要交替复跑，不能从单次运行推导普遍胜负。
+这里的 step 指每步边界同步后的时延；它不等同于取消逐步同步后的流水吞吐。
+排除冷编译的数字也不能代表新机器首次运行或未修改官方脚本的完整总用时。
+
 `tools/cv_parity.py` 接收外部共享 safetensors 权重、真实裁剪 images / labels 数组，
 逐步保存全部分类头梯度、更新参数和 BatchNorm buffer，并验证冻结权重未变化。
 两卡每 rank 选择不同图片 batch，和独立 Torch 的同一 rank 对拍。

@@ -154,6 +154,21 @@ Use `--persistent-workers` on both sides to reuse training workers; evaluation
 keeps separate iterators. Epoch transitions remain in the raw timings. Report
 whether workers are reused so restart stalls are visible separately from GPU work.
 
+For a cross-framework fairness audit, use `--shared-input-pipeline --initial-state PATH`.
+The common PIL / NumPy path selects crops by pass and sample index, with
+log-uniform aspect ratios, identical interpolation, pixel scaling and sample
+order. Every visit still decodes the JPEG. Results record hashes of the input
+plan, implementation and initial state. Framework transforms use independent
+implementations; matching argument names do not establish equal pixels or
+distributions. Compare `compiled-features` on both sides and retain valid native
+Torch eager results, distinguishing matched modes from faster configurations.
+Report warm step timing, whole training epochs including observation, cold
+compilation and evaluation separately. Alternate reruns for small differences;
+one run does not establish a universal winner.
+Step timing here is latency with synchronization at every step boundary, not
+throughput without per-step synchronization. Excluding cold compilation also
+does not establish first-run wall time or full unmodified official-script runtime.
+
 `tools/cv_parity.py` takes external shared safetensors weights and real cropped
 images / labels arrays. It saves every classifier gradient, updated parameter
 and BatchNorm buffer and verifies frozen parameters remain unchanged. With two

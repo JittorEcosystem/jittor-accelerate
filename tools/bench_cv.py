@@ -2,10 +2,12 @@
 # Adapted from the pinned Accelerate CV example, licensed under Apache-2.0.
 """Step-equivalent, real-image benchmark of the pinned CV example.
 
-Keep the official split, transforms, frozen ResNet50d, training BatchNorm,
+Keep the official split, transform parameters, frozen ResNet50d, training BatchNorm,
 Adam and OneCycleLR. Repeat complete shuffled passes inside each epoch for
 long measurements. Evaluation is separate; worker startup and input transfer
-are included in training timings. This is an adapted loop, not official eager.
+are included in training timings. --shared-input-pipeline additionally fixes
+sample keys and pixel preprocessing across framework implementations. This is
+an adapted loop, not official eager.
 """
 import argparse
 import faulthandler
@@ -52,6 +54,8 @@ def main():
                         help='Reuse training workers across epochs on both frameworks')
     parser.add_argument('--expected-device')
     parser.add_argument('--initial-state')
+    parser.add_argument('--shared-input-pipeline', action='store_true',
+                        help='Use identical PIL/NumPy crops and sample order on both frameworks')
     parser.add_argument('--phases', action='store_true', help='Synchronize stages for diagnosis only')
     args = parser.parse_args()
     faulthandler.enable()
@@ -95,6 +99,8 @@ def main():
         jt.flags.backend_fallback = 'error'
     set_seed(42)
     files = [str(Path(args.data_dir) / name) for name in os.listdir(args.data_dir) if name.endswith('.jpg')]
+    if args.shared_input_pipeline:
+        files.sort()
     labels = sorted({namespace['extract_label'](name) for name in files})
     label_to_id = {label: index for index, label in enumerate(labels)}
     permutation = np.random.permutation(len(files))
@@ -114,7 +120,18 @@ def main():
             return args.cycles * super().__len__()
 
     batch_size = 64
-    train = DataLoader(training, batch_sampler=RepeatedBatches(RandomSampler(training), batch_size, False),
+    input_plan = None
+    if args.shared_input_pipeline:
+        from cv_shared_input import SharedPets, SharedBatches, plan_hash
+        training = SharedPets([files[i] for i in permutation[:cut]],
+                              [label_to_id[namespace['extract_label'](files[i])] for i in permutation[:cut]])
+        evaluation = SharedPets([files[i] for i in permutation[cut:]],
+                                [label_to_id[namespace['extract_label'](files[i])] for i in permutation[cut:]], False)
+        batches = SharedBatches(len(training), batch_size, args.cycles)
+        input_plan = plan_hash(training, evaluation, args.cycles)
+    else:
+        batches = RepeatedBatches(RandomSampler(training), batch_size, False)
+    train = DataLoader(training, batch_sampler=batches,
                        num_workers=args.num_workers, persistent_workers=args.persistent_workers)
     evaluation = DataLoader(evaluation, batch_size=batch_size, num_workers=args.num_workers)
     model = timm.create_model('resnet50d', pretrained=True, num_classes=len(labels)).to(device)
@@ -151,17 +168,22 @@ def main():
 
     def sample_resource(step):
         import psutil
-        used, telemetry = 0, {}
+        used, telemetry, other_processes = 0, {}, {}
         for index in range(pynvml.nvmlDeviceGetCount()):
             handle = pynvml.nvmlDeviceGetHandleByIndex(index)
-            own = [p for p in pynvml.nvmlDeviceGetComputeRunningProcesses(handle) if p.pid == os.getpid()]
+            processes = pynvml.nvmlDeviceGetComputeRunningProcesses(handle)
+            own = [p for p in processes if p.pid == os.getpid()]
             if own:
                 used += sum(p.usedGpuMemory for p in own)
-                telemetry[pynvml.nvmlDeviceGetUUID(handle)] = dict(
+                uuid = pynvml.nvmlDeviceGetUUID(handle)
+                telemetry[uuid] = dict(
                     sm_clock_mhz=pynvml.nvmlDeviceGetClockInfo(handle, pynvml.NVML_CLOCK_SM),
                     temperature_c=pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU),
                     power_w=pynvml.nvmlDeviceGetPowerUsage(handle) / 1000)
+                other_processes[uuid] = [dict(pid=p.pid, gpu_bytes=p.usedGpuMemory)
+                                         for p in processes if p.pid != os.getpid()]
         resources.append(dict(step=step, process_gpu_bytes=used, gpu=telemetry,
+                              other_gpu_processes=other_processes,
                               rss=psutil.Process().memory_info().rss,
                               allocator_reserved_bytes=torch.cuda.memory_reserved(),
                               live_vars=None if jt is None else int(jt.introspection.counters.live_vars)))
@@ -228,7 +250,11 @@ def main():
                     correct += int((predictions == references).long().sum().item())
                     count += int(references.shape[0])
             synchronize()
-            epoch_record.update(eval_seconds=time.perf_counter()-eval_start, accuracy=correct/count, eval_samples=count)
+            wait_start = time.perf_counter()
+            if accelerator.num_processes > 1:
+                accelerator.wait_for_everyone()
+            epoch_record.update(eval_seconds=wait_start-eval_start, accuracy=correct/count, eval_samples=count)
+            epoch_record['eval_rank_wait_seconds'] = time.perf_counter()-wait_start
             epochs.append(epoch_record)
         if jt is not None:
             assert jt.core.backend_fallback_count() == 0
@@ -253,6 +279,12 @@ def main():
                       batches_per_epoch=len(train), cycles=args.cycles, epochs=epochs, warmup_steps=args.warmup_steps,
                       phases=args.phases, num_workers=args.num_workers,
                       persistent_workers=args.persistent_workers, records=records, captures=captures,
+                      input_pipeline='shared-pil-numpy' if args.shared_input_pipeline else 'framework-transforms',
+                      input_plan_sha256=input_plan,
+                      input_pipeline_sha256=(hashlib.sha256(Path(__file__).with_name('cv_shared_input.py').read_bytes()).hexdigest()
+                                             if args.shared_input_pipeline else None),
+                      initial_state_sha256=(hashlib.sha256(Path(args.initial_state).read_bytes()).hexdigest()
+                                            if args.initial_state else None),
                       core=core, upstream_commit=config['commit'], script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                       measurement_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                       torch_file=torch.__file__, torch_version=torch.__version__, cuda_version=torch.version.cuda,
