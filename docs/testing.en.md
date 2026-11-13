@@ -172,6 +172,19 @@ official script. `--execution eager` uses ordinary calls; `compiled-features`
 compiles only frozen `forward_features`. The classifier and training updates
 still run normally; training BatchNorm keeps updating statistics and counters.
 
+Both stacks explicitly set `cudnn.benchmark=False` for reproducible convolution
+algorithm selection. FP32 and disabled TF32 apply to numerical probes and timings.
+
+`compiled-step` compiles forward, backward, Adam updates and gradient clearing
+together. Fetch/transfer and the original OneCycleLR schedule remain outside
+the callable and inside measured step time. Both stacks can use this mode.
+Native Torch keeps scheduled LR/betas in stable CUDA scalar holders to avoid
+recompiling each schedule value; model and gradient dtype remain FP32. Numerical
+probes return copies of pre-update gradients and check updated parameters and
+every buffer. Retain valid native eager, feature-compiled and whole-step results
+and use the faster reference. Whole-step mode rejects `--phases`; stage barriers
+are diagnostic instrumentation for the other execution modes.
+
 `--cycles` repeats complete shuffled passes inside each epoch, decoding and
 transforming images again. `--warmup-steps` excludes warmup; raw records retain
 initial compilation. Timings include iterator creation, fetching, transfer,

@@ -45,7 +45,7 @@ def main():
     parser.add_argument('--data-dir', required=True)
     parser.add_argument('--output', required=True)
     parser.add_argument('--model', default='resnet50d', help='timm architecture or pinned hf-hub: model')
-    parser.add_argument('--execution', choices=('eager', 'compiled-features'), default='eager')
+    parser.add_argument('--execution', choices=('eager', 'compiled-features', 'compiled-step'), default='eager')
     parser.add_argument('--epochs', type=int, default=3)
     parser.add_argument('--cycles', type=int, default=1)
     parser.add_argument('--warmup-steps', type=int, default=10)
@@ -68,6 +68,8 @@ def main():
         parser.error('epochs/cycles/windows must be positive; workers/warmup nonnegative')
     if args.persistent_workers and not args.num_workers:
         parser.error('--persistent-workers requires --num-workers > 0')
+    if args.execution == 'compiled-step' and args.phases:
+        parser.error('--phases requires eager or compiled-features')
     out = Path(args.output).resolve()
     out.mkdir(parents=True, exist_ok=False)
 
@@ -87,6 +89,7 @@ def main():
     assert candidate == (args.backend == 'jittor'), torch.__file__
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cudnn.benchmark = False
     accelerator = Accelerator(mixed_precision='no')
     device = accelerator.device
     assert device.type == 'cuda' and torch.cuda.is_available()
@@ -154,6 +157,11 @@ def main():
     scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=.03, epochs=args.epochs,
                                                    steps_per_epoch=len(train))
     model, optimizer, train, evaluation, scheduler = accelerator.prepare(model, optimizer, train, evaluation, scheduler)
+    schedule_handles = ()
+    if args.execution == 'compiled-step':
+        from cv_training_step import native_schedule_tensors, training_step
+        schedule_handles = native_schedule_tensors(optimizer, torch, device)
+        whole_step = training_step(model, optimizer, accelerator, torch)
     assert all(parameter.device.type == 'cuda' for parameter in model.parameters())
     synchronize = torch.cuda.synchronize
     records, epochs, resources = [], [], []
@@ -199,18 +207,28 @@ def main():
                     synchronize()
                 fetched = time.perf_counter()
                 inputs = (batch['image'] - mean) / std
-                outputs = model(inputs)
-                loss = torch.nn.functional.cross_entropy(outputs, batch['label'])
-                if args.phases:
-                    synchronize()
-                forwarded = time.perf_counter()
-                accelerator.backward(loss)
-                if args.phases:
-                    synchronize()
-                backwarded = time.perf_counter()
-                optimizer.step()
-                scheduler.step()
-                optimizer.zero_grad()
+                if args.execution == 'compiled-step':
+                    signature = ('step', tuple(inputs.shape), str(inputs.dtype))
+                    if signature not in runners:
+                        runners[signature] = torch.compile(whole_step, mode='reduce-overhead', dynamic=False)
+                    torch.compiler.cudagraph_mark_step_begin()
+                    loss, _ = runners[signature](inputs, batch['label'])
+                    forwarded = backwarded = time.perf_counter()
+                    from cv_training_step import advance_scheduler
+                    advance_scheduler(scheduler, schedule_handles)
+                else:
+                    outputs = model(inputs)
+                    loss = torch.nn.functional.cross_entropy(outputs, batch['label'])
+                    if args.phases:
+                        synchronize()
+                    forwarded = time.perf_counter()
+                    accelerator.backward(loss)
+                    if args.phases:
+                        synchronize()
+                    backwarded = time.perf_counter()
+                    optimizer.step()
+                    scheduler.step()
+                    optimizer.zero_grad()
                 synchronize()
                 end = time.perf_counter()
                 step = len(records)
@@ -254,14 +272,17 @@ def main():
         completed = True
     finally:
         captures = [dict(signature=str(key), stats=dict(runner.stats), refused=runner.refused,
-                         graph_refused=runner._graph_refused) for key, runner in runners.items() if hasattr(runner, 'stats')]
+                         graph_refused=runner._graph_refused,
+                         last_invalidated=getattr(runner, 'last_invalidated', None),
+                         graph_host_prefix=bool(getattr(runner, '_graph_has_host_prefix', False)))
+                    for key, runner in runners.items() if hasattr(runner, 'stats')]
         core = None
         if jt is not None:
             root = Path(jt.__file__).resolve().parents[2]
             core = dict(commit=subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip(),
                         diff_sha256=hashlib.sha256(subprocess.check_output(['git', '-C', str(root), 'diff', 'HEAD'])).hexdigest())
         assembler = None
-        if not candidate and args.execution == 'compiled-features':
+        if not candidate and args.execution.startswith('compiled'):
             from triton.backends.nvidia.compiler import get_ptxas
             major, minor = torch.cuda.get_device_capability(torch.cuda.current_device())
             tool = get_ptxas(major * 10 + minor)
@@ -282,6 +303,7 @@ def main():
                       core=core, upstream_commit=config['commit'], script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                       measurement_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                       model_profile_sha256=hashlib.sha256(Path(__file__).with_name('model_profile.py').read_bytes()).hexdigest(),
+                      training_step_sha256=hashlib.sha256(Path(__file__).with_name('cv_training_step.py').read_bytes()).hexdigest(),
                       torch_file=torch.__file__, torch_version=torch.__version__, cuda_version=torch.version.cuda,
                       triton_assembler=assembler, visible_devices=os.environ.get('CUDA_VISIBLE_DEVICES'),
                       cpu_affinity=sorted(os.sched_getaffinity(0)), resources=resources,

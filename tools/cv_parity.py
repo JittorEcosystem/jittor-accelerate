@@ -26,7 +26,7 @@ def main():
     parser.add_argument('--output', required=True)
     parser.add_argument('--model', default='resnet50d', help='Same timm model as the performance run')
     parser.add_argument('--expected-device', help='Require this exact CUDA device name')
-    parser.add_argument('--execution', choices=('eager', 'compiled-features'), default='eager')
+    parser.add_argument('--execution', choices=('eager', 'compiled-features', 'compiled-step'), default='eager')
     parser.add_argument('--steps', type=int, default=8)
     parser.add_argument('--fp64-reference', action='store_true', help='Native Torch numerical diagnosis only')
     args = parser.parse_args()
@@ -46,6 +46,7 @@ def main():
         parser.error('FP64 diagnosis requires native Torch eager')
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cudnn.benchmark = False
     if not candidate:
         use_math_attention_reference(torch)
     accelerator = Accelerator(mixed_precision='no')
@@ -91,6 +92,12 @@ def main():
     mean = torch.tensor(model.default_cfg['mean'], device=accelerator.device, dtype=dtype)[None, :, None, None]
     std = torch.tensor(model.default_cfg['std'], device=accelerator.device, dtype=dtype)[None, :, None, None]
     model, optimizer, scheduler = accelerator.prepare(model, optimizer, scheduler)
+    schedule_handles = ()
+    if args.execution == 'compiled-step':
+        from cv_training_step import native_schedule_tensors, training_step
+        schedule_handles = native_schedule_tensors(optimizer, torch, accelerator.device)
+        runners[('step',)] = torch.compile(training_step(model, optimizer, accelerator, torch, snapshot=True),
+                                          mode='reduce-overhead', dynamic=False)
     assert all(parameter.device.type == 'cuda' for parameter in model.parameters())
     images = np.load(args.images, mmap_mode='r')
     labels = np.load(args.labels, mmap_mode='r')
@@ -104,19 +111,27 @@ def main():
             x = x.double()
         y = torch.from_numpy(np.array(labels[index], copy=True)).to(accelerator.device)
         assert x.device.type == y.device.type == 'cuda'
-        loss = torch.nn.functional.cross_entropy(model((x-mean)/std), y)
-        accelerator.backward(loss)
-        save_file({name: snapshot(parameter.grad) for name, parameter in trainable}, str(out/f'grad-{step}.safetensors'))
-        optimizer.step()
-        scheduler.step()
-        optimizer.zero_grad()
+        if args.execution == 'compiled-step':
+            from cv_training_step import advance_scheduler
+            torch.compiler.cudagraph_mark_step_begin()
+            loss, gradients = runners[('step',)]((x-mean)/std, y)
+            save_file({name: snapshot(gradient) for (name, _), gradient in zip(trainable, gradients)},
+                      str(out/f'grad-{step}.safetensors'))
+            advance_scheduler(scheduler, schedule_handles)
+        else:
+            loss = torch.nn.functional.cross_entropy(model((x-mean)/std), y)
+            accelerator.backward(loss)
+            save_file({name: snapshot(parameter.grad) for name, parameter in trainable}, str(out/f'grad-{step}.safetensors'))
+            optimizer.step()
+            scheduler.step()
+            optimizer.zero_grad()
         torch.cuda.synchronize()
         state = {name: snapshot(parameter) for name, parameter in trainable}
         state.update({'buffer.'+key: snapshot(value) for key, value in accelerator.unwrap_model(model).named_buffers()})
         save_file(state, str(out/f'state-{step}.safetensors'))
         records.append(dict(step=step, loss=float(loss.item()), batch_index=index,
                             learning_rate=float(optimizer.param_groups[0]['lr']),
-                            betas=list(optimizer.param_groups[0]['betas'])))
+                            betas=[float(value) for value in optimizer.param_groups[0]['betas']]))
     result = dict(backend=args.backend, execution=args.execution, completed=True, dtype=str(dtype),
                   model=args.model, disabled_stochasticity=disabled_stochasticity,
                   torch_file=torch.__file__, torch_version=torch.__version__, cuda_version=torch.version.cuda,
@@ -124,14 +139,16 @@ def main():
                       ['git', '-C', str(Path(jt.__file__).resolve().parents[2]), 'rev-parse', 'HEAD'],
                       text=True).strip() if candidate else None),
                   measurement_sha256={name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                                      for name in ('cv_parity.py', 'model_profile.py')},
+                                      for name in ('cv_parity.py', 'model_profile.py', 'cv_training_step.py')},
                   rank=accelerator.process_index, world_size=accelerator.num_processes,
                   device=hardware, records=records,
                   frozen_unchanged=before == frozen_hash(), trainable=[key for key, _ in trainable],
                   fixture_sha256={key: hashlib.sha256(Path(getattr(args, key)).read_bytes()).hexdigest()
                                   for key in ('initial_state', 'images', 'labels')},
                   capture=[dict(signature=str(key), stats=dict(runner.stats), refused=runner.refused,
-                                graph_refused=runner._graph_refused)
+                                graph_refused=runner._graph_refused,
+                                last_invalidated=getattr(runner, 'last_invalidated', None),
+                                graph_host_prefix=bool(getattr(runner, '_graph_has_host_prefix', False)))
                            for key, runner in runners.items() if hasattr(runner, 'stats')],
                   fallback=int(jt.core.backend_fallback_count()) if candidate else None)
     assert result['frozen_unchanged']
