@@ -9,6 +9,20 @@ example; bench_nlp records the selected execution mode in every result.
 import time
 
 
+def training_step(model, optimizer, accelerator, parameters, parity):
+    """Return forward snapshots before the optimizer can change their inputs."""
+    def step(**batch):
+        outputs = model(**batch)
+        loss = outputs.loss / 1  # Official example's accumulation factor.
+        accelerator.backward(loss)
+        gradients = tuple(p.grad.detach().clone() for p in parameters) if parity else ()
+        logits = outputs.logits.detach().clone() if parity else ()
+        optimizer.step()
+        optimizer.zero_grad()
+        return loss.detach(), gradients, logits
+    return step
+
+
 def train_steps(namespace, config, args, execution, parity, finish, out):
     import torch
     import numpy as np
@@ -37,13 +51,8 @@ def train_steps(namespace, config, args, execution, parity, finish, out):
     named_parameters = tuple(model.named_parameters())
     runners = {}
 
-    def step(**batch):
-        loss = model(**batch).loss / 1  # Official example's accumulation factor.
-        accelerator.backward(loss)
-        gradients = tuple(p.grad.detach().clone() for _, p in named_parameters) if parity else ()
-        optimizer.step()
-        optimizer.zero_grad()
-        return loss.detach(), gradients
+    step = training_step(model, optimizer, accelerator,
+                         tuple(p for _, p in named_parameters), parity)
 
     step_number = 0
     epoch_times = []
@@ -58,10 +67,13 @@ def train_steps(namespace, config, args, execution, parity, finish, out):
                                       if execution == 'compiled-step' else step)
             if execution == 'compiled-step':
                 torch.compiler.cudagraph_mark_step_begin()
-            loss, gradients = runners[signature](**batch)
+            loss, gradients, logits = runners[signature](**batch)
             scheduler.step()
             finish(loss, optimizer.param_groups[0]['lr'])
             if parity:
+                save_file({'logits': np.ascontiguousarray(logits.detach().cpu().numpy()),
+                           'labels': np.ascontiguousarray(batch['labels'].detach().cpu().numpy())},
+                          str(out / ('logits-%d.safetensors' % step_number)))
                 save_file({key: np.ascontiguousarray(gradient.detach().cpu().numpy())
                            for (key, _), gradient in zip(named_parameters, gradients)},
                           str(out / ('grad-%d.safetensors' % step_number)))

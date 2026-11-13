@@ -280,6 +280,9 @@ def main():
             active[name] = active.get(name, 0.0) + time.perf_counter() - start
             if name == 'forward':
                 active['_loss'] = result.loss.detach()
+                if args.parity:
+                    active['_logits'] = result.logits.detach().clone()
+                    active['_labels'] = kw['labels'].detach()
             return result
         return call
 
@@ -339,6 +342,12 @@ def main():
             (out / 'profile.txt').write_text(torch_prof.key_averages().table(sort_by='self_device_time_total', row_limit=30))
         if loss is None:
             loss = active.pop('_loss')
+        if args.parity and '_logits' in active:
+            logits = active.pop('_logits')
+            labels = active.pop('_labels')
+            save_file({'logits': np.ascontiguousarray(logits.detach().cpu().numpy()),
+                       'labels': np.ascontiguousarray(labels.cpu().numpy())},
+                      str(out / ('logits-%d.safetensors' % len(records))))
         active['loss'] = float(loss.item())
         if learning_rate is not None:
             active['learning_rate_after_scheduler'] = float(learning_rate)
@@ -468,7 +477,8 @@ def main():
                       cuda_libraries=sorted({line.split()[-1] for line in pathlib.Path('/proc/self/maps').read_text().splitlines()
                                              if '/' in line and any(name in line for name in
                                                  ('libcudart.', 'libcublas.', 'libcublasLt.', 'libcudnn', 'libnvrtc.', 'libcupti.'))}),
-                      parity=args.parity, records=records,
+                      parity=args.parity, parity_snapshots=['gradients', 'parameters', 'logits', 'labels'] if args.parity else [],
+                      records=records,
                       wall_seconds=time.perf_counter()-start,
                       **summary)
         (out / 'result.json').write_text(json.dumps(record, indent=2)+'\n')

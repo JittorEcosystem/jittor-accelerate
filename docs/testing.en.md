@@ -100,6 +100,16 @@ update and final synchronization. Raw records retain initial compilation costs.
 all gradients, parameters and input fingerprints for numerical comparison.
 Performance runs omit `--parity`. Compiled mode keeps observation and file IO
 outside the captured function.
+Numerical runs also save pre-update `logits-N.safetensors` with classification
+logits and the actual labels. The training step returns independent logits and
+gradient snapshots so observation cannot recompute them after an optimizer write.
+These files support independent cross-entropy reconstruction, probability and
+prediction comparisons; ordinary timing does not create these snapshots.
+`compare_nlp.compare_files` additionally records the reference norm, error norm
+and relative L2 over every element without changing pointwise pass criteria.
+Accepting bounded FP32 differences requires a separate record of independent
+high-precision checks at identical states, multistep outputs/updates and validation
+metrics. Preserve the original failed strict comparison.
 Only `--phases` adds a synchronization after data fetching; ordinary timing
 synchronizes at step boundaries and preserves overlap within the step. Learning
 rate observation happens after timing and records the post-scheduler value,

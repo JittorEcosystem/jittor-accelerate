@@ -8,6 +8,7 @@ from safetensors.numpy import save_file
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from bench_nlp import select_indices, summarize_steps, steps_per_rank
 from compare_nlp import compare_files
+from nlp_step_loop import training_step
 
 
 def test_short_benchmark_covers_lengths_without_repeating_examples():
@@ -62,6 +63,74 @@ def test_parity_checks_every_tensor_and_rejects_nonfinite(tmp_path):
     result = compare_files(a, b, 1e-4, 1e-3)
     assert result['tensors'] == 2 and result['elements'] == 8
     assert [item['name'] for item in result['failed']] == ['bias']
+    assert result['relative_l2'] is None
     save_file({'weight': data['weight']}, str(b))
     with pytest.raises(ValueError, match='Tensor names differ'):
         compare_files(a, b, 1e-4, 1e-3)
+
+
+def test_error_norms_include_differences_that_pass_pointwise_tolerances(tmp_path):
+    a, b = tmp_path/'a.safetensors', tmp_path/'b.safetensors'
+    save_file({'x': np.array([3., 4.], dtype='float32'),
+               'y': np.array([0.], dtype='float32')}, str(a))
+    save_file({'x': np.array([3., 4.5], dtype='float32'),
+               'y': np.array([.5], dtype='float32')}, str(b))
+    result = compare_files(a, b, 1., 0.)
+    assert not result['failed']
+    assert result['reference_l2'] == pytest.approx(5.)
+    assert result['error_l2'] == pytest.approx(np.sqrt(.5))
+    assert result['relative_l2'] == pytest.approx(np.sqrt(.5)/5.)
+
+
+@pytest.mark.parametrize('device,compiled', [('cpu', False), ('cuda', False), ('cuda', True)])
+@pytest.mark.parametrize('parity', [False, True])
+def test_nlp_step_observes_forward_logits_and_preupdate_gradients(device, compiled, parity):
+    import copy
+    from types import SimpleNamespace
+    import torch
+    assert not hasattr(torch, '_torch_compat_install_context')
+    if device == 'cuda' and not torch.cuda.is_available():
+        pytest.skip('Independent native Torch CUDA is required')
+
+    class Classifier(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.linear = torch.nn.Linear(3, 2)
+
+        def forward(self, inputs, labels):
+            logits = self.linear(inputs)
+            return SimpleNamespace(logits=logits,
+                                   loss=torch.nn.functional.cross_entropy(logits, labels))
+
+    torch.manual_seed(73)
+    model = Classifier().to(device)
+    reference = copy.deepcopy(model)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=.03, capturable=compiled)
+    reference_optimizer = torch.optim.AdamW(reference.parameters(), lr=.03)
+    accelerator = SimpleNamespace(backward=lambda loss: loss.backward())
+    step = training_step(model, optimizer, accelerator, tuple(model.parameters()), parity)
+    if compiled:
+        step = torch.compile(step, mode='reduce-overhead', dynamic=False)
+    for _ in range(4):
+        inputs = torch.randn(5, 3, device=device)
+        labels = torch.tensor([0, 1, 0, 1, 0], device=device)
+        expected = reference(inputs, labels)
+        expected.loss.backward()
+        gradients = [p.grad.clone() for p in reference.parameters()]
+        reference_optimizer.step()
+        reference_optimizer.zero_grad()
+        if compiled:
+            torch.compiler.cudagraph_mark_step_begin()
+        loss, observed, logits = step(inputs=inputs, labels=labels)
+        torch.testing.assert_close(loss, expected.loss)
+        if parity:
+            torch.testing.assert_close(logits, expected.logits)
+            assert not logits.requires_grad
+            for a, b in zip(observed, gradients):
+                torch.testing.assert_close(a, b)
+            assert not torch.allclose(logits, model(inputs, labels).logits)
+        else:
+            assert observed == logits == ()
+        for a, b in zip(model.parameters(), reference.parameters()):
+            torch.testing.assert_close(a, b, atol=2e-6 if compiled else 0,
+                                       rtol=1e-5 if compiled else 0)
