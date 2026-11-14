@@ -101,17 +101,10 @@ all gradients, parameters and input fingerprints for numerical comparison.
 Performance runs omit `--parity`. Compiled mode keeps observation and file IO
 outside the captured function.
 Numerical runs also save pre-update `logits-N.safetensors` with classification
-logits and the actual labels. By default the training step returns independent logits and
+logits and the actual labels. The training step returns independent logits and
 gradient snapshots so observation cannot recompute them after an optimizer write.
 These files support independent cross-entropy reconstruction, probability and
 prediction comparisons; ordinary timing does not create these snapshots.
-Large numerical runs can add `--parity-shared-snapshots`: copy every gradient to
-preallocated buffers before the update, then save CPU copies before the next step.
-Input signatures share these buffers instead of retaining a full gradient copy
-in every captured graph. Observation reads the persistent buffers directly rather
-than returning the whole gradient tuple for replay to copy again. Buffer views are
-overwritten by the next call and must not be held across steps. This changes neither training precision,
-computation, updates nor pointwise tolerances; it is not a throughput option.
 `compare_nlp.compare_files` additionally records the reference norm, error norm
 and relative L2 over every element without changing pointwise pass criteria.
 Accepting bounded FP32 differences requires a separate record of independent
@@ -155,20 +148,6 @@ assembler; `torch.version.cuda` alone does not identify the compilation tools.
 
 ### Additional model architectures
 
-Large models can select the per-process batch explicitly with `--batch-size`:
-NLP defaults to 16 and CV to 64. Both frameworks and the corresponding numerical
-probe must use the same value; the second dimension of shared CV image fixtures
-must match it. Results record local and global batch sizes. Set warmup and window
-lengths from the actual steps per epoch, and compare step times at matching batch
-sizes. NLP trains all parameters; CV retains the official frozen-backbone protocol.
-`bench_cv.py --save-evaluation` saves complete logits, labels, trainable parameters
-and buffers for each evaluation epoch, allowing both runtimes to evaluate the same
-state. `--audit-training` is diagnostic: it records actual input hashes and LR/betas
-before and after every update; do not present audit runs as throughput measurements.
-Evaluation snapshots stay outside training-step timing and assess the task impact of FP32 parameter
-rounding differences. Preserve failed strict gradient and parameter checks;
-similar task outputs do not automatically turn them into passes.
-
 `bench_nlp.py --model CHECKPOINT` selects both the sequence classifier and the
 tokenizer used by the official data loader. `--model-revision SHA` pins a Hub
 commit; an immutable local model directory is also accepted. Decoder classifiers
@@ -186,26 +165,6 @@ Buffer and classifier names need not match ResNet.
 The feature compiler forwards the original positional and keyword arguments,
 including ViT's `attn_mask`. Training and evaluation keep separate runners, while
 the classifier remains outside the no-gradient region.
-
-Swin window attention defaults to ordinary matrix operations in timm. Set the
-public `TIMM_FUSED_ATTN=2` configuration on both frameworks to test the library's
-experimental SDPA path, checking numerical parity again before timing it.
-Records retain both the environment setting and each attention module's actual
-`fused_attn` value. Report configurations separately and use the fastest valid
-native mode among those tested; enabling it only for the candidate and comparing
-against a slower native configuration is not an accepted comparison.
-
-Enabling SDPA does not prove that FlashAttention ran. `bench_cv.py` and
-`cv_parity.py` accept `--mixed-precision bf16` to explicitly enable BF16 autocast
-while retaining FP32 parameters; report these results separately from default
-FP32 measurements. For FlashAttention parity, use `cv_parity.py
---mixed-precision bf16 --attention-reference flash`: native Torch allows only its
-Flash backend, and Jittor requires official sources configured through
-`JITTOR_FLASH_ATTN_JITTOR_SRC`, actual Flash hits, no implicit FP32 downcast and no
-other attention path. Serialize the first source compilation and retain the
-source commit, CUDA compiler and actual device identities. Verify the CUDA
-kernels executed by both frameworks before reporting throughput; switch values
-and successful imports are insufficient evidence.
 
 Numerical probes disable ordinary dropout, direct probability fields such as T5
 attention dropout, and timm DropPath, and select native math SDPA as the reference.

@@ -11,36 +11,6 @@ from compare_nlp import compare_files
 from nlp_step_loop import training_step
 
 
-def test_shared_snapshot_buffers_preserve_preupdate_values_across_shapes():
-    from types import SimpleNamespace
-    import torch
-    assert not hasattr(torch, '_torch_compat_install_context')
-
-    class AliasClassifier(torch.nn.Module):
-        def __init__(self):
-            super().__init__()
-            self.scores = torch.nn.Parameter(torch.tensor([1., 2.]))
-
-        def forward(self, inputs, labels):
-            return SimpleNamespace(loss=self.scores.square().sum() / 2,
-                                   logits=self.scores.expand(inputs.shape[0], -1))
-
-    model = AliasClassifier()
-    optimizer = torch.optim.SGD(model.parameters(), lr=.1)
-    buffers = (torch.zeros_like(model.scores),)
-    step = training_step(model, optimizer, SimpleNamespace(backward=lambda loss: loss.backward()),
-                         tuple(model.parameters()), True, snapshot_buffers=buffers)
-    for size in (2, 5, 2, 5):
-        before = model.scores.detach().clone()
-        loss, gradients, logits = step(inputs=torch.zeros(size, 1), labels=torch.zeros(size, dtype=torch.long))
-        torch.testing.assert_close(loss, before.square().sum() / 2)
-        assert gradients == ()
-        torch.testing.assert_close(buffers[0], before, atol=0, rtol=0)
-        torch.testing.assert_close(logits, before.expand(size, -1), atol=0, rtol=0)
-        assert buffers[0].data_ptr() != model.scores.data_ptr()
-        assert not buffers[0].requires_grad
-
-
 def test_short_benchmark_covers_lengths_without_repeating_examples():
     lengths = list(range(1, 301))
     selected = select_indices(lengths, 3, 16)

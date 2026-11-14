@@ -10,31 +10,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'tools'))
 from cv_training_step import advance_scheduler, native_schedule_tensors, training_step
 
 
-def test_logits_snapshot_preserves_an_output_alias_before_parameter_update():
-    from types import SimpleNamespace
-    import torch
-    assert not hasattr(torch, '_torch_compat_install_context')
-
-    class BiasOnly(torch.nn.Module):
-        def __init__(self):
-            super().__init__()
-            self.scores = torch.nn.Parameter(torch.tensor([.1, .2, .3]))
-
-        def forward(self, inputs):
-            return self.scores.expand(inputs.shape[0], -1)
-
-    model = BiasOnly()
-    optimizer = torch.optim.SGD(model.parameters(), lr=.2)
-    accelerator = SimpleNamespace(backward=lambda loss: loss.backward())
-    inputs = torch.zeros(2, 1)
-    expected = model(inputs).detach().clone()
-    step = training_step(model, optimizer, accelerator, torch, snapshot=True, return_logits=True)
-    _, gradients, logits = step(inputs, torch.tensor([0, 1]))
-    torch.testing.assert_close(logits, expected, atol=0, rtol=0)
-    assert not logits.requires_grad and len(gradients) == 1
-    assert not torch.equal(logits, model(inputs))
-
-
 def test_step_snapshots_preupdate_gradients_and_preserves_frozen_backbone():
     import torch
     assert not hasattr(torch, '_torch_compat_install_context')

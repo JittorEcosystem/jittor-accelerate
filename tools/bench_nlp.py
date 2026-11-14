@@ -62,8 +62,6 @@ def main():
                         help='Sequence-classification checkpoint or shared local model directory')
     parser.add_argument('--model-revision', help='Immutable Hugging Face revision, when using a Hub ID')
     parser.add_argument('--batches', type=int, default=3)
-    parser.add_argument('--batch-size', type=int, default=16,
-                        help='Per-rank batch size, identical on both frameworks')
     parser.add_argument('--epochs', type=int, default=6)
     parser.add_argument('--warmup-epochs', type=int, default=1)
     parser.add_argument('--cycles', type=int, default=1,
@@ -83,17 +81,13 @@ def main():
     parser.add_argument('--ddp-bucket-cap-mb', type=float,
                         help='Use the same public DDP bucket cap on the candidate and native reference')
     parser.add_argument('--parity', action='store_true')
-    parser.add_argument('--parity-shared-snapshots', action='store_true',
-                        help='Reuse gradient readout buffers across input shapes; parity only')
     parser.add_argument('--initial-state')
     parser.add_argument('--metric', help='Local official GLUE metric script, for offline execution')
     args = parser.parse_args()
-    if args.parity_shared_snapshots and not args.parity:
-        parser.error('--parity-shared-snapshots requires --parity')
     if int(os.environ.get('JT_BENCH_STACK_SECONDS', '0')):
         faulthandler.enable()
         faulthandler.dump_traceback_later(int(os.environ['JT_BENCH_STACK_SECONDS']), repeat=True)
-    if (min(args.batches, args.batch_size, args.epochs, args.cycles, args.window_steps) < 1
+    if (min(args.batches, args.epochs, args.cycles, args.window_steps) < 1
             or args.warmup_epochs < 0 or args.num_workers < 0):
         parser.error('batches, epochs, cycles and window steps must be positive; warmup epochs and workers must be nonnegative')
     if args.warmup_steps is not None and args.warmup_steps < 0:
@@ -418,11 +412,10 @@ def main():
     captures = []
     epoch_times = []
     try:
-        config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': args.batch_size}
+        config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16}
         runtime_args = argparse.Namespace(cpu=False, mixed_precision='no',
                                           tensor_learning_rate=args.tensor_learning_rate,
                                           ddp_bucket_cap_mb=args.ddp_bucket_cap_mb,
-                                          parity_shared_snapshots=args.parity_shared_snapshots,
                                           model=args.model)
         if args.execution == 'official-eager':
             training(config_training, runtime_args)
@@ -447,10 +440,9 @@ def main():
                       tokenizer=tokenizer_observations,
                       initial_state_sha256=file_digest(args.initial_state),
                       ddp_diagnostics=ddp_diagnostics,
-                      rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=args.batch_size,
-                      global_batch_size=args.batch_size*world_size,
+                      rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=16,
+                      global_batch_size=16*world_size,
                       execution=args.execution, tensor_learning_rate=args.tensor_learning_rate,
-                      parity_shared_snapshots=args.parity_shared_snapshots,
                       num_workers=args.num_workers, ddp_bucket_cap_mb=args.ddp_bucket_cap_mb,
                       steps_per_epoch=epoch_steps, captures=captures, epochs=epoch_times,
                       steady_mean_ms=(1000 * statistics.mean(r['total'] for r in records

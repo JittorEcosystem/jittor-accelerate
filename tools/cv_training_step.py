@@ -33,20 +33,16 @@ def advance_scheduler(scheduler, handles):
         group['lr'], group['betas'] = lr, betas
 
 
-def training_step(model, optimizer, accelerator, torch, snapshot=False, return_logits=False):
+def training_step(model, optimizer, accelerator, torch, snapshot=False):
     """Keep backward/update/zeroing inside the same callable on both stacks."""
     parameters = tuple(p for p in model.parameters() if p.requires_grad)
 
     def step(inputs, labels):
-        outputs = model(inputs)
-        loss = torch.nn.functional.cross_entropy(outputs, labels)
+        loss = torch.nn.functional.cross_entropy(model(inputs), labels)
         accelerator.backward(loss)
         gradients = tuple(p.grad.detach().clone() for p in parameters) if snapshot else ()
-        logits = outputs.detach().clone() if return_logits else ()
         optimizer.step()
         optimizer.zero_grad()
-        if return_logits:
-            return loss.detach(), gradients, logits
         return loss.detach(), gradients
 
     return step
