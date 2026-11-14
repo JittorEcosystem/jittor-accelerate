@@ -43,6 +43,9 @@ def main():
     assert x['backend'] == 'torch' and y['backend'] == 'jittor'
     if x.get('model', 'resnet50d') != y.get('model', 'resnet50d'):
         raise ValueError('Incompatible parity runs: model')
+    for key, default in (('mixed_precision', 'no'), ('attention_reference', 'math')):
+        if x.get(key, default) != y.get(key, default):
+            raise ValueError('Incompatible parity runs: '+key)
     for key in ('rank', 'world_size', 'fixture_sha256', 'trainable', 'dtype'):
         if x.get(key, 'torch.float32' if key == 'dtype' else None) != y.get(key, 'torch.float32' if key == 'dtype' else None):
             raise ValueError('Incompatible parity runs: '+key)
