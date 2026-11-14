@@ -58,7 +58,12 @@ def main():
     parser.add_argument('--checkout', required=True)
     parser.add_argument('--backend', choices=('torch', 'jittor'), required=True)
     parser.add_argument('--output', required=True)
+    parser.add_argument('--model', default='bert-base-cased',
+                        help='Sequence-classification checkpoint or shared local model directory')
+    parser.add_argument('--model-revision', help='Immutable Hugging Face revision, when using a Hub ID')
     parser.add_argument('--batches', type=int, default=3)
+    parser.add_argument('--batch-size', type=int, default=16,
+                        help='Per-rank batch size, identical on both frameworks')
     parser.add_argument('--epochs', type=int, default=6)
     parser.add_argument('--warmup-epochs', type=int, default=1)
     parser.add_argument('--cycles', type=int, default=1,
@@ -78,13 +83,17 @@ def main():
     parser.add_argument('--ddp-bucket-cap-mb', type=float,
                         help='Use the same public DDP bucket cap on the candidate and native reference')
     parser.add_argument('--parity', action='store_true')
+    parser.add_argument('--parity-shared-snapshots', action='store_true',
+                        help='Reuse gradient readout buffers across input shapes; parity only')
     parser.add_argument('--initial-state')
     parser.add_argument('--metric', help='Local official GLUE metric script, for offline execution')
     args = parser.parse_args()
+    if args.parity_shared_snapshots and not args.parity:
+        parser.error('--parity-shared-snapshots requires --parity')
     if int(os.environ.get('JT_BENCH_STACK_SECONDS', '0')):
         faulthandler.enable()
         faulthandler.dump_traceback_later(int(os.environ['JT_BENCH_STACK_SECONDS']), repeat=True)
-    if (min(args.batches, args.epochs, args.cycles, args.window_steps) < 1
+    if (min(args.batches, args.batch_size, args.epochs, args.cycles, args.window_steps) < 1
             or args.warmup_epochs < 0 or args.num_workers < 0):
         parser.error('batches, epochs, cycles and window steps must be positive; warmup epochs and workers must be nonnegative')
     if args.warmup_steps is not None and args.warmup_steps < 0:
@@ -111,9 +120,13 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     import torch
     from accelerate import Accelerator
-    from transformers import AutoModelForSequenceClassification
+    from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
     from safetensors.numpy import load_file, save_file
+    from model_profile import (disable_stochastic_layers, file_digest,
+                               install_tokenizer_selection, numerical_model_options,
+                               use_math_attention_reference)
     import example_runtime
+    tokenizer_observations = install_tokenizer_selection(AutoTokenizer, args.model, args.model_revision)
     if args.metric:
         import evaluate
         original_metric = evaluate.load
@@ -133,6 +146,8 @@ def main():
         raise RuntimeError('Expected %s, selected %s' % (args.expected_device, device_name))
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
+    if args.parity and not candidate:
+        use_math_attention_reference(torch)
     jt = None
     ddp_diagnostics = []
     if candidate:
@@ -234,20 +249,22 @@ def main():
     models = []
     original_load = AutoModelForSequenceClassification.from_pretrained
 
-    def load_model(*a, **kw):
+    def load_model(_official_name, *a, **kw):
+        config_options = {} if args.model_revision is None else dict(revision=args.model_revision)
+        selected_config = AutoConfig.from_pretrained(args.model, **config_options)
+        kw.update(config_options)
+        if tokenizer_observations:
+            kw['pad_token_id'] = tokenizer_observations[-1]['pad_token_id']
+        if args.model != 'bert-base-cased' and hasattr(selected_config, 'use_cache'):
+            kw['use_cache'] = False
         if args.parity:
-            # BERT SDPA keeps its own dropout_prob outside nn.Dropout. Set
-            # the config before construction so attention dropout is also off.
-            kw.update(attention_probs_dropout_prob=0.0, hidden_dropout_prob=0.0,
-                      classifier_dropout=0.0)
-        model = original_load(*a, **kw)
+            kw.update(numerical_model_options(selected_config))
+        model = original_load(args.model, *a, **kw)
         if args.initial_state:
             state = {k: torch.from_numpy(v) for k, v in load_file(args.initial_state).items()}
             model.load_state_dict(state, strict=True)
         if args.parity:
-            for module in model.modules():
-                if isinstance(module, torch.nn.Dropout):
-                    module.p = 0.0
+            disable_stochastic_layers(model, torch)
             if not args.initial_state:
                 save_file({k: np.ascontiguousarray(v.detach().cpu().numpy())
                            for k, v in model.state_dict().items()}, str(out / 'initial.safetensors'))
@@ -269,6 +286,9 @@ def main():
             active[name] = active.get(name, 0.0) + time.perf_counter() - start
             if name == 'forward':
                 active['_loss'] = result.loss.detach()
+                if args.parity:
+                    active['_logits'] = result.logits.detach().clone()
+                    active['_labels'] = kw['labels'].detach()
             return result
         return call
 
@@ -328,6 +348,12 @@ def main():
             (out / 'profile.txt').write_text(torch_prof.key_averages().table(sort_by='self_device_time_total', row_limit=30))
         if loss is None:
             loss = active.pop('_loss')
+        if args.parity and '_logits' in active:
+            logits = active.pop('_logits')
+            labels = active.pop('_labels')
+            save_file({'logits': np.ascontiguousarray(logits.detach().cpu().numpy()),
+                       'labels': np.ascontiguousarray(labels.cpu().numpy())},
+                      str(out / ('logits-%d.safetensors' % len(records))))
         active['loss'] = float(loss.item())
         if learning_rate is not None:
             active['learning_rate_after_scheduler'] = float(learning_rate)
@@ -392,10 +418,12 @@ def main():
     captures = []
     epoch_times = []
     try:
-        config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': 16}
+        config_training = {'lr': 2e-5, 'num_epochs': args.epochs, 'seed': 42, 'batch_size': args.batch_size}
         runtime_args = argparse.Namespace(cpu=False, mixed_precision='no',
                                           tensor_learning_rate=args.tensor_learning_rate,
-                                          ddp_bucket_cap_mb=args.ddp_bucket_cap_mb)
+                                          ddp_bucket_cap_mb=args.ddp_bucket_cap_mb,
+                                          parity_shared_snapshots=args.parity_shared_snapshots,
+                                          model=args.model)
         if args.execution == 'official-eager':
             training(config_training, runtime_args)
         else:
@@ -415,10 +443,14 @@ def main():
             core = dict(commit=subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip(),
                         diff_sha256=hashlib.sha256(subprocess.check_output(['git', '-C', str(source), 'diff', 'HEAD'])).hexdigest())
         record = dict(backend=args.backend, torch_file=torch.__file__,
+                      model=args.model, model_revision=args.model_revision,
+                      tokenizer=tokenizer_observations,
+                      initial_state_sha256=file_digest(args.initial_state),
                       ddp_diagnostics=ddp_diagnostics,
-                      rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=16,
-                      global_batch_size=16*world_size,
+                      rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=args.batch_size,
+                      global_batch_size=args.batch_size*world_size,
                       execution=args.execution, tensor_learning_rate=args.tensor_learning_rate,
+                      parity_shared_snapshots=args.parity_shared_snapshots,
                       num_workers=args.num_workers, ddp_bucket_cap_mb=args.ddp_bucket_cap_mb,
                       steps_per_epoch=epoch_steps, captures=captures, epochs=epoch_times,
                       steady_mean_ms=(1000 * statistics.mean(r['total'] for r in records
@@ -442,7 +474,7 @@ def main():
                       upstream_commit=config['commit'],
                       script_sha256=hashlib.sha256(script.read_bytes()).hexdigest(),
                       measurement_sha256={name: hashlib.sha256((tool_source / name).read_bytes()).hexdigest()
-                                          for name in ('bench_nlp.py', 'nlp_step_loop.py')},
+                                          for name in ('bench_nlp.py', 'nlp_step_loop.py', 'model_profile.py')},
                       jittor_file=None if jt is None else jt.__file__,
                       fallback=None if jt is None else int(jt.core.backend_fallback_count()),
                       device=device_name, phases=args.phases,
@@ -453,7 +485,8 @@ def main():
                       cuda_libraries=sorted({line.split()[-1] for line in pathlib.Path('/proc/self/maps').read_text().splitlines()
                                              if '/' in line and any(name in line for name in
                                                  ('libcudart.', 'libcublas.', 'libcublasLt.', 'libcudnn', 'libnvrtc.', 'libcupti.'))}),
-                      parity=args.parity, records=records,
+                      parity=args.parity, parity_snapshots=['gradients', 'parameters', 'logits', 'labels'] if args.parity else [],
+                      records=records,
                       wall_seconds=time.perf_counter()-start,
                       **summary)
         (out / 'result.json').write_text(json.dumps(record, indent=2)+'\n')
