@@ -8,6 +8,13 @@ import numpy as np
 from safetensors import safe_open
 
 
+def check_gradient_names(gradients, parameters):
+    # Cross-backend comparisons alone cannot detect the same omission on both sides.
+    with safe_open(str(gradients), framework='numpy') as grad, safe_open(str(parameters), framework='numpy') as param:
+        if not param.keys() or set(grad.keys()) != set(param.keys()):
+            raise ValueError('Expected one gradient for every NLP parameter')
+
+
 def compare_files(reference, candidate, atol, rtol):
     result = dict(tensors=0, elements=0, max_abs=0.0, failed=[])
     with safe_open(str(reference), framework='numpy') as left, safe_open(str(candidate), framework='numpy') as right:
@@ -48,9 +55,9 @@ def main():
     for i, (x, y) in enumerate(zip(a['records'], b['records'])):
         assert x['shape'] == y['shape']
         assert x['batch_sha256'] == y['batch_sha256'], 'Input batches differ'
+        check_gradient_names(args.reference/f'grad-{i}.safetensors', args.reference/f'param-{i}.safetensors')
         grad = compare_files(args.reference/f'grad-{i}.safetensors', args.candidate/f'grad-{i}.safetensors', 1e-4, 3e-3)
         param = compare_files(args.reference/f'param-{i}.safetensors', args.candidate/f'param-{i}.safetensors', 2e-6, 1e-5)
-        assert grad['tensors'] == param['tensors'], 'NLP model has missing gradients'
         loss_error = abs(x['loss']-y['loss'])
         passed = not grad['failed'] and not param['failed'] and loss_error <= 1e-4
         result['passed'] &= passed

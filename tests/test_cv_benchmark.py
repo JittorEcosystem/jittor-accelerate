@@ -1,4 +1,5 @@
 """Timing contracts: include input cost and use the slowest distributed rank."""
+import json
 import sys
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from safetensors.numpy import save_file
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from bench_cv import summarize
 from bench_distributed import aggregate
-from compare_cv import compare
+from compare_cv import compare, main as compare_main
 
 
 def test_cv_steady_and_tail_keep_fetch_cost_and_exclude_only_warmup():
@@ -68,3 +69,40 @@ def test_cv_comparison_rejects_nonfinite_values_and_requires_exact_counters(tmp_
     save_file({'counter': np.array(9, dtype='int64'), 'weight': np.array([1, np.nan], dtype='float32')}, str(b))
     result = compare(a, b, atol=1, rtol=1)
     assert {entry['name'] for entry in result['failed']} == {'counter', 'weight'}
+
+
+def test_cv_comparison_rejects_matching_infinities_and_empty_snapshots(tmp_path):
+    path = tmp_path/'snapshot.safetensors'
+    save_file({'weight': np.array([np.inf], dtype='float32')}, str(path))
+    result = compare(path, path)
+    assert result['failed'] == [dict(name='weight', max_abs=None)]
+    assert result['max_abs'] is None
+    save_file({}, str(path))
+    with pytest.raises(ValueError, match='Empty CV snapshot'):
+        compare(path, path)
+
+
+def test_cv_comparison_requires_observations_and_finite_losses(tmp_path, monkeypatch):
+    output = tmp_path/'comparison.json'
+    reference, candidate = tmp_path/'torch', tmp_path/'jittor'
+    monkeypatch.setattr(sys, 'argv', ['compare_cv', '--reference', str(reference),
+                                     '--candidate', str(candidate), '--output', str(output)])
+    for directory in (reference, candidate):
+        directory.mkdir()
+        receipt = dict(backend=directory.name, completed=True, frozen_unchanged=True,
+                       rank=0, world_size=1, fallback=0, records=[])
+        (directory/'result.json').write_text(json.dumps(receipt))
+    with pytest.raises(ValueError, match='nonempty'):
+        compare_main()
+    for directory in (reference, candidate):
+        receipt = json.loads((directory/'result.json').read_text())
+        receipt['records'] = [dict(step=0, batch_index=0, learning_rate=.01,
+                                   betas=[.9, .999], loss=float('inf'))]
+        (directory/'result.json').write_text(json.dumps(receipt))
+        for kind in ('grad', 'state'):
+            save_file({'weight': np.ones(2, dtype='float32')}, str(directory/f'{kind}-0.safetensors'))
+    with pytest.raises(SystemExit) as error:
+        compare_main()
+    assert error.value.code == 1
+    result = json.loads(output.read_text())
+    assert not result['passed'] and result['steps'][0]['loss_abs'] is None
