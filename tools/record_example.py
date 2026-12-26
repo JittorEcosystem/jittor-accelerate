@@ -8,7 +8,7 @@ import pathlib
 import subprocess
 
 from runtime import ROOT, verify_sources
-from support_matrix import validate
+from support_matrix import example_key, validate
 from task_groups import GROUPS
 
 
@@ -46,11 +46,6 @@ def verify_run(run, config):
             raise ValueError('Example record names conflicting framework sources')
 
 
-def key(run):
-    return (run['task'], run['script'], run['backend'], run['device'], run['world_size'],
-            run['precision'], run.get('repeat', 0))
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', action='append', default=[])
@@ -70,9 +65,10 @@ def main():
         for item in args.run:
             run, _ = read(item)
             verify_run(run, config)
-            existing = {key(record): index for index, record in enumerate(results['examples'])}
-            if key(run) in existing:
-                results['examples'][existing[key(run)]] = run
+            existing = {example_key(record): index for index, record in enumerate(results['examples'])}
+            key = example_key(run)
+            if key in existing:
+                results['examples'][existing[key]] = run
             else:
                 results['examples'].append(run)
         for item in args.comparison:

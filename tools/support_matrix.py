@@ -6,7 +6,7 @@ import json
 import math
 from pathlib import Path
 import re
-from runtime import ROOT, verify_sources, measurement_hashes, payload_digest
+from runtime import ROOT, lock, verify_sources, measurement_hashes, payload_digest
 from compare import check_device
 
 
@@ -43,7 +43,7 @@ def passed_nodes(run):
 
 
 def allowed_core_commits(config):
-    """Current framework pin plus previously verified pins named by each record."""
+    """Current pin first, then approved earlier pins in newest-first lock order."""
     return (config['core_commit'], *config.get('previous_core_commits', []))
 
 
@@ -58,7 +58,7 @@ def record_core_commit(item, config, label):
 
 def source_note(item, en):
     """Framework source for evidence lines that do not print the full record."""
-    commit = item.get('framework_source_commit')
+    commit = item.get('framework_source_commit', item.get('core_commit'))
     if not commit:
         return ''
     return ('; framework source `' if en else '；Jittor 来源 `') + str(commit)[:12] + '`'
@@ -69,7 +69,7 @@ def pin_suffix(item, en):
     parts = []
     if item.get('repeat'):
         parts.append(('run ' if en else '第 ') + str(item['repeat']) + ('' if en else ' 次运行'))
-    commit = item.get('framework_source_commit')
+    commit = item.get('framework_source_commit', item.get('core_commit'))
     if commit:
         parts.append(('framework source `' if en else 'Jittor 来源 `') + str(commit)[:12] + '`')
     if not parts:
@@ -278,7 +278,8 @@ def validate_parity(results, config):
         else:
             raise ValueError('Unknown parity kind: ' + str(kind))
         passing = example_runs({'directory': item['task']}, item['device'], results)
-        if not any(run['outcome'] == 'passed' and not run.get('framework_patch') for run in passing):
+        if not any(run['core_commit'] == item['core_commit'] and run['outcome'] == 'passed'
+                   and not run.get('framework_patch') for run in passing):
             raise ValueError('Parity requires a recorded passing example run at the pinned framework')
         key = (item['task'], item['device'])
         if key in seen:
@@ -303,6 +304,12 @@ def example_runs(task, device, results):
 def example_comparisons(task, device, results):
     return [item for item in results.get('example_comparisons', [])
             if item['task'] == task['directory'] and item['device'] == device.lower()]
+
+
+def example_key(run):
+    # Repeating a configuration on a new pin must preserve the prior execution.
+    return (run['task'], run['script'], run['backend'], run['device'], run['world_size'],
+            run['precision'], run.get('repeat', 0), run.get('core_commit') if run['backend'] == 'jittor' else None)
 
 
 def validate_examples(results, config):
@@ -383,8 +390,7 @@ def validate_examples(results, config):
                 raise ValueError('CPU example must report CPU placement')
         elif run['outcome'] == 'passed' and run['device'] not in run['placement']:
             raise ValueError('Accelerator example must report its device placement')
-        key = (run['task'], run['script'], run['backend'], run['device'], run['world_size'],
-               run['precision'], run.get('repeat', 0))
+        key = example_key(run)
         if key in seen:
             raise ValueError('Duplicate example execution record')
         seen.add(key)
@@ -418,20 +424,29 @@ def validate_examples(results, config):
                 raise ValueError('Comparison tolerance exceeded: ' + name)
 
 
-def state(task,device,results,current_core=None):
-    if current_core is None:
-        current_core=json.loads((ROOT/'upstream/lock.json').read_text())['core_commit']
-    def current(run):
-        return run.get('framework_source_commit',run.get('core_commit')) == current_core
-    if task['id']=='unit-tests':
-        candidates=[r for r in results['runs'] if r['backend']=='jittor' and r['kind']=='official-tests' and r['device']==device.lower() and current(r)]
-        if any(passed_nodes(r) for r in candidates):return 'partial'
-        if candidates:return 'blocked'
-        return 'unverified'
-    runs=[r for r in example_runs(task,device,results) if current(r)]
-    if not runs:return 'unverified'
-    if any(run['outcome']=='passed' for run in runs):return 'verified'
-    return 'blocked'
+def task_evidence(task, device, results, config):
+    """Return the status and the runs behind it, scoped to one device and pin."""
+    if task['id'] == 'unit-tests':
+        runs = [r for r in results['runs'] if r['kind'] == 'official-tests' and r['device'] == device.lower()]
+        candidates = [r for r in runs if r['backend'] == 'jittor'
+                      and r.get('framework_source_commit', r.get('core_commit')) == config['core_commit']]
+        if not candidates:
+            return 'unverified', []
+        return ('partial' if any(passed_nodes(r) for r in candidates) else 'blocked'), runs
+
+    runs = example_runs(task, device, results)
+    for pin in allowed_core_commits(config):
+        selected = [r for r in runs if r.get('framework_source_commit', r.get('core_commit')) == pin]
+        if selected:
+            return ('verified' if any(r['outcome'] == 'passed' for r in selected) else 'blocked'), selected
+    return 'unverified', []
+
+
+def state(task, device, results, current_core=None):
+    config = lock()
+    if current_core is not None:
+        config['core_commit'] = current_core
+    return task_evidence(task, device, results, config)[0]
 
 
 def official_summary(run, en):
@@ -445,37 +460,51 @@ def official_summary(run, en):
 
 def render(config,results,en):
     validate(results,config);items=tasks(config);suffix='.en' if en else '';states={'unverified':'Unverified' if en else '未验证','partial':'Partially verified' if en else '部分验证','verified':'Verified' if en else '已验证','blocked':'Blocked' if en else '阻塞'}
-    support=[('# Function and device support' if en else '# 功能与芯片支持'),'','[中文](support.md) · [English](support.en.md)','',('Click a device status for tested configurations and results. Ordered by recommended implementation priority; complete the tasks above first.' if en else '点击芯片状态查看已测配置与结果。按建议实施优先级排序，优先完成上方任务。'),'',(f'[Testing](testing{suffix}.md) · [Validation](validation{suffix}.md) · [Official examples](upstream-guide{suffix}.md)' if en else '[测试验收](testing.md) · [验证记录](validation.md) · [官方示例](upstream-guide.md)'),'',('| Task | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en else '| 任务 | NVIDIA / CUDA | AMD / ROCm | Ascend |'),'|---|---|---|---|']
+    support = [
+        '# Function and device support' if en else '# 功能与芯片支持', '',
+        '[中文](support.md) · [English](support.en.md)', '',
+        ('Tasks are listed by recommended implementation priority. Each example shows the result for the latest Jittor commit tested on each device. Click a status to see the tested Jittor commit and configuration.' if en else
+         '任务按建议实施优先级排序。每个示例按设备显示最近实测的 Jittor 提交对应的结果。点击状态查看实测的 Jittor 提交和配置。'), '',
+        (f'[Testing](testing{suffix}.md) · [Validation](validation{suffix}.md) · [Official examples](upstream-guide{suffix}.md)' if en else
+         '[测试验收](testing.md) · [验证记录](validation.md) · [官方示例](upstream-guide.md)'), '',
+        '| Task | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en else '| 任务 | NVIDIA / CUDA | AMD / ROCm | Ascend |',
+        '|---|---|---|---|',
+    ]
     validation=[('# Validation records' if en else '# 验证记录'),'','[中文](validation.md) · [English](validation.en.md)','',('Ordered by recommended implementation priority; complete the tasks above first.' if en else '按建议实施优先级排序，优先完成上方任务。'),'',(f'[Support](support{suffix}.md) · [Acceptance criteria](testing{suffix}.md#acceptance-criteria)' if en else '[功能支持](support.md) · [验收标准](testing.md#acceptance-criteria)'),'']
     for task in items:
-        title=task['en' if en else 'zh'];url=f'testing{suffix}.md' if task['url']=='testing' else task['url'];support.append('| ['+title+']('+url+') | '+' | '.join('['+states[state(task,d,results)]+'](validation'+suffix+'.md#'+task['id']+')' for d in DISPLAY_DEVICES)+' |')
+        title = task['en' if en else 'zh']
+        url = f'testing{suffix}.md' if task['url'] == 'testing' else task['url']
+        selected = {d: task_evidence(task, d, results, config) for d in EVIDENCE_DEVICES}
+        cells = [f"[{states[selected[d][0]]}](validation{suffix}.md#{task['id']})" for d in DISPLAY_DEVICES]
+        support.append(f"| [{title}]({url}) | " + " | ".join(cells) + " |")
         validation += ['<a id="'+task['id']+'"></a>','',f'## {title}','',('| Device | Selected scope | Result | Evidence | Not covered |' if en else '| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |'),'|---|---|---|---|---|']
-        for d in EVIDENCE_DEVICES:
-            cpu_runs=example_runs(task,'CPU',results) if task['id']!='unit-tests' else []
-            if d=='CPU' and (task['id']!='unit-tests' or not any(run.get('device')=='cpu' and run.get('kind')=='official-tests' for run in results['runs'])) and not cpu_runs:
+        for d, (status, runs) in selected.items():
+            if d == 'CPU' and not runs:
                 continue
-            status=state(task,d,results);scope='—';evidence='—';uncovered='Other configurations' if en else '其他配置'
-            if task['id']=='unit-tests' and any(run['device']==d.lower() for run in results['runs']):
-                runs=[run for run in results['runs'] if run['device']==d.lower()]
+            scope='—';evidence='—';uncovered='Other configurations' if en else '其他配置'
+            if task['id']=='unit-tests' and runs:
                 scope=f"{len(config['official_nodes'])} selected official nodes" if en else f"{len(config['official_nodes'])} 个官方节点"
                 evidence='; '.join(official_summary(run,en) for run in runs)
                 uncovered='Remaining official tests and distributed workers' if en else '其余官方测试及分布式 worker'
-            elif task['id']!='unit-tests' and example_runs(task,d,results):
-                runs=example_runs(task,d,results);passed=[r for r in runs if r['outcome']=='passed'];compared=example_comparisons(task,d,results)
+            elif runs:
+                pin = runs[0]['core_commit']
+                passed = [r for r in runs if r['outcome'] == 'passed']
+                logs = {r['log_sha256'] for r in passed}
+                compared = [c for c in example_comparisons(task, d, results) if c['candidate_log_sha256'] in logs]
                 scripts=sorted({r['script'] for r in runs});worlds=sorted({r['world_size'] for r in runs});precisions=sorted({r['precision'] for r in runs})
                 scope=('; '.join([f"{len(scripts)} official example"+('s' if len(scripts)>1 else '')+f", world_size {','.join(map(str,worlds))}, precision {','.join(precisions)}"] if en else [f"{len(scripts)} 个官方示例，world_size {','.join(map(str,worlds))}，精度 {','.join(precisions)}"]))
-                evidence=('jittor: '+str(len(passed))+'/'+str(len(runs))+(' passed' if en else ' 通过'))
+                evidence = f"Jittor `{pin[:12]}` {len(passed)}/{len(runs)}" + (' passed' if en else ' 通过')
                 if compared:evidence+=('; native Torch max abs delta '+f"{max(item['max_abs_delta'] for item in compared):.3g}" if en else '；原生 Torch 最大绝对误差 '+f"{max(item['max_abs_delta'] for item in compared):.3g}")
-                parity=example_parity(task,d,results)
+                parity = [p for p in example_parity(task, d, results) if p['core_commit'] == pin]
                 numeric_parity=[item for item in parity if item.get('kind','first-step')=='first-step']
                 functional_parity=[item for item in parity if item.get('kind')=='functional-state']
                 if numeric_parity:evidence+=('; per-step parity max abs delta '+f"{max(item['max_abs_delta'] for item in numeric_parity):.3g}" if en else '；首步数值对拍最大绝对误差 '+f"{max(item['max_abs_delta'] for item in numeric_parity):.3g}")
                 if functional_parity:evidence+=('; functional parity '+str(sum(len(item['fields']) for item in functional_parity))+' state fields' if en else '；功能对拍 '+str(sum(len(item['fields']) for item in functional_parity))+' 个状态字段')
                 if numeric_parity:evidence+=('; epoch accuracy/f1 not compared (different RNG streams)' if en else '；epoch accuracy/f1 未对比（RNG 流不同）')
                 uncovered='Other variants and configurations' if en else '其他变体与配置'
-                if status=='unverified':
-                    evidence=('Historical pins only; ' if en else '仅历史提交；')+evidence
-                    uncovered='Rerun at the current framework pin' if en else '需在当前框架提交复验'
+                if pin != config['core_commit']:
+                    current = config['core_commit'][:12]
+                    uncovered = f"Pending rerun on `{current}`" if en else f"待在 `{current}` 复验"
             elif d!='CPU':uncovered='Hardware execution pending' if en else '待目标硬件执行'
             validation.append(f'| {d} | {scope} | {states[status]} | {evidence} | {uncovered} |')
         if task['id']=='unit-tests':
