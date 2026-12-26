@@ -7,14 +7,29 @@ from pathlib import Path
 from runtime import external_output, lock, measurement_hashes, payload_digest
 
 
+def check_device(candidate, oracle):
+    device = candidate['device']
+    if device not in ('cpu', 'cuda') or oracle['device'] != device:
+        raise ValueError('Device mismatch')
+    for key in ('host', 'hardware'):
+        if not candidate.get(key) or candidate[key] != oracle.get(key):
+            raise ValueError('Physical device mismatch: '+key)
+    if device == 'cuda':
+        if not candidate.get('gpu_uuid') or candidate['gpu_uuid'] != oracle.get('gpu_uuid'):
+            raise ValueError('GPU UUID mismatch')
+        if any(run.get('tf32') is not False for run in (candidate, oracle)):
+            raise ValueError('Expected TF32 disabled')
+
+
 def compare(candidate, oracle, atol=1e-6, rtol=1e-5):
     if candidate['backend'] != 'jittor' or oracle['backend'] != 'torch' or candidate['torch_file'] == oracle['torch_file']:
         raise ValueError('Independent Jittor and native Torch records are required')
     for key in ('device','library_version','upstream_commit','batch','width','dtype','kind','case'):
         if candidate[key] != oracle[key]:
             raise ValueError('Configuration mismatch: '+key)
-    if candidate['device'] != 'cpu' or candidate['fallback_delta'] != 0:
-        raise ValueError('CPU zero-fallback evidence required')
+    check_device(candidate, oracle)
+    if candidate['fallback_delta'] != 0 or candidate['dtype'] != 'float32':
+        raise ValueError('Float32 zero-fallback evidence required')
     config = lock()
     allowed = (config['core_commit'], *config.get('previous_core_commits', []))
     source = candidate.get('framework_source_commit', candidate.get('core_commit'))
@@ -48,7 +63,8 @@ def compare(candidate, oracle, atol=1e-6, rtol=1e-5):
             raise ValueError('Incomplete training observation')
     walk(candidate['steps'],oracle['steps'],'steps')
     if config['library']=='ray':walk(candidate['checkpoint_parameters'],oracle['checkpoint_parameters'],'checkpoint')
-    return dict(status='passed',device='cpu',case='offline-training',level='L3',upstream_commit=config['commit'],atol=atol,rtol=rtol,max_abs_error=max(differences),scalar_observations=len(differences),batch=candidate['batch'],width=candidate['width'],dtype=candidate['dtype'])
+    identity = {key:candidate[key] for key in ('device','hardware','host','gpu_uuid','tf32','core_commit','fallback_delta') if key in candidate}
+    return dict(**identity,status='passed',case='offline-training',level='L3',upstream_commit=config['commit'],atol=atol,rtol=rtol,max_abs_error=max(differences),scalar_observations=len(differences),batch=candidate['batch'],width=candidate['width'],dtype=candidate['dtype'])
 
 
 def main():

@@ -11,6 +11,8 @@ python tools/run_upstream_tests.py --backend torch --output "$STATE/official-tor
 
 `--node` selects a locked official node and may be repeated. Default nodes are listed below. Official configuration and conftest files are retained; installed runtime module hashes must match the upstream pin.
 
+Pass `--device cpu` (default) or `--device cuda` to both official runners and `examples/offline_training.py`. Use independent interpreters on the same host and, for CUDA, the same GPU UUID with TF32 off. The official suite keeps its own device choices and skips; running it in a CUDA environment does not move CPU-only assertions to CUDA. Import each pair separately with `tools/record_results.py --candidate-tests ... --oracle-tests ... --candidate-example ... --oracle-example ...`. Previous pins remain in the evidence archive, not in the current support status.
+
 Official examples execute independently in a clean checkout of the pinned commit; records carry the pinned source, the complete command, the log digest, observed device placement and the server fallback count:
 
 ```bash
@@ -53,7 +55,7 @@ The declared acceptance scope for an example task is the official example comple
 
 Select a runnable representative configuration per task, recording model/checkpoint, size, dtype, physical device, tolerances and target level. Other variants remain unverified. CPU, CUDA, ROCm and Ascend are validated separately. Record actual tensor placement and zero fallback for tested nodes and workers.
 
-The local example uses a Linear model, fixed weight 0.25 and bias 0.1, SGD lr=0.05, three steps, batch=4, width=2, float32; atol=1e-6 and rtol=1e-5. Accelerate runs prepare/backward/optimizer. All outputs, gradients and updated parameters are materialized and checked on CPU.
+The local example uses a Linear model, fixed weight 0.25 and bias 0.1, SGD lr=0.05, three steps, batch=4, width=2, float32; atol=1e-6 and rtol=1e-5. Accelerate runs prepare/backward/optimizer. Each step checks the dtype and placement of outputs, loss, input and parameter gradients and updated parameters before copying their values to CPU for comparison.
 
 Unverified: matching execution evidence is missing. Partially verified: listed configurations have passed. Blocked: a recorded prerequisite or failure remains. Skips and expected failures are recorded separately.
 
