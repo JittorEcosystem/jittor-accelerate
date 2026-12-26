@@ -248,11 +248,6 @@ def environment(backend, device, cache_root, report_dir, extra_paths=()):
         else:
             env.update(JT_BACKEND='cuda', JT_USE_CUDA='1', use_cuda='1', JT_BUILD_USE_MPI='0',
                        JT_BUILD_USE_NCCL='0', JT_BUILD_USE_CUTT='0', JT_USE_PARALLEL_OP_COMPILER='0')
-            cuda_home = pathlib.Path('/home/yizhang/envs/py311/lib/python3.11/site-packages/nvidia/cu13')
-            if cuda_home.is_dir():
-                env['LD_LIBRARY_PATH'] = str(cuda_home / 'lib') + (os.pathsep + env['LD_LIBRARY_PATH'] if env.get('LD_LIBRARY_PATH') else '')
-                env['CUDA_HOME'] = str(cuda_home)
-                env['JT_BUILD_NVCC_PATH'] = str(cuda_home / 'bin/nvcc')
     else:
         for name in ('JITTOR_TORCH_SHIM', 'JITTOR_HOME', 'JITTOR_TORCH_KEEP_HOME',
                      'JITTOR_TORCH_SKIP_EXT_BUILD'):
