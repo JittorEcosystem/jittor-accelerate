@@ -1,388 +1,4 @@
 {
-  "runs": [
-    {
-      "hardware": "AMD EPYC 9554 64-Core Processor",
-      "python_version": "3.11.18",
-      "numpy_version": "1.26.4",
-      "measurement_sha256": {
-        "tools/runtime.py": "6be5f595da3ada0e25bfcaea86c3bf34bfa2797ad41f00a9e925e547c20ca5b2",
-        "tools/run_upstream_tests.py": "4c65d14373209133f95fb4b2dc3d1af332af43dde4a443884fc9b6e4e9f50667",
-        "examples/offline_training.py": "8482e041ac79f4f7a7b3e4af2765d58c981e21316a9d384e553c3f710cbcc318"
-      },
-      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
-      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
-      "backend": "jittor",
-      "device": "cpu",
-      "torch_version": "2.0.2",
-      "library_version": "1.10.1",
-      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
-      "framework_payload_digest": "8a1ce4aa96e01e9d35107ebd3272b311d345a0b7eb8eed74d2a0ec682a9a3b0b",
-      "framework_payload_files": 1389,
-      "jittor_version": "2.0.2",
-      "fallback_delta": 0,
-      "kind": "official-tests",
-      "selected": [
-        "tests/test_utils.py::UtilsTester::test_send_to_device",
-        "tests/test_utils.py::UtilsTester::test_listify",
-        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-        "tests/test_utils.py::UtilsTester::test_honor_type",
-        "tests/test_utils.py::UtilsTester::test_find_device",
-        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
-      ],
-      "collected": [
-        "tests/test_utils.py::UtilsTester::test_send_to_device",
-        "tests/test_utils.py::UtilsTester::test_listify",
-        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-        "tests/test_utils.py::UtilsTester::test_honor_type",
-        "tests/test_utils.py::UtilsTester::test_find_device",
-        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
-      ],
-      "reports": [
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-          "phase": "call",
-          "outcome": "failed",
-          "xfail": false,
-          "error": "TypeError: Unsupported types (<class 'jittor.compat.torch.nested._NestedTensor'>) passed to `_pad_across_processes`. Only nested list/tuple/dicts of objects that are valid for `is_torch_tensor` should be passed."
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-          "phase": "call",
-          "outcome": "failed",
-          "xfail": false,
-          "error": "NotImplementedError: Jittor's torch compatibility layer does not implement torch.compile(fullgraph=True)"
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        }
-      ],
-      "collection_errors": [],
-      "exit_code": 1,
-      "test_source_sha256": {
-        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
-        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
-      },
-      "raw_sha256": "2fffbe50f90d654faf559d4526c42a119a5ba8b901cb79f53cd04a7d49aa2767"
-    },
-    {
-      "hardware": "AMD EPYC 9554 64-Core Processor",
-      "python_version": "3.11.18",
-      "numpy_version": "2.4.6",
-      "measurement_sha256": {
-        "tools/runtime.py": "6be5f595da3ada0e25bfcaea86c3bf34bfa2797ad41f00a9e925e547c20ca5b2",
-        "tools/run_upstream_tests.py": "4c65d14373209133f95fb4b2dc3d1af332af43dde4a443884fc9b6e4e9f50667",
-        "examples/offline_training.py": "8482e041ac79f4f7a7b3e4af2765d58c981e21316a9d384e553c3f710cbcc318"
-      },
-      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
-      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
-      "backend": "torch",
-      "device": "cpu",
-      "torch_version": "2.11.0+cpu",
-      "library_version": "1.10.1",
-      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "fallback_delta": null,
-      "kind": "official-tests",
-      "selected": [
-        "tests/test_utils.py::UtilsTester::test_send_to_device",
-        "tests/test_utils.py::UtilsTester::test_listify",
-        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-        "tests/test_utils.py::UtilsTester::test_honor_type",
-        "tests/test_utils.py::UtilsTester::test_find_device",
-        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
-      ],
-      "collected": [
-        "tests/test_utils.py::UtilsTester::test_send_to_device",
-        "tests/test_utils.py::UtilsTester::test_listify",
-        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-        "tests/test_utils.py::UtilsTester::test_honor_type",
-        "tests/test_utils.py::UtilsTester::test_find_device",
-        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
-      ],
-      "reports": [
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-          "phase": "setup",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-          "phase": "call",
-          "outcome": "passed",
-          "xfail": false
-        },
-        {
-          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-          "phase": "teardown",
-          "outcome": "passed",
-          "xfail": false
-        }
-      ],
-      "collection_errors": [],
-      "exit_code": 0,
-      "test_source_sha256": {
-        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
-        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
-      },
-      "raw_sha256": "e8efbb9f663b43c80244012305472c763e26fc7075de8072c57f0eaf5d459334"
-    }
-  ],
-  "comparison": {
-    "status": "passed",
-    "device": "cpu",
-    "case": "offline-training",
-    "level": "L3",
-    "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-    "atol": 1e-06,
-    "rtol": 1e-05,
-    "max_abs_error": 0.0,
-    "scalar_observations": 57,
-    "batch": 4,
-    "width": 2,
-    "dtype": "float32",
-    "input_sha256": {
-      "candidate": "c4dfe7d893581346f7b4e31aa0d997dfa6a7784f48a74dae08757299ee427c57",
-      "oracle": "dcfd0b0ae471f2878508155f4665bfc8f4c0f15f4350170367ff314e85e689df"
-    }
-  },
-  "limitations": [
-    {
-      "node": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
-      "zh": "嵌套张量尚不具备完整 Tensor 身份（KI-COMPAT-003）",
-      "en": "Nested tensors lack full Tensor identity (KI-COMPAT-003)",
-      "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/agent/manuals/known-issues.md#ki-compat-003-a-nested-tensor-is-not-a-tensor"
-    },
-    {
-      "node": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
-      "zh": "torch.compile(fullgraph=True) 尚未实现",
-      "en": "torch.compile(fullgraph=True) is not implemented",
-      "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/compat/torch/installers/compiler.py#L48"
-    }
-  ],
   "examples": [
     {
       "task": "examples/by_feature/tracking.py",
@@ -4657,5 +4273,3231 @@
   "example_comparisons": [],
   "example_parity": [],
   "framework_payloads": {},
-  "integration_runs": []
+  "integration_runs": [
+    {
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "jittor",
+      "device": "cpu",
+      "torch_version": "2.0.0",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh05",
+      "core_commit": "5683a577147dfe23ddb0fe9a6a414d165d97fb59",
+      "framework_payload_digest": "8ab4742f18d2956e9d8517bdb5553947336d08c6294ae79c60832b0447168c4a",
+      "framework_payload_files": 1855,
+      "jittor_version": "2.0.0",
+      "cuda_launch_blocking": "0",
+      "test_sources_sha256": {
+        "tools/validation/test_accelerate_scaler_protocol.py": "47280b2828a2c9e3944c1d51596abe2475e5e19c901015c28fcd1c851f786184",
+        "tools/validation/test_accelerate_training_control.py": "5a50f293ece724b3e8b6de19ece09c9a8212884df6498adde6bce50bcf389e4b"
+      },
+      "kind": "integration-tests",
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "collected": [
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+        "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+        "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds"
+      ],
+      "reports": [
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert double_input.float_auto().dtype == torch.float64",
+          "error": "assert torch.bfloat16 == torch.float64"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert optimizer.param_groups[0].get(\"grads\") is None",
+          "error": "AssertionError: assert [jt.Var([inf], dtype=float32)] is None"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "call",
+          "outcome": "skipped",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "with pytest.raises(RuntimeError, match=\"without overflow\"):",
+          "error": "Failed: DID NOT RAISE <class 'RuntimeError'>"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert output.dtype == torch.float32",
+          "error": "assert torch.bfloat16 == torch.float32"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "setup",
+          "outcome": "skipped",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "raw_sha256": "6c70e8c066f9eaef6a92fc29fbf433826617ccc48fdbcb78a64a3377aa9a101b",
+      "status": "failed",
+      "finding": "AMP / GradScaler"
+    },
+    {
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "torch",
+      "device": "cpu",
+      "torch_version": "2.11.0+cu128",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh05",
+      "cuda_launch_blocking": "0",
+      "test_sources_sha256": {
+        "tools/validation/test_accelerate_scaler_protocol.py": "47280b2828a2c9e3944c1d51596abe2475e5e19c901015c28fcd1c851f786184",
+        "tools/validation/test_accelerate_training_control.py": "5a50f293ece724b3e8b6de19ece09c9a8212884df6498adde6bce50bcf389e4b"
+      },
+      "kind": "integration-tests",
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "collected": [
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+        "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+        "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds"
+      ],
+      "reports": [
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "call",
+          "outcome": "skipped",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "setup",
+          "outcome": "skipped",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "raw_sha256": "38981bb53aec4d989db4859e5715e435c421607446d184aa37c436f54e2f7a92",
+      "status": "passed"
+    },
+    {
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "jittor",
+      "device": "cuda",
+      "torch_version": "2.0.0",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh07",
+      "gpu_uuid": "74c10806-7180-6220-a051-09f66b1aafe1",
+      "tf32": false,
+      "core_commit": "5683a577147dfe23ddb0fe9a6a414d165d97fb59",
+      "framework_payload_digest": "8ab4742f18d2956e9d8517bdb5553947336d08c6294ae79c60832b0447168c4a",
+      "framework_payload_files": 1855,
+      "jittor_version": "2.0.0",
+      "cuda_launch_blocking": "0",
+      "test_sources_sha256": {
+        "tools/validation/test_accelerate_scaler_protocol.py": "47280b2828a2c9e3944c1d51596abe2475e5e19c901015c28fcd1c851f786184",
+        "tools/validation/test_accelerate_training_control.py": "5a50f293ece724b3e8b6de19ece09c9a8212884df6498adde6bce50bcf389e4b"
+      },
+      "kind": "integration-tests",
+      "exit_code": 1,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "collected": [
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+        "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+        "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds"
+      ],
+      "reports": [
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert double_result.dtype == torch.float64",
+          "error": "assert torch.bfloat16 == torch.float64"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert result.dtype == torch.bfloat16",
+          "error": "assert torch.float32 == torch.bfloat16"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert optimizer.param_groups[0].get(\"grads\") is None",
+          "error": "AssertionError: assert [jt.Var([inf], dtype=float32)] is None"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert np.isposinf(_values(scaled)[0]) and np.isneginf(_values(scaled)[1])",
+          "error": "assert (False)"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "assertion": "assert output.dtype == torch.float32",
+          "error": "assert torch.bfloat16 == torch.float32"
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "raw_sha256": "9d4a93b9e4fb818c095d5f6cf8df46be45fa75dc72ba1ff14c715389ecf4ace5",
+      "status": "failed",
+      "finding": "AMP / GradScaler"
+    },
+    {
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "torch",
+      "device": "cuda",
+      "torch_version": "2.11.0+cu128",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh07",
+      "gpu_uuid": "74c10806-7180-6220-a051-09f66b1aafe1",
+      "tf32": false,
+      "cuda_launch_blocking": "0",
+      "test_sources_sha256": {
+        "tools/validation/test_accelerate_scaler_protocol.py": "47280b2828a2c9e3944c1d51596abe2475e5e19c901015c28fcd1c851f786184",
+        "tools/validation/test_accelerate_training_control.py": "5a50f293ece724b3e8b6de19ece09c9a8212884df6498adde6bce50bcf389e4b"
+      },
+      "kind": "integration-tests",
+      "exit_code": 0,
+      "fallback_before": null,
+      "fallback_after": null,
+      "collected": [
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+        "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+        "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+        "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+        "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds"
+      ],
+      "reports": [
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_preserves_fp32_master_weights_and_dynamic_range",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[linear]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_bf16_autocast_casts_bias_for_computation_without_mutating_parameters[conv2d]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[False]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_tracks_unscale_and_overflow_per_optimizer[True]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_skipped_step_retains_visible_grad_and_recovers_after_zero_grad",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_invalid_unscale_and_step_order",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_missing_gradients_and_enabled_closures",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_rejects_fp16_gradients",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_grows_and_backs_off_below_one",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_state_restores_policy_and_continuation",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_new_positional_signature_disabled_and_nested_outputs",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_growth_does_not_overflow_to_infinity",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_legacy_positional_signature_when_cuda_is_available",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_manual_scale_updates_keep_copies_current_and_allow_zero",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_scaler_float64_nonfinite_check_matches_backend_detection_domain",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype0-scalar_dtype0-expected_dtype0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype1-scalar_dtype1-expected_dtype1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_zero_dimensional_scalar_promotion_and_reflected_arithmetic[dimension_dtype2-scalar_dtype2-expected_dtype2]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_half_weak_scalar_and_typed_scale_keep_distinct_backend_protocols",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_scaler_protocol.py::test_public_sqrt_autocast_preserves_dtype_values_and_backward",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[2-0.5-0.05-sync_pattern0]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_accumulation_updates_and_scheduler_follow_exact_oracle[3-0.275-0.025-sync_pattern1]",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_two_optimizers_clip_and_schedulers_have_independent_exact_updates",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "raw_sha256": "bc9106c6f38dcfb8ac5402344a3997af8e8e75e49b055ecb9a0bd9c392f6e5fd",
+      "status": "passed"
+    }
+  ],
+  "official_history": [
+    {
+      "runs": [
+        {
+          "hardware": "AMD EPYC 9554 64-Core Processor",
+          "python_version": "3.11.18",
+          "numpy_version": "1.26.4",
+          "measurement_sha256": {
+            "tools/runtime.py": "6be5f595da3ada0e25bfcaea86c3bf34bfa2797ad41f00a9e925e547c20ca5b2",
+            "tools/run_upstream_tests.py": "4c65d14373209133f95fb4b2dc3d1af332af43dde4a443884fc9b6e4e9f50667",
+            "examples/offline_training.py": "8482e041ac79f4f7a7b3e4af2765d58c981e21316a9d384e553c3f710cbcc318"
+          },
+          "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+          "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+          "backend": "jittor",
+          "device": "cpu",
+          "torch_version": "2.0.2",
+          "library_version": "1.10.1",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "core_commit": "8ba6624df0f3372d4375a8d418f985c93cca9c45",
+          "framework_payload_digest": "8a1ce4aa96e01e9d35107ebd3272b311d345a0b7eb8eed74d2a0ec682a9a3b0b",
+          "framework_payload_files": 1389,
+          "jittor_version": "2.0.2",
+          "fallback_delta": 0,
+          "kind": "official-tests",
+          "selected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "collected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "reports": [
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "call",
+              "outcome": "failed",
+              "xfail": false,
+              "error": "TypeError: Unsupported types (<class 'jittor.compat.torch.nested._NestedTensor'>) passed to `_pad_across_processes`. Only nested list/tuple/dicts of objects that are valid for `is_torch_tensor` should be passed."
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "call",
+              "outcome": "failed",
+              "xfail": false,
+              "error": "NotImplementedError: Jittor's torch compatibility layer does not implement torch.compile(fullgraph=True)"
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            }
+          ],
+          "collection_errors": [],
+          "exit_code": 1,
+          "test_source_sha256": {
+            "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+            "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+          },
+          "raw_sha256": "2fffbe50f90d654faf559d4526c42a119a5ba8b901cb79f53cd04a7d49aa2767"
+        },
+        {
+          "hardware": "AMD EPYC 9554 64-Core Processor",
+          "python_version": "3.11.18",
+          "numpy_version": "2.4.6",
+          "measurement_sha256": {
+            "tools/runtime.py": "6be5f595da3ada0e25bfcaea86c3bf34bfa2797ad41f00a9e925e547c20ca5b2",
+            "tools/run_upstream_tests.py": "4c65d14373209133f95fb4b2dc3d1af332af43dde4a443884fc9b6e4e9f50667",
+            "examples/offline_training.py": "8482e041ac79f4f7a7b3e4af2765d58c981e21316a9d384e553c3f710cbcc318"
+          },
+          "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+          "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+          "backend": "torch",
+          "device": "cpu",
+          "torch_version": "2.11.0+cpu",
+          "library_version": "1.10.1",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "fallback_delta": null,
+          "kind": "official-tests",
+          "selected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "collected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "reports": [
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            }
+          ],
+          "collection_errors": [],
+          "exit_code": 0,
+          "test_source_sha256": {
+            "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+            "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+          },
+          "raw_sha256": "e8efbb9f663b43c80244012305472c763e26fc7075de8072c57f0eaf5d459334"
+        }
+      ],
+      "limitations": [
+        {
+          "node": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "zh": "嵌套张量尚不具备完整 Tensor 身份（KI-COMPAT-003）",
+          "en": "Nested tensors lack full Tensor identity (KI-COMPAT-003)",
+          "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/agent/manuals/known-issues.md#ki-compat-003-a-nested-tensor-is-not-a-tensor"
+        },
+        {
+          "node": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "zh": "torch.compile(fullgraph=True) 尚未实现",
+          "en": "torch.compile(fullgraph=True) is not implemented",
+          "url": "https://github.com/Jittor/jittor/blob/0a23c2410cf3571e15200466b4caf4019f90d8cf/compat/torch/installers/compiler.py#L48"
+        }
+      ],
+      "comparison": {
+        "status": "passed",
+        "device": "cpu",
+        "case": "offline-training",
+        "level": "L3",
+        "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+        "atol": 1e-06,
+        "rtol": 1e-05,
+        "max_abs_error": 0.0,
+        "scalar_observations": 57,
+        "batch": 4,
+        "width": 2,
+        "dtype": "float32",
+        "input_sha256": {
+          "candidate": "c4dfe7d893581346f7b4e31aa0d997dfa6a7784f48a74dae08757299ee427c57",
+          "oracle": "dcfd0b0ae471f2878508155f4665bfc8f4c0f15f4350170367ff314e85e689df"
+        }
+      }
+    }
+  ],
+  "runs": [
+    {
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "jittor",
+      "device": "cpu",
+      "torch_version": "2.0.0",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh05",
+      "core_commit": "5683a577147dfe23ddb0fe9a6a414d165d97fb59",
+      "framework_payload_digest": "8ab4742f18d2956e9d8517bdb5553947336d08c6294ae79c60832b0447168c4a",
+      "framework_payload_files": 1855,
+      "jittor_version": "2.0.0",
+      "fallback_delta": 0,
+      "kind": "official-tests",
+      "selected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "collected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "reports": [
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "error": "TypeError: Unsupported types (<class 'jittor.compat.torch.nested._NestedTensor'>) passed to `_pad_across_processes`. Only nested list/tuple/dicts of objects that are valid for `is_torch_tensor` should be passed."
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "error": "NotImplementedError: Jittor's torch compatibility layer does not implement torch.compile(fullgraph=True)"
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "exit_code": 1,
+      "test_source_sha256": {
+        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+      },
+      "raw_sha256": "f11c8c7071e6c6a51ba1a7ffabdd43e5db3f7be5786778690d0305418d4a8b1b"
+    },
+    {
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "torch",
+      "device": "cpu",
+      "torch_version": "2.11.0+cu128",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh05",
+      "fallback_delta": null,
+      "kind": "official-tests",
+      "selected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "collected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "reports": [
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "exit_code": 0,
+      "test_source_sha256": {
+        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+      },
+      "raw_sha256": "68908be8d452ff657a0a3e16fe10544ac315742425a5aaf2b41f35ac87ab01ea"
+    },
+    {
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "jittor",
+      "device": "cuda",
+      "torch_version": "2.0.0",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh07",
+      "gpu_uuid": "74c10806-7180-6220-a051-09f66b1aafe1",
+      "tf32": false,
+      "core_commit": "5683a577147dfe23ddb0fe9a6a414d165d97fb59",
+      "framework_payload_digest": "8ab4742f18d2956e9d8517bdb5553947336d08c6294ae79c60832b0447168c4a",
+      "framework_payload_files": 1855,
+      "jittor_version": "2.0.0",
+      "fallback_delta": 0,
+      "kind": "official-tests",
+      "selected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "collected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "reports": [
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "call",
+          "outcome": "skipped",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "error": "TypeError: Unsupported types (<class 'jittor.compat.torch.nested._NestedTensor'>) passed to `_pad_across_processes`. Only nested list/tuple/dicts of objects that are valid for `is_torch_tensor` should be passed."
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "call",
+          "outcome": "failed",
+          "xfail": false,
+          "error": "NotImplementedError: Jittor's torch compatibility layer does not implement torch.compile(fullgraph=True)"
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "exit_code": 1,
+      "test_source_sha256": {
+        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+      },
+      "raw_sha256": "5f2b35368aa8dc71d722893774c51052e6316073112f020b320e3094692f77d5"
+    },
+    {
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "python_version": "3.11.17",
+      "numpy_version": "1.26.4",
+      "measurement_sha256": {
+        "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+        "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+        "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+      },
+      "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+      "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+      "backend": "torch",
+      "device": "cuda",
+      "torch_version": "2.11.0+cu128",
+      "library_version": "1.10.1",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "host": "cscg-qh07",
+      "gpu_uuid": "74c10806-7180-6220-a051-09f66b1aafe1",
+      "tf32": false,
+      "fallback_delta": null,
+      "kind": "official-tests",
+      "selected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "collected": [
+        "tests/test_utils.py::UtilsTester::test_send_to_device",
+        "tests/test_utils.py::UtilsTester::test_listify",
+        "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+        "tests/test_utils.py::UtilsTester::test_honor_type",
+        "tests/test_utils.py::UtilsTester::test_find_device",
+        "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+        "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+      ],
+      "reports": [
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "call",
+          "outcome": "skipped",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "setup",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "call",
+          "outcome": "passed",
+          "xfail": false
+        },
+        {
+          "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "phase": "teardown",
+          "outcome": "passed",
+          "xfail": false
+        }
+      ],
+      "collection_errors": [],
+      "exit_code": 0,
+      "test_source_sha256": {
+        "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+        "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+      },
+      "raw_sha256": "f5e3fe27dc05b399883de06ef8cadc582532a80a279350c9b5fa8c7001a3f9ed"
+    }
+  ],
+  "offline_comparisons": {
+    "cpu": {
+      "device": "cpu",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "host": "cscg-qh05",
+      "core_commit": "5683a577147dfe23ddb0fe9a6a414d165d97fb59",
+      "fallback_delta": 0,
+      "status": "passed",
+      "case": "offline-training",
+      "level": "L3",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "max_abs_error": 0.0,
+      "scalar_observations": 57,
+      "batch": 4,
+      "width": 2,
+      "dtype": "float32",
+      "input_sha256": {
+        "candidate": "3a9e30970940cf073d723c450f31fbf899861823833ecca330e59273b6b1778f",
+        "oracle": "a2e8baad891dac7af1512cfb6dc67788bc50249f1361d7ed3b5769e948ccee99"
+      },
+      "timing": {
+        "runner_sha256": "4451e0c2b7a2503f160502e9dc8f5d80e225cbc83bcb10a43397bb4471652e86",
+        "warmup_steps": 20,
+        "blocks": 9,
+        "steps_per_block": 30,
+        "jittor": {
+          "first_ms": 11585.415427980479,
+          "median_ms": 0.7593491987790912,
+          "raw_sha256": "9176c226795ac9feff509720fd8c9ee663aca261a4988e11bb4c3d596b2f70e2"
+        },
+        "torch_eager": {
+          "first_ms": 6.666446977760643,
+          "median_ms": 0.4105600664236893,
+          "max_abs_error": 0.0,
+          "raw_sha256": "7045825aab066a0b421cb0808d3c6fc7b3daa5a01cc41034567218deff08ac2d"
+        },
+        "torch_compile": {
+          "first_ms": 8755.851784022525,
+          "median_ms": 0.519219033109645,
+          "max_abs_error": 5.960464477539063e-08,
+          "raw_sha256": "9f5aa35def0c195e47b13f5e653c1f63686a4f1986567e4980b43c8fcb07a76e"
+        }
+      }
+    },
+    "cuda": {
+      "device": "cuda",
+      "hardware": "NVIDIA GeForce RTX 4090",
+      "host": "cscg-qh07",
+      "gpu_uuid": "74c10806-7180-6220-a051-09f66b1aafe1",
+      "tf32": false,
+      "core_commit": "5683a577147dfe23ddb0fe9a6a414d165d97fb59",
+      "fallback_delta": 0,
+      "status": "passed",
+      "case": "offline-training",
+      "level": "L3",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "atol": 1e-06,
+      "rtol": 1e-05,
+      "max_abs_error": 0.0,
+      "scalar_observations": 57,
+      "batch": 4,
+      "width": 2,
+      "dtype": "float32",
+      "input_sha256": {
+        "candidate": "327b2ff934fdd890d580af40b8aac23bc86614746e47d8d2d6fb9220ecf5ca6e",
+        "oracle": "53c70c573d7d2f5718a0e9c618cd347f8c90427099d7953a9ab45bc7b3deb324"
+      }
+    }
+  }
 }

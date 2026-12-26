@@ -46,3 +46,16 @@ def test_failed_diagnostic_requires_a_finding_and_retains_failure():
         validate_integration_runs([run], verify_sources())
     run['finding'] = 'Explicit diagnostic; does not grant official support.'
     validate_integration_runs([run], verify_sources())
+
+
+def test_protocol_pair_requires_same_host_and_selection():
+    candidate = dict(record(), host='node')
+    oracle = dict(record(), host='node', backend='torch')
+    validate_integration_runs([candidate,oracle], verify_sources())
+    with pytest.raises(ValueError, match='Physical device'):
+        validate_integration_runs([candidate,dict(oracle,host='other')], verify_sources())
+    oracle['collected'] = ['other']
+    for row in oracle['reports']:
+        row['nodeid'] = 'other'
+    with pytest.raises(ValueError, match='selection'):
+        validate_integration_runs([candidate,oracle], verify_sources())
