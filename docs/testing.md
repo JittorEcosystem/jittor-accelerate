@@ -11,6 +11,8 @@ python tools/run_upstream_tests.py --backend torch --output "$STATE/official-tor
 
 `--node` 可重复指定锁定的官方节点。默认节点如下。运行保留官方配置和 conftest，并校验安装包执行模块与上游提交的哈希。
 
+两端的官方测试及 `examples/offline_training.py` 均可指定 `--device cpu`（默认）或 `--device cuda`。使用同一主机上的独立解释器；CUDA 要求同一 GPU UUID 且关闭 TF32。官方测试保留自身的设备选择及跳过规则，CUDA 环境不会把仅限 CPU 的断言移至 GPU。每个设备分别用 `tools/record_results.py --candidate-tests ... --oracle-tests ... --candidate-example ... --oracle-example ...` 导入对拍记录。旧版本证据归档，不计入当前支持状态。
+
 官方示例在固定提交的干净 checkout 中独立执行；记录包含固定来源、完整命令、日志摘要、实际设备放置与服务端 fallback 计数：
 
 ```bash
@@ -53,7 +55,7 @@ CUDA 示例在计算节点上以单卡 `accelerate launch` 执行；记录中的
 
 每项任务选择可运行代表配置，记录模型/checkpoint、规模、dtype、物理设备、容差与目标等级。其他变体保持未验证。CPU、CUDA、ROCm、Ascend 分别验收，记录节点和 worker 的实际张量位置及零 fallback。
 
-本地示例使用 Linear 模型，权重固定 0.25、bias 0.1，SGD lr=0.05，三步训练，batch=4、width=2、float32；atol=1e-6、rtol=1e-5。Accelerate 执行 prepare/backward/optimizer。全部输出、梯度和更新参数均实际求值并检查 CPU 位置。
+本地示例使用 Linear 模型，权重固定 0.25、bias 0.1，SGD lr=0.05，三步训练，batch=4、width=2、float32；atol=1e-6、rtol=1e-5。Accelerate 执行 prepare/backward/optimizer。每步先检查输出、损失、输入梯度、全部参数梯度与更新参数的 dtype 和设备位置，再复制到 CPU 对拍。
 
 未验证：缺少匹配执行证据。部分验证：所列配置已通过。阻塞：存在待满足前置条件或待解决失败。跳过与预期失败单独记录。
 

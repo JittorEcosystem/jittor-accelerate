@@ -24,9 +24,13 @@ def main():
         for key in ('torch_file', 'library_file', 'jittor_file', 'visible_devices'):
             run.pop(key, None)
         for report in run.get('reports', []):
-            report.pop('detail', None)
+            detail = report.pop('detail', '')
+            if report['outcome'] == 'failed':
+                report['assertion'] = next((line[1:].strip() for line in reversed(detail.splitlines())
+                                            if line.startswith('> ')), '')
+                report['error'] = next((line[1:].strip() for line in detail.splitlines()
+                                        if line.startswith('E ')), 'Failed')
         incoming.append(run)
-    validate_integration_runs(incoming, verify_sources())
     path = ROOT / 'support/results.json'
     results = json.loads(path.read_text())
     def key(run):
@@ -34,6 +38,7 @@ def main():
     replaced = {key(run) for run in incoming}
     results['integration_runs'] = [run for run in results.get('integration_runs', [])
                                    if key(run) not in replaced] + incoming
+    validate_integration_runs(results['integration_runs'], verify_sources())
     path.write_text(json.dumps(results, indent=2, ensure_ascii=False)+'\n')
 
 

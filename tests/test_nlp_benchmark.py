@@ -7,7 +7,7 @@ from safetensors.numpy import save_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from bench_nlp import select_indices, summarize_steps, steps_per_rank
-from compare_nlp import compare_files
+from compare_nlp import check_gradient_names, compare_files
 from nlp_step_loop import training_step
 
 
@@ -39,6 +39,19 @@ def test_shared_snapshot_buffers_preserve_preupdate_values_across_shapes():
         torch.testing.assert_close(logits, before.expand(size, -1), atol=0, rtol=0)
         assert buffers[0].data_ptr() != model.scores.data_ptr()
         assert not buffers[0].requires_grad
+
+
+def test_gradient_coverage_checks_names_even_when_counts_match(tmp_path):
+    grad, param = tmp_path/'grad.safetensors', tmp_path/'param.safetensors'
+    tensor = np.ones(2, dtype='float32')
+    save_file({'weight': tensor}, str(param))
+    save_file({'bias': tensor}, str(grad))
+    with pytest.raises(ValueError, match='every NLP parameter'):
+        check_gradient_names(grad, param)
+    check_gradient_names(param, param)
+    save_file({}, str(grad))
+    with pytest.raises(ValueError, match='every NLP parameter'):
+        check_gradient_names(grad, grad)
 
 
 def test_short_benchmark_covers_lengths_without_repeating_examples():

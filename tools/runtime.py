@@ -1,4 +1,4 @@
-"""Runtime identity, pinned source checks and explicit CPU execution."""
+"""Runtime identity, pinned source checks and explicit CPU/CUDA execution."""
 import hashlib
 import importlib
 import importlib.metadata
@@ -43,6 +43,8 @@ def initialize(backend, device="cpu"):
                       JT_USE_PARALLEL_OP_COMPILER='0', OMP_NUM_THREADS='2', OPENBLAS_NUM_THREADS='2')
     if device == 'cpu':
         os.environ.update(CUDA_VISIBLE_DEVICES='', JT_BUILD_NVCC_PATH='', nvcc_path='', JT_BUILD_USE_NCCL='0')
+    else:
+        os.environ['NVIDIA_TF32_OVERRIDE'] = '0'
     if backend == 'jittor':
         os.environ['JITTOR_TORCH_SHIM'] = '1'
         import jittor
@@ -68,9 +70,16 @@ def initialize(backend, device="cpu"):
     cpuinfo = Path('/proc/cpuinfo')
     hardware = next((line.partition(':')[2].strip() for line in cpuinfo.read_text().splitlines() if line.startswith('model name')),platform.machine()) if cpuinfo.exists() else platform.machine()
     if device == 'cuda':
-        hardware = torch.cuda.get_device_name(torch.cuda.current_device())
+        torch.backends.cuda.matmul.allow_tf32 = False
+        torch.backends.cudnn.allow_tf32 = False
+        if torch.backends.cuda.matmul.allow_tf32 or torch.backends.cudnn.allow_tf32:
+            raise RuntimeError('Failed to disable TF32')
+        properties = torch.cuda.get_device_properties(torch.cuda.current_device())
+        hardware = properties.name
     identity = dict(hardware=hardware, python_version=platform.python_version(), numpy_version=importlib.metadata.version('numpy'), measurement_sha256=measurement_hashes(), runtime_payload_digest=payload_digest(config), placement_scope='Explicit device probe; runtime test assertions check workload placement', backend=backend, device=device, torch_version=torch.__version__, torch_file=torch.__file__, library_version=library.__version__, library_file=library.__file__, upstream_commit=config['commit'])
+    identity['host'] = platform.node()
     if device == 'cuda':
+        identity.update(gpu_uuid=str(properties.uuid).removeprefix('GPU-').lower(), tf32=False)
         identity['visible_devices'] = os.environ.get('CUDA_VISIBLE_DEVICES')
     if backend == 'jittor':
         source_root = Path(os.environ['JITTOR_SOURCE_ROOT']).resolve()
@@ -88,6 +97,8 @@ def initialize(backend, device="cpu"):
                     continue
                 rel = path.relative_to(package_root)
                 source = source_root/rel if package_name=='jittor' and rel.parts[0] in ('compat','src','backends') else source_root/'python'/package_name/rel
+                if package_name == 'jittor' and rel.as_posix() == 'compat/shim/_entry/torch/__init__.py':
+                    source = source_root/'compat/shim/resources/torch/__init__.py'
                 if not source.exists():
                     source = source_root/'python'/package_name/rel
                 if not source.is_file() or source.read_bytes()!=path.read_bytes():

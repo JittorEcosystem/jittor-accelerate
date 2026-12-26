@@ -17,13 +17,20 @@ def compare(reference, candidate, atol=1e-5, rtol=1e-4):
     a, b = load_file(str(reference)), load_file(str(candidate))
     if a.keys() != b.keys():
         raise ValueError('Tensor names differ')
+    if not a:
+        raise ValueError('Empty CV snapshot')
     failed, maximum = [], 0.
     for key in a:
         x, y = a[key], b[key]
         if x.shape != y.shape or x.dtype != y.dtype:
             raise ValueError('Shape/dtype differ for '+key)
+        if not (np.isfinite(x).all() and np.isfinite(y).all()):
+            failed.append(dict(name=key, max_abs=None))
+            maximum = None
+            continue
         error = float(np.max(np.abs(x.astype(np.float64)-y.astype(np.float64)))) if x.size else 0.
-        maximum = max(maximum, error)
+        if maximum is not None:
+            maximum = max(maximum, error)
         passed = np.array_equal(x, y) if x.dtype.kind in 'biu' else np.allclose(x, y, atol=atol, rtol=rtol)
         if not passed:
             failed.append(dict(name=key, max_abs=error))
@@ -51,17 +58,19 @@ def main():
             raise ValueError('Incompatible parity runs: '+key)
     assert x['completed'] and y['completed'] and x['frozen_unchanged'] and y['frozen_unchanged']
     assert y['fallback'] == 0
-    assert len(x['records']) == len(y['records'])
+    if not x['records'] or len(x['records']) != len(y['records']):
+        raise ValueError('Expected matching, nonempty CV trajectories')
     rows, passed = [], True
     for left, right in zip(x['records'], y['records']):
         for key in ('step', 'batch_index', 'learning_rate', 'betas'):
             assert left[key] == right[key], (key, left, right)
         step = left['step']
-        row = dict(step=step, loss_abs=abs(left['loss']-right['loss']))
+        finite_loss = np.isfinite(left['loss']) and np.isfinite(right['loss'])
+        row = dict(step=step, loss_abs=abs(left['loss']-right['loss']) if finite_loss else None)
         for kind in ('grad', 'state'):
             row[kind] = compare(a/f'{kind}-{step}.safetensors', b/f'{kind}-{step}.safetensors', args.atol, args.rtol)
             passed &= not row[kind]['failed']
-        passed &= bool(np.isclose(left['loss'], right['loss'], atol=args.atol, rtol=args.rtol))
+        passed &= bool(finite_loss and np.isclose(left['loss'], right['loss'], atol=args.atol, rtol=args.rtol))
         rows.append(row)
     result = dict(passed=passed, atol=args.atol, rtol=args.rtol, steps=rows, rank=x['rank'], world_size=x['world_size'])
     Path(args.output).write_text(json.dumps(result, indent=2)+'\n')
