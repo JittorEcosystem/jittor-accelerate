@@ -11,7 +11,7 @@ python tools/run_upstream_tests.py --backend torch --output "$STATE/official-tor
 
 `--node` 可重复指定锁定的官方节点。默认节点如下。运行保留官方配置和 conftest，并校验安装包执行模块与上游提交的哈希。
 
-两端的官方测试及 `examples/offline_training.py` 均可指定 `--device cpu`（默认）或 `--device cuda`。使用同一主机上的独立解释器；CUDA 要求同一 GPU UUID 且关闭 TF32。官方测试保留自身的设备选择及跳过规则，CUDA 环境不会把仅限 CPU 的断言移至 GPU。每个设备分别用 `tools/record_results.py --candidate-tests ... --oracle-tests ... --candidate-example ... --oracle-example ...` 导入对拍记录。旧版本证据归档，不计入当前支持状态。
+两端的官方测试及 `examples/offline_training.py` 均可指定 `--device cpu`（默认）或 `--device cuda`。使用同一主机上的独立解释器；CUDA 要求同一 GPU UUID 且关闭 TF32。官方测试保留自身的设备选择及跳过规则，CUDA 环境不会把仅限 CPU 的断言移至 GPU。每个设备分别用 `tools/record_results.py --candidate-tests ... --oracle-tests ... --candidate-example ... --oracle-example ...` 导入对拍记录。官方单测只使用当前 Jittor 提交的结果。历史单测单独归档。
 
 官方示例在固定提交的干净 checkout 中独立执行；记录包含固定来源、完整命令、日志摘要、实际设备放置与服务端 fallback 计数：
 
@@ -24,7 +24,9 @@ python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
 
 同一配置的独立原生 PyTorch 执行用 `--backend torch` 记录；`tools/compare_examples.py` 对比日志中的 epoch 指标，`tools/record_example.py --comparison` 写入对拍结果。未执行的示例保持未验证，失败记录同时保存错误与日志摘要。
 
-每条 Jittor 记录都显式标注 `framework_source_commit`。当前集成分支头为 `upstream/lock.json:core_commit`；`previous_core_commits` 列出仍保留有效证据的先前头。记录可以使用其中任一固定提交，但其 `core_commit` 与 `framework_source_commit` 必须一致，验证页会为每条记录打印框架来源，避免两个固定提交的证据被静默混用。要迁移某任务的记录，需在新头重新执行该任务。
+官方示例按任务和设备分别选择 `support/results.json` 中的 Jittor 执行记录。优先使用 `upstream/lock.json` 的 `core_commit`。若该提交尚无记录，按 `previous_core_commits` 从新到旧查找，使用首个有记录的提交。只统计该提交的结果。代表配置通过则显示“已验证”，有记录但没有通过则显示“阻塞”，没有记录才显示“未验证”。当前提交一旦有执行记录，就会取代历史状态，旧的通过记录无法掩盖新的失败。
+
+验证页列出实测提交，并标明当前提交是否待复验。每条记录的 `framework_source_commit` 如有填写，必须与 `core_commit` 一致。历史记录及补丁保留原始来源。
 
 CUDA 示例在计算节点上以单卡 `accelerate launch` 执行；记录中的 `environment` 固定 `USE_TORCH_XLA=0` 与 `DS_ACCELERATOR=cuda`（CPU 运行为 `DS_ACCELERATOR=cpu`）。Jittor shim 提供 `torch_xla` stub，accelerate 默认会将其误判为 XLA；而只要环境安装了 DeepSpeed，accelerate 的 `prepare` 就会导入它并探测 `torch.mps`。这两个变量只选择既定设备，不改变示例或框架字节。数值对拍脚本接受 `--device cpu|cuda`，把同一模型、批次与产物移到指定设备执行。
 
@@ -76,7 +78,7 @@ python tools/run_integration_tests.py --backend torch --device cpu --output "$ST
 
 CUDA 将设备参数改为 `cuda`，在同一物理设备分配内执行两端。维护工具的 `pytest` 与这些真实运行时用例分别执行；协议回归不扩大官方示例的验收范围。
 
-当前支持状态只使用与 `upstream/lock.json` 当前框架提交相符的执行；历史示例和补丁记录仍保留自身的源码身份。CUDA 协议对拍的同步配置必须在两端一致，`run_integration_tests.py` 记录 `CUDA_LAUNCH_BLOCKING`，导入器按运行时、设备和同步配置区分执行。失败保留为 finding；同步配置下通过的记录不授予异步配置支持。
+CUDA 协议对拍的同步配置必须在两端一致，`run_integration_tests.py` 记录 `CUDA_LAUNCH_BLOCKING`，导入器按运行时、设备和同步配置区分执行。失败保留为 finding；同步配置下通过的记录不授予异步配置支持。
 
 ## 托管 CI 与本地运行时交付
 

@@ -172,13 +172,45 @@ def test_historical_patch_stays_bound_to_its_recorded_base_after_repin():
         validate(results,config)
 
 
-def test_historical_pass_does_not_grant_the_current_pin_device_support():
-    config=verify_sources()
-    task=next(t for t in tasks(config)[1:] if t['directory']=='examples/nlp_example.py')
-    results={'runs':[],'examples':[example_record(config)]}
-    assert state(task,'CPU',results,current_core=config['core_commit'])=='verified'
-    assert state(task,'CPU',results,current_core='f'*40)=='unverified'
-    assert results['examples'][0]['outcome']=='passed'
+@pytest.mark.parametrize('new_outcome,expected', [('passed', 'verified'), ('failed', 'blocked')])
+def test_current_example_supersedes_prior_pin_per_device(new_outcome, expected):
+    config = verify_sources()
+    current = example_record(config)
+    prior = dict(current, core_commit=config['previous_core_commits'][0], log_sha256='2'*64)
+    failed = current if new_outcome == 'failed' else prior
+    failed.update(outcome='failed', exit_code=1, error='boom')
+    task = next(t for t in tasks(config)[1:] if t['directory'] == current['task'])
+    results = {'runs': [], 'examples': [prior, dict(current, device='cuda', placement=['cuda']),
+                                       dict(current, backend='torch')]}
+    assert state(task, 'CPU', results) == ('verified' if new_outcome == 'failed' else 'blocked')
+    results['examples'].insert(0, current)
+    validate(results, config)
+    assert state(task, 'CPU', results) == expected
+    results['examples'].append(dict(current))
+    with pytest.raises(ValueError, match='Duplicate example'):
+        validate(results, config)
+
+
+def test_example_summary_uses_lock_order_and_keeps_all_run_details():
+    config = verify_sources()
+    older = example_record(config)
+    newer = dict(older, core_commit='a'*40, outcome='failed', exit_code=1, error='boom', log_sha256='2'*64)
+    config.update(core_commit='f'*40, previous_core_commits=[newer['core_commit'], older['core_commit']])
+    parity = parity_record(dict(config, core_commit=older['core_commit']))
+    results = {'runs': [], 'example_parity': [parity]}
+    for en in (False, True):
+        for runs in ([older, newer], [newer, older]):
+            results['examples'] = runs
+            _, ledger = render(config, results, en)
+            row = next(line for line in ledger.splitlines() if line.startswith('| CPU |'))
+            assert ('Blocked' if en else '阻塞') in row
+            assert 'Jittor `aaaaaaaaaaaa` 0/1' in row and '`ffffffffffff`' in row
+            assert older['core_commit'][:12] not in row
+            assert ('per-step parity' if en else '首步数值对拍') not in row
+            assert all(run['log_sha256'] in ledger for run in runs)
+    config['previous_core_commits'].remove(newer['core_commit'])
+    with pytest.raises(ValueError, match='not an approved pin'):
+        render(config, results, False)
 
 
 @pytest.mark.parametrize('change',[dict(base_commit='0'*40),dict(source='https://example.com/fix'),
@@ -220,6 +252,8 @@ def test_parity_requires_a_passing_pinned_run_and_declared_tolerance():
     validate(base,config)
     broken=deepcopy(base);broken['example_parity'][0]['observations']['loss']['abs_delta']=1.0;broken['example_parity'][0]['max_abs_delta']=1.0
     with pytest.raises(ValueError):validate(broken,config)
+    broken=deepcopy(base);broken['example_parity'][0]['core_commit']=config['previous_core_commits'][0]
+    with pytest.raises(ValueError, match='passing example run'):validate(broken,config)
     broken=deepcopy(base);broken['example_parity'][0]['core_commit']='0'*40
     with pytest.raises(ValueError):validate(broken,config)
     broken=deepcopy(base);broken['example_parity'][0]['input_grad']=False
@@ -364,9 +398,9 @@ def test_template_three_links_and_preserved_cpu_comparison():
             assert item['node'] in ledger
         for node in config['official_nodes']:
             assert node in ledger
-        cuda_tasks={run['task'] for run in results.get('examples',[]) if run['device']=='cuda'
-                    and run.get('framework_source_commit',run.get('core_commit'))==config['core_commit']}
-        assert all((state(row,'CUDA',results)!='unverified')==(row['directory'] in cuda_tasks) for row in tasks(config)[1:])
+        cuda_tasks = {r['task'] for r in results['examples'] if r['device'] == 'cuda' and r['backend'] == 'jittor'}
+        assert all((state(row, 'CUDA', results) != 'unverified') == (row['directory'] in cuda_tasks)
+                   for row in tasks(config)[1:])
 
 
 def test_support_page_shows_accelerator_columns_from_the_same_state():

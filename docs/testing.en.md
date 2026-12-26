@@ -11,7 +11,7 @@ python tools/run_upstream_tests.py --backend torch --output "$STATE/official-tor
 
 `--node` selects a locked official node and may be repeated. Default nodes are listed below. Official configuration and conftest files are retained; installed runtime module hashes must match the upstream pin.
 
-Pass `--device cpu` (default) or `--device cuda` to both official runners and `examples/offline_training.py`. Use independent interpreters on the same host and, for CUDA, the same GPU UUID with TF32 off. The official suite keeps its own device choices and skips; running it in a CUDA environment does not move CPU-only assertions to CUDA. Import each pair separately with `tools/record_results.py --candidate-tests ... --oracle-tests ... --candidate-example ... --oracle-example ...`. Previous pins remain in the evidence archive, not in the current support status.
+Pass `--device cpu` (default) or `--device cuda` to both official runners and `examples/offline_training.py`. Use independent interpreters on the same host and, for CUDA, the same GPU UUID with TF32 off. The official suite keeps its own device choices and skips; running it in a CUDA environment does not move CPU-only assertions to CUDA. Import each pair separately with `tools/record_results.py --candidate-tests ... --oracle-tests ... --candidate-example ... --oracle-example ...`. Only the current Jittor commit determines official unit-test status. Earlier unit tests remain in the archive.
 
 Official examples execute independently in a clean checkout of the pinned commit; records carry the pinned source, the complete command, the log digest, observed device placement and the server fallback count:
 
@@ -24,7 +24,9 @@ python tools/record_example.py --run "$STATE/runs/nlp-jittor.json"
 
 Independent native PyTorch runs of the same configuration are recorded with `--backend torch`; `tools/compare_examples.py` compares the end-of-epoch metrics found in both logs and `tools/record_example.py --comparison` writes the comparison. Unexecuted examples stay unverified; failed records keep both the error and the log digest.
 
-Every Jittor record names its own `framework_source_commit`. The current integration head is `upstream/lock.json:core_commit`; `previous_core_commits` lists earlier heads whose evidence remains valid. A record may carry either pin, but its `core_commit` and `framework_source_commit` must agree, and the validation page prints the framework source for every record, so evidence from two pins is never silently mixed. Re-run a task at the new head to move its record.
+For each official example task and device, the generator looks for Jittor runs in `support/results.json` at the `core_commit` in `upstream/lock.json`. If there are none, it checks `previous_core_commits` from newest to oldest and uses the first commit with runs. Only runs at that commit count. A passing representative configuration earns Verified. Runs with no passes give Blocked. Unverified means there are no runs. A current run immediately supersedes historical results, so an older pass cannot mask a newer failure.
+
+The validation page names the tested commit and flags any pending rerun on the current commit. Each record’s `framework_source_commit`, when present, must match its `core_commit`. Historical records and patches retain their original sources.
 
 CUDA examples run single-GPU `accelerate launch` on a compute node; the recorded `environment` fixes `USE_TORCH_XLA=0` and `DS_ACCELERATOR=cuda` (`DS_ACCELERATOR=cpu` for CPU runs). The Jittor shim ships a `torch_xla` stub that accelerate would otherwise detect as XLA, and accelerate's `prepare` imports an installed DeepSpeed, whose accelerator probe reads `torch.mps`. These variables only select the declared device; they change neither example nor framework bytes. Numerical parity probes take `--device cpu|cuda` and move the same model, batch and artifacts to the requested device.
 
@@ -76,7 +78,7 @@ python tools/run_integration_tests.py --backend torch --device cpu --output "$ST
 
 For CUDA, select `cuda` and execute both runtimes within the same physical device allocation. Host tooling tests run separately from these real-runtime cases. Protocol regressions do not expand official-example acceptance.
 
-Current support states use executions matching the framework commit in `upstream/lock.json`; historical examples and patches retain their own source identity. CUDA protocol comparisons must use the same synchronization configuration on both sides. `run_integration_tests.py` records `CUDA_LAUNCH_BLOCKING`, and the importer distinguishes runtime, device and synchronization configuration. Failures remain findings; a passing synchronous profile does not grant asynchronous-profile support.
+CUDA protocol comparisons must use the same synchronization configuration on both sides. `run_integration_tests.py` records `CUDA_LAUNCH_BLOCKING`, and the importer distinguishes runtime, device and synchronization configuration. Failures remain findings; a passing synchronous profile does not grant asynchronous-profile support.
 
 ## Hosted CI and local runtime delivery
 
