@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Run pinned official tests with their original collection configuration."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
-import sys
 from contextlib import nullcontext
 
 from runtime import ROOT, external_output, initialize, verify_sources
@@ -31,6 +29,7 @@ class Records:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--backend', required=True, choices=['jittor','torch'])
+    parser.add_argument('--device', default='cpu', choices=['cpu', 'cuda'])
     parser.add_argument('--output', required=True)
     parser.add_argument('--node', action='append', help='Pinned official node; repeat to select several')
     args = parser.parse_args()
@@ -40,7 +39,10 @@ def main():
     for node in nodes:
         if node.split('::')[0] not in config['files'] or not node.split('::')[0].endswith('.py'):
             raise ValueError('Node must belong to the locked official snapshot')
-    torch, identity = initialize(args.backend)
+    torch, identity = initialize(args.backend, args.device)
+    from accelerate.test_utils import torch_device
+    if torch.device(torch_device).type != args.device:
+        raise RuntimeError('Accelerate test device differs from requested device')
     if config['library'] == 'ray':
         import ray
         # Ray wheels omit ray.tests; load its unchanged official fixture package.
@@ -51,7 +53,7 @@ def main():
     before = 0
     if args.backend == 'jittor':
         import jittor
-        context = jittor.runtime.scope(use_cuda=0, backend_fallback='error')
+        context = jittor.runtime.scope(use_cuda=int(args.device == 'cuda'), backend_fallback='error')
         before = int(jittor.core.backend_fallback_count())
     with context:
         result = pytest.main(['-q', '-p', 'pytest_timeout', '-c', str(ROOT/'upstream/snapshot'/config['pytest_config']), '--confcutdir', str(ROOT/'upstream/snapshot'), *[str(ROOT/'upstream/snapshot'/node) for node in nodes]], plugins=[records])

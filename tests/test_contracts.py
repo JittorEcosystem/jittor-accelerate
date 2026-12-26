@@ -252,12 +252,24 @@ def test_functional_state_parity_verifies_the_config_task():
 def records():
     config=verify_sources();step={'output':[[1.]],'loss':1.,'input_grad':[[1.,2.]],'parameter_grad':{'weight':[[1.,2.]],'bias':[1.]},'parameters':{'weight':[[.2,.3]],'bias':[.1]}}
     candidate=dict(measurement_sha256=measurement_hashes(),core_commit=config['core_commit'],backend='jittor',device='cpu',torch_file='candidate/torch',library_version=config['version'],upstream_commit=config['commit'],runtime_payload_digest=payload_digest(config),batch=1,width=2,dtype='float32',kind='example',case='offline-training',fallback_delta=0,steps=[deepcopy(step) for _ in range(3)],checkpoint_parameters=step['parameters'])
+    candidate.update(host='test-host',hardware='test-cpu')
     oracle=deepcopy(candidate);oracle.update(backend='torch',torch_file='native/torch',fallback_delta=None)
     return candidate,oracle
 
 
 def test_full_numerical_record_passes():
     assert compare(*records())['status']=='passed'
+
+
+@pytest.mark.parametrize('field', ['host','hardware','gpu_uuid','tf32','device'])
+def test_cuda_training_requires_matching_physical_device_and_math(field):
+    candidate,oracle=records()
+    for record in (candidate,oracle):
+        record.update(device='cuda',gpu_uuid='test-gpu',hardware='GPU',tf32=False)
+    assert compare(candidate,oracle)['device']=='cuda'
+    oracle[field]=True if field=='tf32' else 'different'
+    with pytest.raises(ValueError):
+        compare(candidate,oracle)
 
 
 @pytest.mark.parametrize('corruption',['self_oracle','gradient','nan','fallback','version','missing_step','missing_parameter'])
@@ -275,10 +287,16 @@ def test_numerical_record_rejects_invalid_evidence(corruption):
 
 def test_mixed_suite_preserves_passes_and_failure():
     run=dict(backend='jittor',core_commit=verify_sources()['core_commit'],kind='official-tests',exit_code=1,collection_errors=[],collected=['passed','failed'],reports=[dict(nodeid=n,phase=p,outcome='failed' if n=='failed' and p=='call' else 'passed',xfail=False) for n in ['passed','failed'] for p in ['setup','call','teardown']])
+    run['device']='cpu'
     assert passed_nodes(run)==['passed']
     assert state({'id':'unit-tests'},'CPU',{'runs':[run]})=='partial'
-    run['backend']='torch'
+    assert state({'id':'unit-tests'},'CUDA',{'runs':[run]})=='unverified'
+    run['device']='cuda'
+    assert state({'id':'unit-tests'},'CUDA',{'runs':[run]})=='partial'
     assert state({'id':'unit-tests'},'CPU',{'runs':[run]})=='unverified'
+    assert state({'id':'unit-tests'},'CUDA',{'runs':[run]},current_core='f'*40)=='unverified'
+    run['backend']='torch'
+    assert state({'id':'unit-tests'},'CUDA',{'runs':[run]})=='unverified'
 
 
 def test_recorded_framework_identity_cannot_be_relabelled():
@@ -286,6 +304,31 @@ def test_recorded_framework_identity_cannot_be_relabelled():
     candidate=next(r for r in results['runs'] if r['backend']=='jittor')
     candidate['core_commit']='not-the-pinned-framework'
     with pytest.raises(ValueError):validate(results,config)
+
+
+@pytest.mark.parametrize('corruption',['missing-oracle','gpu','measurement','phase','exit','tolerance','observations','history'])
+def test_official_evidence_is_paired_and_pin_scoped(corruption):
+    config=verify_sources()
+    results=json.loads((ROOT/'support/results.json').read_text())
+    candidate=next(run for run in results['runs'] if run['backend']=='jittor' and run['device']=='cuda')
+    if corruption=='missing-oracle':
+        results['runs']=[run for run in results['runs'] if not (run['backend']=='torch' and run['device']=='cuda')]
+    elif corruption=='gpu':candidate['gpu_uuid']='another-device'
+    elif corruption=='measurement':candidate['measurement_sha256']={}
+    elif corruption=='phase':candidate['reports'].pop()
+    elif corruption=='exit':candidate['exit_code']=2
+    elif corruption=='tolerance':results['offline_comparisons']['cuda']['rtol']=0.01
+    elif corruption=='observations':results['offline_comparisons']['cpu']['scalar_observations']-=1
+    else:results['official_history'][0]['runs'][0]['core_commit']=config['core_commit']
+    with pytest.raises(ValueError):validate(results,config)
+
+
+@pytest.mark.parametrize('field',['raw_sha256','max_abs_error','median_ms','first_ms'])
+def test_offline_timing_rejects_missing_measurements(field):
+    results=json.loads((ROOT/'support/results.json').read_text())
+    del results['offline_comparisons']['cpu']['timing']['torch_compile'][field]
+    with pytest.raises(ValueError,match='timing'):
+        validate(results,verify_sources())
 
 
 def test_official_tasks_use_real_sources_and_cover_every_script():
@@ -308,13 +351,13 @@ def test_official_tasks_use_real_sources_and_cover_every_script():
         tasks(changed)
 
 
-def test_template_four_links_and_preserved_cpu_comparison():
+def test_template_three_links_and_preserved_cpu_comparison():
     config=verify_sources();results=json.loads((ROOT/'support/results.json').read_text())
     for en in (False,True):
         support,ledger=render(config,results,en)
         links=re.findall(r'validation(?:\.en)?\.md#([^)]*)',support)
         anchors=re.findall(r'<a id="([^"]+)"></a>',ledger)
-        assert len(links)==4*len(tasks(config)) and set(links)<=set(anchors)
+        assert len(links)==3*len(tasks(config)) and set(links)<=set(anchors)
         assert 'offline-training' not in support and 'id="offline-training"' in ledger
         assert 'L3; max abs error=' in ledger
         for item in results.get('limitations',[]):
@@ -326,22 +369,23 @@ def test_template_four_links_and_preserved_cpu_comparison():
         assert all((state(row,'CUDA',results)!='unverified')==(row['directory'] in cuda_tasks) for row in tasks(config)[1:])
 
 
-def test_support_page_shows_cpu_column_from_the_same_state():
+def test_support_page_shows_accelerator_columns_from_the_same_state():
     config=verify_sources();results=json.loads((ROOT/'support/results.json').read_text())
     labels={'verified':('已验证','Verified'),'blocked':('阻塞','Blocked'),
             'partial':('部分验证','Partially verified'),'unverified':('未验证','Unverified')}
     for en in (False,True):
         support,_=render(config,results,en)
-        header=('| Task | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en
-                else '| 任务 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |')
+        header=('| Task | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en
+                else '| 任务 | NVIDIA / CUDA | AMD / ROCm | Ascend |')
         assert header in support
         for row in tasks(config):
             title=row['en' if en else 'zh']
             line=next(item for item in support.splitlines() if item.startswith('| [') and title in item)
             cells=[cell.strip() for cell in line.strip('|').split('|')]
-            assert len(cells)==5
-            label=labels[state(row,'CPU',results)][1 if en else 0]
-            assert '['+label+']' in cells[1]
+            assert len(cells)==4
+            for index,device in enumerate(('CUDA','ROCm','Ascend'),start=1):
+                label=labels[state(row,device,results)][1 if en else 0]
+                assert '['+label+']' in cells[index]
 
 
 def test_missing_or_invented_task_names_fail(monkeypatch):

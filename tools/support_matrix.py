@@ -7,11 +7,11 @@ import math
 from pathlib import Path
 import re
 from runtime import ROOT, verify_sources, measurement_hashes, payload_digest
+from compare import check_device
 
 
 EVIDENCE_DEVICES = ('CPU', 'CUDA', 'ROCm', 'Ascend')
 DISPLAY_DEVICES = ('CUDA', 'ROCm', 'Ascend')
-SUPPORT_DEVICES = ('CPU',) + DISPLAY_DEVICES
 EXAMPLE_DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
 OUTCOMES = ('passed', 'failed', 'skipped')
 # Fix PRs live either in the upstream repository or in the campaign fork while
@@ -77,23 +77,81 @@ def pin_suffix(item, en):
     return (', ' if en else '，') + (', ' if en else '，').join(parts)
 
 
-def validate(results,config):
-    validate_integration_runs(results.get('integration_runs', []), config)
+def validate_official(results,config,historical=False):
+    pairs = {}
     for run in results['runs']:
         if run['upstream_commit']!=config['commit'] or run['library_version']!=config['version']:raise ValueError('Stale runtime evidence')
-        if run.get('measurement_sha256')!=measurement_hashes():raise ValueError('Stale measurement code')
+        if not historical and run.get('measurement_sha256')!=measurement_hashes():raise ValueError('Stale measurement code')
         if run['runtime_payload_digest']!=payload_digest(config):raise ValueError('Runtime source mismatch')
-        if run['device']!='cpu' or run['backend'] not in ['jittor','torch']:raise ValueError('Unknown runtime identity')
+        if run['kind']!='official-tests' or run['device'] not in ('cpu','cuda') or run['backend'] not in ['jittor','torch']:raise ValueError('Unknown runtime identity')
+        pair = pairs.setdefault(run['device'], {})
+        if run['backend'] in pair:raise ValueError('Duplicate official execution')
+        pair[run['backend']] = run
         if run['backend']=='jittor':
-            record_core_commit(run,config,'Official test')
+            source=record_core_commit(run,config,'Official test')
+            if historical and source==config['core_commit']:raise ValueError('Current pin in official history')
             if run.get('fallback_delta')!=0:raise ValueError('Framework identity or fallback evidence missing')
-        if run['selected']!=config['official_nodes']:raise ValueError('Official selection differs')
+        if run['selected']!=config['official_nodes'] or run['collected']!=run['selected'] or run['collection_errors']:raise ValueError('Official selection differs')
+        phases = {}
+        for row in run['reports']:
+            node = row['nodeid']
+            reports = phases.setdefault(node, {})
+            if node not in run['collected'] or row['outcome'] not in OUTCOMES or row['phase'] in reports:
+                raise ValueError('Invalid official report')
+            reports[row['phase']] = row['outcome']
+        for node in run['collected']:
+            observed = phases.get(node, {})
+            expected = {'setup','teardown'}
+            if observed.get('setup') == 'passed':
+                expected.add('call')
+            if set(observed) != expected:
+                raise ValueError('Incomplete official phases')
+        if run['exit_code'] != int(any(row['outcome']=='failed' for row in run['reports'])):
+            raise ValueError('Official outcome mismatch')
         if any(run['test_source_sha256'].get(n.split('::')[0])!=config['files'][n.split('::')[0]] for n in run['selected']):raise ValueError('Official test source differs')
-        if len(run.get('raw_sha256',''))!=64:raise ValueError('Raw evidence hash missing')
+        if not _digest(run.get('raw_sha256')):raise ValueError('Raw evidence hash missing')
+    for pair in pairs.values():
+        if set(pair)!={'jittor','torch'}:raise ValueError('Incomplete official pair')
+        candidate,oracle=pair['jittor'],pair['torch']
+        if not candidate.get('measurement_sha256') or candidate['measurement_sha256']!=oracle.get('measurement_sha256'):
+            raise ValueError('Inconsistent official measurement identity')
+        if not historical:
+            check_device(candidate,oracle)
     comp=results.get('comparison')
     if comp:
         if comp['status']!='passed' or comp['device']!='cpu' or comp['upstream_commit']!=config['commit'] or comp['level']!='L3':raise ValueError('Invalid comparison')
         if set(comp['input_sha256'])!={'candidate','oracle'} or comp['scalar_observations']<=0:raise ValueError('Incomplete comparison')
+    for device,comp in results.get('offline_comparisons',{}).items():
+        if device not in pairs or comp['device']!=device or comp['level']!='L3' or comp['status']!='passed' or comp['upstream_commit']!=config['commit']:
+            raise ValueError('Invalid offline comparison')
+        run=pairs[device]['jittor']
+        check_device(comp,run)
+        if record_core_commit(comp,config,'Offline training')!=run['core_commit'] or comp['fallback_delta']!=0:
+            raise ValueError('Invalid offline framework identity')
+        expected=3*(comp['batch']*(1+comp['width'])+1+2*(comp['width']+1))
+        if (comp['dtype']!='float32' or comp['atol']!=1e-6 or comp['rtol']!=1e-5 or comp['scalar_observations']!=expected
+                or not _finite(comp['max_abs_error']) or comp['max_abs_error']<0 or set(comp['input_sha256'])!={'candidate','oracle'}
+                or not all(_digest(value) for value in comp['input_sha256'].values())):
+            raise ValueError('Incomplete offline comparison')
+        if 'timing' in comp:
+            timing = comp['timing']
+            if not _digest(timing.get('runner_sha256')) or any(type(timing.get(key)) is not int or timing[key] <= 0
+                    for key in ('warmup_steps','blocks','steps_per_block')):
+                raise ValueError('Invalid timing configuration')
+            for mode in ('jittor','torch_eager','torch_compile'):
+                sample = timing.get(mode,{})
+                if not _digest(sample.get('raw_sha256')) or any(not _finite(sample.get(key)) or sample[key] <= 0
+                        for key in ('first_ms','median_ms')):
+                    raise ValueError('Missing timing evidence')
+                if mode != 'jittor' and (not _finite(sample.get('max_abs_error')) or sample['max_abs_error'] < 0):
+                    raise ValueError('Missing timing parity')
+
+
+def validate(results,config):
+    validate_integration_runs(results.get('integration_runs', []), config)
+    validate_official(results,config)
+    for history in results.get('official_history',[]):
+        validate_official(history,config,historical=True)
     validate_examples(results,config)
     validate_parity(results,config)
 
@@ -102,11 +160,16 @@ def validate_integration_runs(runs, config):
     """Local protocols retain their own source/device scope and failed findings."""
     expected = {path.relative_to(ROOT).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
                 for path in (ROOT / 'tools/validation').glob('test_*.py')}
+    pairs = {}
     for run in runs:
         if run.get('kind') != 'integration-tests' or run.get('backend') not in ('jittor', 'torch'):
             raise ValueError('Unknown local protocol runtime')
         if run.get('device') not in ('cpu', 'cuda') or not run.get('hardware'):
             raise ValueError('Missing local protocol device identity')
+        pair = pairs.setdefault((run['device'], run.get('cuda_launch_blocking','0')), {})
+        if run['backend'] in pair:
+            raise ValueError('Duplicate local protocol execution')
+        pair[run['backend']] = run
         if run.get('test_sources_sha256') != expected or run.get('measurement_sha256') != measurement_hashes():
             raise ValueError('Stale local protocol source')
         if run.get('upstream_commit') != config['commit'] or run.get('runtime_payload_digest') != payload_digest(config):
@@ -135,6 +198,11 @@ def validate_integration_runs(runs, config):
             raise ValueError('Local protocol outcome mismatch')
         if failed and not run.get('finding'):
             raise ValueError('Failed local protocol requires an explicit finding')
+    for pair in pairs.values():
+        if len(pair) == 2:
+            check_device(pair['jittor'],pair['torch'])
+            if pair['jittor']['collected'] != pair['torch']['collected']:
+                raise ValueError('Local protocol selection mismatch')
 
 
 def example_parity(task, device, results):
@@ -356,8 +424,7 @@ def state(task,device,results,current_core=None):
     def current(run):
         return run.get('framework_source_commit',run.get('core_commit')) == current_core
     if task['id']=='unit-tests':
-        if device!='CPU':return 'unverified'
-        candidates=[r for r in results['runs'] if r['backend']=='jittor' and r['kind']=='official-tests' and current(r)]
+        candidates=[r for r in results['runs'] if r['backend']=='jittor' and r['kind']=='official-tests' and r['device']==device.lower() and current(r)]
         if any(passed_nodes(r) for r in candidates):return 'partial'
         if candidates:return 'blocked'
         return 'unverified'
@@ -367,20 +434,32 @@ def state(task,device,results,current_core=None):
     return 'blocked'
 
 
+def official_summary(run, en):
+    skipped = {row['nodeid'] for row in run['reports'] if row['outcome']=='skipped'}
+    failed = {row['nodeid'] for row in run['reports'] if row['outcome']=='failed'}
+    counts = f"{len(passed_nodes(run))}/{len(run['collected'])}"
+    if en:
+        return f"{run['backend']}: {counts} passed, {len(skipped)} skipped, {len(failed)} failed"
+    return f"{run['backend']}：{counts} 通过，{len(skipped)} 跳过，{len(failed)} 失败"
+
+
 def render(config,results,en):
     validate(results,config);items=tasks(config);suffix='.en' if en else '';states={'unverified':'Unverified' if en else '未验证','partial':'Partially verified' if en else '部分验证','verified':'Verified' if en else '已验证','blocked':'Blocked' if en else '阻塞'}
-    support=[('# Function and device support' if en else '# 功能与芯片支持'),'','[中文](support.md) · [English](support.en.md)','',('Click a device status for tested configurations and results. Ordered by recommended implementation priority; complete the tasks above first.' if en else '点击芯片状态查看已测配置与结果。按建议实施优先级排序，优先完成上方任务。'),'',(f'[Testing](testing{suffix}.md) · [Validation](validation{suffix}.md) · [Official examples](upstream-guide{suffix}.md)' if en else '[测试验收](testing.md) · [验证记录](validation.md) · [官方示例](upstream-guide.md)'),'',('| Task | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en else '| 任务 | CPU | NVIDIA / CUDA | AMD / ROCm | Ascend |'),'|---|---|---|---|---|']
+    support=[('# Function and device support' if en else '# 功能与芯片支持'),'','[中文](support.md) · [English](support.en.md)','',('Click a device status for tested configurations and results. Ordered by recommended implementation priority; complete the tasks above first.' if en else '点击芯片状态查看已测配置与结果。按建议实施优先级排序，优先完成上方任务。'),'',(f'[Testing](testing{suffix}.md) · [Validation](validation{suffix}.md) · [Official examples](upstream-guide{suffix}.md)' if en else '[测试验收](testing.md) · [验证记录](validation.md) · [官方示例](upstream-guide.md)'),'',('| Task | NVIDIA / CUDA | AMD / ROCm | Ascend |' if en else '| 任务 | NVIDIA / CUDA | AMD / ROCm | Ascend |'),'|---|---|---|---|']
     validation=[('# Validation records' if en else '# 验证记录'),'','[中文](validation.md) · [English](validation.en.md)','',('Ordered by recommended implementation priority; complete the tasks above first.' if en else '按建议实施优先级排序，优先完成上方任务。'),'',(f'[Support](support{suffix}.md) · [Acceptance criteria](testing{suffix}.md#acceptance-criteria)' if en else '[功能支持](support.md) · [验收标准](testing.md#acceptance-criteria)'),'']
     for task in items:
-        title=task['en' if en else 'zh'];url=f'testing{suffix}.md' if task['url']=='testing' else task['url'];support.append('| ['+title+']('+url+') | '+' | '.join('['+states[state(task,d,results)]+'](validation'+suffix+'.md#'+task['id']+')' for d in SUPPORT_DEVICES)+' |')
+        title=task['en' if en else 'zh'];url=f'testing{suffix}.md' if task['url']=='testing' else task['url'];support.append('| ['+title+']('+url+') | '+' | '.join('['+states[state(task,d,results)]+'](validation'+suffix+'.md#'+task['id']+')' for d in DISPLAY_DEVICES)+' |')
         validation += ['<a id="'+task['id']+'"></a>','',f'## {title}','',('| Device | Selected scope | Result | Evidence | Not covered |' if en else '| 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |'),'|---|---|---|---|---|']
         for d in EVIDENCE_DEVICES:
             cpu_runs=example_runs(task,'CPU',results) if task['id']!='unit-tests' else []
             if d=='CPU' and (task['id']!='unit-tests' or not any(run.get('device')=='cpu' and run.get('kind')=='official-tests' for run in results['runs'])) and not cpu_runs:
                 continue
             status=state(task,d,results);scope='—';evidence='—';uncovered='Other configurations' if en else '其他配置'
-            if d=='CPU' and task['id']=='unit-tests':
-                runs=[r for r in results['runs'] if r['kind']=='official-tests'];scope=f"{len(config['official_nodes'])} selected official nodes" if en else f"{len(config['official_nodes'])} 个官方节点";evidence='; '.join(r['backend']+': '+str(len(passed_nodes(r)))+'/'+str(len(r['collected']))+(' passed' if en else ' 通过')+pin_suffix(r,en) for r in runs) or '—';uncovered='Remaining official tests and distributed workers' if en else '其余官方测试及分布式 worker'
+            if task['id']=='unit-tests' and any(run['device']==d.lower() for run in results['runs']):
+                runs=[run for run in results['runs'] if run['device']==d.lower()]
+                scope=f"{len(config['official_nodes'])} selected official nodes" if en else f"{len(config['official_nodes'])} 个官方节点"
+                evidence='; '.join(official_summary(run,en) for run in runs)
+                uncovered='Remaining official tests and distributed workers' if en else '其余官方测试及分布式 worker'
             elif task['id']!='unit-tests' and example_runs(task,d,results):
                 runs=example_runs(task,d,results);passed=[r for r in runs if r['outcome']=='passed'];compared=example_comparisons(task,d,results)
                 scripts=sorted({r['script'] for r in runs});worlds=sorted({r['world_size'] for r in runs});precisions=sorted({r['precision'] for r in runs})
@@ -401,6 +480,8 @@ def render(config,results,en):
             validation.append(f'| {d} | {scope} | {states[status]} | {evidence} | {uncovered} |')
         if task['id']=='unit-tests':
             validation += ['',('Selected nodes: ' if en else '选定节点：')+', '.join('`'+p+'`' for p in task['paths']),'']
+            if any(run['device']=='cuda' for run in results['runs']):
+                validation += [('CUDA identifies the test environment. Upstream CPU tensors stay on CPU; the CPU-only optimizer test is skipped.' if en else 'CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；仅限 CPU 的优化器测试跳过。'),'']
         else:
             validation += ['', '['+('Official example' if en else '官方示例')+']('+url+')', '']
             records=[r for r in results.get('examples',[]) if r['task']==task['directory']]
@@ -460,12 +541,26 @@ def render(config,results,en):
             for item in results['limitations']:
                 validation += ['- `'+item['node']+'`: ['+item['en' if en else 'zh']+']('+item['url']+')']
             validation += ['']
-    if results.get('comparison'):
-        c=results['comparison']
+    if results.get('offline_comparisons'):
         validation += ['<a id="offline-training"></a>', '', ('## Local training comparison' if en else '## 本地训练对拍'), '',
                        '[examples/offline_training.py](../examples/offline_training.py)', '',
-                       ('| Device | Selected configuration | Result | Evidence | Not covered |' if en else '| 芯片 | 选定配置 | 结果 | 证据 | 未覆盖 |'), '|---|---|---|---|---|',
-                       f"| CPU | float32, batch={c['batch']}, width={c['width']}, 3 steps | "+('Partially verified' if en else '部分验证')+f" | L3; max abs error={c['max_abs_error']:.3g}; atol={c['atol']}, rtol={c['rtol']} | "+('Distributed execution and other sizes/dtypes' if en else '分布式执行及其他规模/精度')+' |', '']
+                       ('| Device | Selected configuration | Result | Evidence | Not covered |' if en else '| 芯片 | 选定配置 | 结果 | 证据 | 未覆盖 |'), '|---|---|---|---|---|']
+        for device,c in results['offline_comparisons'].items():
+            validation += [f"| {device.upper()} | float32, batch={c['batch']}, width={c['width']}, 3 steps | "+('Partially verified' if en else '部分验证')+f" | L3; max abs error={c['max_abs_error']:.3g}; atol={c['atol']}, rtol={c['rtol']}; fallback={c['fallback_delta']}; `{c['core_commit'][:12]}` | "+('Distributed execution and other sizes/dtypes' if en else '分布式执行及其他规模/精度')+' |']
+        validation += ['']
+        for device,comparison in results['offline_comparisons'].items():
+            timing=comparison.get('timing')
+            if not timing:
+                continue
+            scope=f"{timing['blocks']} × {timing['steps_per_block']}"
+            validation += [(f"{device.upper()}: synchronized steps, {timing['warmup_steps']} warmups, median of {scope} steps. Compilation covers forward and loss only." if en else
+                            f"{device.upper()}：逐步同步，预热 {timing['warmup_steps']} 步，取 {scope} 步的分组均值中位数。仅编译前向和损失计算。"), '',
+                           ('| Runtime | First step (ms) | Steady (ms/step) | Max abs error vs Jittor |' if en else '| 运行时 | 首步 (ms) | 稳态 (ms/步) | 与 Jittor 的最大绝对误差 |'), '|---|---|---|---|']
+            for mode in ('jittor','torch_eager','torch_compile'):
+                sample=timing[mode]
+                error='—' if mode=='jittor' else f"{sample['max_abs_error']:.3g}"
+                validation += [f"| {mode} | {sample['first_ms']:.3f} | {sample['median_ms']:.3f} | {error} |"]
+            validation += ['']
     if results.get('integration_runs'):
         validation += ['<a id="training-protocols"></a>', '',
                        ('## Local training and scaler protocols' if en else '## 本地训练与 scaler 协议'), '',
@@ -481,13 +576,23 @@ def render(config,results,en):
         validation += ['']
         for run in results['integration_runs']:
             if run.get('finding'):
-                validation += ['- ' + run['finding'], '']
+                validation += [f"- {run['backend']} {run['device'].upper()}: {run['finding']}"]
+                for row in run['reports']:
+                    if row['outcome']=='failed':
+                        validation += [f"  - `{row['nodeid'].split('::')[-1]}`: `{row.get('assertion','')}` → `{row.get('error','Failed')}`"]
+                validation += ['']
     validation+=['<a id="execution-results"></a>','',('## Execution evidence' if en else '## 执行证据'),'']
     for r in results['runs']:
-        validation += [f"- {r['backend']} CPU: {len(passed_nodes(r))}/{len(r['collected'])} "+('official nodes passed' if en else '官方节点通过')+f"; upstream {config['version']}; framework {r['torch_version']}; {r['hardware']}; SHA256 `{r['raw_sha256']}`."]
+        validation += [f"- {r['device'].upper()} {official_summary(r,en)}; upstream {config['version']}; framework {r['torch_version']} `{r.get('core_commit','native')}`; {r['hardware']} {r.get('gpu_uuid',r['host'])}; SHA256 `{r['raw_sha256']}`."]
         for report in r['reports']:
             if report['outcome']=='failed' and report['nodeid'] not in {item['node'] for item in results.get('limitations',[])}:
                 validation += ['  - `'+report['nodeid']+'`: '+report.get('error','Failed')]
+    for history in results.get('official_history',[]):
+        validation += ['', ('Earlier results (excluded from current status):' if en else '历史结果（不计入当前状态）：'), '']
+        for run in history['runs']:
+            validation += [f"- {run['device'].upper()} {official_summary(run,en)}; `{run.get('core_commit','native')}`; SHA256 `{run['raw_sha256']}`."]
+        for item in history.get('limitations',[]):
+            validation += ['- `'+item['node']+'`: ['+item['en' if en else 'zh']+']('+item['url']+')']
     return '\n'.join(support)+'\n','\n'.join(validation)+'\n'
 
 
