@@ -12,6 +12,14 @@ def file_digest(path):
     return digest.hexdigest()
 
 
+def initial_state_digest(supplied, output_dir):
+    """Identify the same weights on the run that exports them and the run that loads them."""
+    generated = output_dir / 'initial.safetensors'
+    if supplied is None and generated.is_file():
+        supplied = generated
+    return file_digest(supplied)
+
+
 def numerical_model_options(config):
     """Disable model-config dropout before constructing a numerical reference.
 

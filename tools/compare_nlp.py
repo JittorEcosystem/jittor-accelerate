@@ -63,7 +63,8 @@ def main():
     assert a['completed'] and b['completed']
     assert a['backend'] == 'torch' and b['backend'] == 'jittor'
     for key, default in (('model', 'bert-base-cased'), ('model_revision', None),
-                         ('initial_state_sha256', None)):
+                         ('initial_state_sha256', None), ('rank', 0), ('world_size', 1),
+                         ('local_batch_size', 16)):
         if a.get(key, default) != b.get(key, default):
             raise ValueError('Incompatible parity runs: ' + key)
     assert b['fallback'] == 0

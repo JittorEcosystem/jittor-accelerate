@@ -1,3 +1,5 @@
+import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -6,8 +8,9 @@ import numpy as np
 from safetensors.numpy import save_file
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from bench_nlp import select_indices, summarize_steps, steps_per_rank
-from compare_nlp import check_gradient_names, compare_files
+from bench_nlp import main as bench_main, select_indices, summarize_steps, steps_per_rank
+from compare_nlp import check_gradient_names, compare_files, main as compare_main
+from model_profile import initial_state_digest
 from nlp_step_loop import training_step
 
 
@@ -52,6 +55,48 @@ def test_gradient_coverage_checks_names_even_when_counts_match(tmp_path):
     save_file({}, str(grad))
     with pytest.raises(ValueError, match='every NLP parameter'):
         check_gradient_names(grad, grad)
+
+
+@pytest.mark.parametrize('options,reason', [
+    (['--batch-size', '17'], 'caps --batch-size at 16'),
+    (['--parity', '--parity-shared-snapshots'], 'requires step-eager or compiled-step'),
+])
+def test_official_loop_rejects_unsupported_options_before_launch(tmp_path, monkeypatch, capsys, options, reason):
+    output = tmp_path/'run'
+    monkeypatch.setattr(sys, 'argv', ['bench_nlp', '--backend', 'torch', '--checkout', str(tmp_path),
+                                     '--output', str(output), *options])
+    with pytest.raises(SystemExit) as error:
+        bench_main()
+    assert error.value.code == 2 and reason in capsys.readouterr().err
+    assert not output.exists()
+
+
+def test_exported_nlp_weights_match_their_reuse_in_parity(tmp_path, monkeypatch):
+    reference, candidate = tmp_path/'reference', tmp_path/'candidate'
+    reference.mkdir()
+    candidate.mkdir()
+    initial = reference/'initial.safetensors'
+    weights = {'weight': np.ones(2, dtype='float32')}
+    save_file(weights, str(initial))
+    expected = hashlib.sha256(initial.read_bytes()).hexdigest()
+    assert initial_state_digest(None, candidate) is None
+    for directory, backend, supplied in ((reference, 'torch', None), (candidate, 'jittor', initial)):
+        digest = initial_state_digest(supplied, directory)
+        assert digest == expected
+        receipt = dict(backend=backend, completed=True, parity=True, fallback=0, requested_steps=1,
+                       initial_state_sha256=digest, records=[dict(loss=.5, shape=[16, 32], batch_sha256='a'*64)])
+        (directory/'result.json').write_text(json.dumps(receipt))
+        for kind in ('grad', 'param'):
+            save_file(weights, str(directory/f'{kind}-0.safetensors'))
+    output = tmp_path/'comparison.json'
+    monkeypatch.setattr(sys, 'argv', ['compare_nlp', '--reference', str(reference),
+                                     '--candidate', str(candidate), '--output', str(output)])
+    assert compare_main() == 0 and json.loads(output.read_text())['passed']
+    original = json.loads((candidate/'result.json').read_text())
+    for key, value in [('initial_state_sha256', '0'*64), ('rank', 1), ('world_size', 2), ('local_batch_size', 8)]:
+        (candidate/'result.json').write_text(json.dumps({**original, key: value}))
+        with pytest.raises(ValueError, match=key):
+            compare_main()
 
 
 def test_short_benchmark_covers_lengths_without_repeating_examples():

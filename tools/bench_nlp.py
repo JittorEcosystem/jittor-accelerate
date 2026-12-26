@@ -90,6 +90,13 @@ def main():
     args = parser.parse_args()
     if args.parity_shared_snapshots and not args.parity:
         parser.error('--parity-shared-snapshots requires --parity')
+    if args.execution == 'official-eager':
+        # The pinned script caps the loader at MAX_GPU_BATCH_SIZE and switches
+        # to gradient accumulation, breaking one record per optimizer update.
+        if args.batch_size > 16:
+            parser.error('official-eager caps --batch-size at 16. Use step-eager or compiled-step for larger batches.')
+        if args.parity_shared_snapshots:
+            parser.error('--parity-shared-snapshots requires step-eager or compiled-step')
     if int(os.environ.get('JT_BENCH_STACK_SECONDS', '0')):
         faulthandler.enable()
         faulthandler.dump_traceback_later(int(os.environ['JT_BENCH_STACK_SECONDS']), repeat=True)
@@ -122,7 +129,7 @@ def main():
     from accelerate import Accelerator
     from transformers import AutoConfig, AutoModelForSequenceClassification, AutoTokenizer
     from safetensors.numpy import load_file, save_file
-    from model_profile import (disable_stochastic_layers, file_digest,
+    from model_profile import (disable_stochastic_layers, initial_state_digest,
                                install_tokenizer_selection, numerical_model_options,
                                use_math_attention_reference)
     import example_runtime
@@ -445,7 +452,7 @@ def main():
         record = dict(backend=args.backend, torch_file=torch.__file__,
                       model=args.model, model_revision=args.model_revision,
                       tokenizer=tokenizer_observations,
-                      initial_state_sha256=file_digest(args.initial_state),
+                      initial_state_sha256=initial_state_digest(args.initial_state, out),
                       ddp_diagnostics=ddp_diagnostics,
                       rank=int(os.environ.get('RANK', '0')), world_size=world_size, local_batch_size=args.batch_size,
                       global_batch_size=args.batch_size*world_size,

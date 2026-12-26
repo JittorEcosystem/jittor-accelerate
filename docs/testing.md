@@ -100,7 +100,8 @@ push/PR 的集成契约工作流属于 host 检查。定时/手动 CPU 运行时
 数值模式额外保存更新前的 `logits-N.safetensors`，其中包含分类 logits 和实际 labels；
 默认 logits 与梯度一起从训练步返回独立副本，避免观测到优化器更新后的重新计算值。
 可从这些数据独立重建交叉熵、比较预测概率与类别；正常测速不创建这些副本。
-大模型数值验证可加 `--parity-shared-snapshots`：在更新前将全部梯度复制到同一组
+在 `step-eager` 或 `compiled-step` 数值验证中，可用 `--parity-shared-snapshots`
+在更新前将全部梯度复制到同一组
 预分配缓冲区，并在下一步之前立即保存 CPU 副本；不同输入形状共享这些缓冲区，
 避免每个捕获图保留整套梯度副本。观测直接读取持久缓冲区，训练函数不再返回整套
 梯度以免重放层再次复制；缓冲区会在下一步覆盖，不能跨步持有其视图。
@@ -141,6 +142,8 @@ Triton 实际选择的汇编器，不能仅凭 `torch.version.cuda` 判断编译
 解码器分类器没有 padding token 时复用 EOS，不新增词表项；训练模型关闭不使用的
 KV cache。两端必须使用同一 checkpoint、分词器、真实输入和初始分类头，不能仅设置
 相同随机种子就认为权重相同。结果记录模型、分词器输入字段和共享初值摘要。
+数值对拍导出 `initial.safetensors` 时也会记录该文件的 SHA-256，便于与通过
+`--initial-state` 加载这份权重的运行核对。
 
 `bench_cv.py --model TIMM_MODEL` 与 `cv_parity.py --model TIMM_MODEL` 使用相同
 模型入口，保持 224×224 输入、冻结主干、训练 `get_classifier()` 的参数及训练态
@@ -171,10 +174,13 @@ math SDPA；正常测速保留模型的训练配置与默认注意力后端。�
 两端及对应数值探针必须使用同一值；CV 的共享图片快照第二维须与此值一致。
 结果同时记录本地和全局 batch，改变 batch 后须按实际 epoch 步数设置预热与窗口，
 不能跨 batch 直接比较步时。NLP 保持全部参数训练，CV 保持官方示例的冻结主干协议。
+固定版本的 NLP 官方脚本将每卡 batch 限制为 16，更大的请求会进入梯度累积逻辑。
+每卡 batch 超过 16 时，请选择 `step-eager` 或 `compiled-step`，确保每个计时步对应一次优化器更新。
 `bench_cv.py --save-evaluation` 可在评估阶段保存每个 epoch 的完整 logits 和 labels，
 同时保存训练参数和 buffer 的状态，便于用同一状态交叉评估。`--audit-training` 是诊断模式，
 逐步核对实际输入摘要、更新前后的 LR/betas；不要将审计运行当作正式吞吐量结果。
-这些记录用于检查参数的 FP32 舍入差异是否影响任务输出。评估快照位于训练步计时之外；严格梯度和
+这些记录用于检查参数的 FP32 舍入差异是否影响任务输出。各 rank 在写完评估快照后同步，
+再开始下一轮训练。快照写入、评估和等待时间单独记录。严格梯度和
 参数预算的失败仍须原样保留，任务输出接近不能自动将其改为通过。
 
 `tools/bench_cv.py` 使用固定官方示例的 PetsDataset、真实 JPEG、切分、224×224
@@ -183,8 +189,8 @@ math SDPA；正常测速保留模型的训练配置与默认注意力后端。�
 `compiled-features` 只编译冻结的 `forward_features`，分类头和训练更新仍正常运行，
 训练态 BatchNorm 的 running stats 与计数器继续更新。
 
-两端显式设置 `cudnn.benchmark=False`，使卷积算法选择保持可复现；FP32 与关闭 TF32
-的设置同时应用于数值对拍和测速。
+两端显式设置 `cudnn.benchmark=False`，使卷积算法选择保持可复现。数值对拍和测速
+默认使用 FP32 并关闭 TF32。
 
 `compiled-step` 将前向、反向、Adam 更新和梯度清理放入整步编译函数，取数、传输和
 原有 OneCycleLR 调度仍位于外部并计入步时。两端均可选择该模式；原生 Torch 使用
@@ -231,7 +237,7 @@ python tools/bench_distributed.py --backend jittor --example cv --python "$CANDI
   --warmup-steps 736 --num-workers 8
 ```
 
-每卡 batch 保持 NLP 16、CV 64，两卡 global batch 分别为 32、128。聚合 step 取
+每卡 batch 默认为 NLP 16、CV 64，两卡 global batch 分别为 32、128。聚合 step 取
 两 rank 相同步编号的最大值，同时报告最慢 rank 的均值。总吞吐等于 global batch
 除以聚合 step 用时；弱扩展效率等于两卡吞吐除以单卡吞吐的两倍。单卡参考保持
 相同精度、执行模式和每 rank CPU 预算。记录物理卡型、互连、编译成本、末段和

@@ -107,7 +107,7 @@ logits and the actual labels. By default the training step returns independent l
 gradient snapshots so observation cannot recompute them after an optimizer write.
 These files support independent cross-entropy reconstruction, probability and
 prediction comparisons; ordinary timing does not create these snapshots.
-Large numerical runs can add `--parity-shared-snapshots`: copy every gradient to
+In `step-eager` or `compiled-step`, use `--parity-shared-snapshots` to copy every gradient to
 preallocated buffers before the update, then save CPU copies before the next step.
 Input signatures share these buffers instead of retaining a full gradient copy
 in every captured graph. Observation reads the persistent buffers directly rather
@@ -163,12 +163,17 @@ probe must use the same value; the second dimension of shared CV image fixtures
 must match it. Results record local and global batch sizes. Set warmup and window
 lengths from the actual steps per epoch, and compare step times at matching batch
 sizes. NLP trains all parameters; CV retains the official frozen-backbone protocol.
+The pinned NLP script caps each GPU batch at 16 and uses gradient accumulation
+for larger requests. For batches above 16, select `step-eager` or `compiled-step`
+so each measured step represents one optimizer update.
 `bench_cv.py --save-evaluation` saves complete logits, labels, trainable parameters
 and buffers for each evaluation epoch, allowing both runtimes to evaluate the same
 state. `--audit-training` is diagnostic: it records actual input hashes and LR/betas
 before and after every update; do not present audit runs as throughput measurements.
 Evaluation snapshots stay outside training-step timing and assess the task impact of FP32 parameter
-rounding differences. Preserve failed strict gradient and parameter checks;
+rounding differences. Ranks finish writing snapshots before synchronizing for the next
+epoch. The report lists snapshot time separately from evaluation and rank waits.
+Preserve failed strict gradient and parameter checks;
 similar task outputs do not automatically turn them into passes.
 
 `bench_nlp.py --model CHECKPOINT` selects both the sequence classifier and the
@@ -178,6 +183,8 @@ without padding reuse EOS without adding a vocabulary entry, and training models
 disable unused KV caches. Both frameworks must share the checkpoint, tokenizer,
 real inputs and initial classifier state; equal random seeds alone do not prove
 equal weights. Records include the model, tokenizer input fields and initial-state digest.
+When a parity run exports `initial.safetensors`, the record includes its SHA-256
+so the comparator can match the run that loads it with `--initial-state`.
 
 `bench_cv.py --model TIMM_MODEL` and `cv_parity.py --model TIMM_MODEL` select the
 same model. They retain 224×224 inputs, a frozen backbone, trainable
@@ -226,7 +233,7 @@ compiles only frozen `forward_features`. The classifier and training updates
 still run normally; training BatchNorm keeps updating statistics and counters.
 
 Both stacks explicitly set `cudnn.benchmark=False` for reproducible convolution
-algorithm selection. FP32 and disabled TF32 apply to numerical probes and timings.
+algorithm selection. Probes and timings default to FP32 with TF32 disabled.
 
 `compiled-step` compiles forward, backward, Adam updates and gradient clearing
 together. Fetch/transfer and the original OneCycleLR schedule remain outside
@@ -288,7 +295,7 @@ python tools/bench_distributed.py --backend jittor --example cv --python "$CANDI
   --warmup-steps 736 --num-workers 8
 ```
 
-Per-device batches stay at NLP 16 and CV 64, giving global batches of 32 and
+Default per-device batches are NLP 16 and CV 64, giving global batches of 32 and
 128 on two GPUs. Aggregate each step using the maximum of corresponding rank
 records, also reporting the slowest rank's mean. Global throughput is global
 batch divided by aggregate step time. Weak scaling efficiency is two-device

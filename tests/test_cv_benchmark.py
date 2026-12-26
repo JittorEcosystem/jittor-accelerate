@@ -16,10 +16,10 @@ from compare_cv import compare, main as compare_main
 @pytest.mark.parametrize('key,left,right', [
     ('mixed_precision', 'no', 'bf16'),
     ('attention_reference', 'math', 'flash'),
+    ('attention_configuration', [dict(module='attn', fused=True)], [dict(module='attn', fused=False)]),
+    ('local_batch_size', 64, 32),
 ])
 def test_comparison_rejects_different_compute_protocols(tmp_path, monkeypatch, key, left, right):
-    import json
-    import compare_cv
     paths = [tmp_path/'reference', tmp_path/'candidate']
     for path, backend, value in zip(paths, ('torch', 'jittor'), (left, right)):
         path.mkdir()
@@ -28,7 +28,7 @@ def test_comparison_rejects_different_compute_protocols(tmp_path, monkeypatch, k
     monkeypatch.setattr(sys, 'argv', ['compare_cv.py', '--reference', str(paths[0]),
                                      '--candidate', str(paths[1]), '--output', str(output)])
     with pytest.raises(ValueError, match=key):
-        compare_cv.main()
+        compare_main()
     assert not output.exists()
 
 

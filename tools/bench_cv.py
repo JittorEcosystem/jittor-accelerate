@@ -304,11 +304,8 @@ def main():
                     correct += int((predictions == references).long().sum().item())
                     count += int(references.shape[0])
             synchronize()
-            wait_start = time.perf_counter()
-            if accelerator.num_processes > 1:
-                accelerator.wait_for_everyone()
-            rank_wait_seconds = time.perf_counter()-wait_start
-            epoch_record.update(eval_seconds=wait_start-eval_start, accuracy=correct/count, eval_samples=count)
+            eval_end = time.perf_counter()
+            epoch_record.update(eval_seconds=eval_end-eval_start, accuracy=correct/count, eval_samples=count)
             if args.save_evaluation:
                 from safetensors.numpy import save_file
                 filename = out / f'evaluation-{epoch}.safetensors'
@@ -322,7 +319,12 @@ def main():
                 state_filename = out / f'evaluation-state-{epoch}.safetensors'
                 save_file(state, str(state_filename))
                 epoch_record['evaluation_state_snapshot'] = str(state_filename)
-            epoch_record['eval_rank_wait_seconds'] = rank_wait_seconds
+                epoch_record['evaluation_snapshot_seconds'] = time.perf_counter()-eval_end
+            # Keep a slower peer's snapshot writes out of the next training step.
+            wait_start = time.perf_counter()
+            if accelerator.num_processes > 1:
+                accelerator.wait_for_everyone()
+            epoch_record['eval_rank_wait_seconds'] = time.perf_counter()-wait_start
             epochs.append(epoch_record)
         if jt is not None:
             assert jt.core.backend_fallback_count() == 0
