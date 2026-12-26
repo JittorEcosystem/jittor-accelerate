@@ -13,6 +13,25 @@ from bench_distributed import aggregate
 from compare_cv import compare, main as compare_main
 
 
+@pytest.mark.parametrize('key,left,right', [
+    ('mixed_precision', 'no', 'bf16'),
+    ('attention_reference', 'math', 'flash'),
+    ('attention_configuration', [dict(module='attn', fused=True)], [dict(module='attn', fused=False)]),
+    ('local_batch_size', 64, 32),
+])
+def test_comparison_rejects_different_compute_protocols(tmp_path, monkeypatch, key, left, right):
+    paths = [tmp_path/'reference', tmp_path/'candidate']
+    for path, backend, value in zip(paths, ('torch', 'jittor'), (left, right)):
+        path.mkdir()
+        (path/'result.json').write_text(json.dumps(dict(backend=backend, model='resnet50d', **{key: value})))
+    output = tmp_path/'comparison.json'
+    monkeypatch.setattr(sys, 'argv', ['compare_cv.py', '--reference', str(paths[0]),
+                                     '--candidate', str(paths[1]), '--output', str(output)])
+    with pytest.raises(ValueError, match=key):
+        compare_main()
+    assert not output.exists()
+
+
 def test_cv_steady_and_tail_keep_fetch_cost_and_exclude_only_warmup():
     rows = [dict(total=value / 1000, data=2 / 1000) for value in (900, 10, 20, 30, 40)]
     result = summarize(rows, 1, 64, 2)
