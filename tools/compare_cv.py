@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare every CV gradient, classifier parameter and BatchNorm buffer.
+"""Compare CV logits, labels, gradients, classifier parameters and BatchNorm buffers.
 
 Default FP32 budgets are the integration runner's general L2 tolerances.
 Integer counters must match exactly. Stricter budgets can be requested and
@@ -13,8 +13,16 @@ import numpy as np
 from safetensors.numpy import load_file
 
 
-def compare(reference, candidate, atol=1e-5, rtol=1e-4):
+def compare(reference, candidate, atol=1e-5, rtol=1e-4, *, predictions=False):
     a, b = load_file(str(reference)), load_file(str(candidate))
+    if predictions:
+        for tensors in (a, b):
+            if set(tensors) != {'logits', 'labels'}:
+                raise ValueError('Expected logits and labels in each CV prediction snapshot')
+            logits, labels = tensors['logits'], tensors['labels']
+            if (logits.ndim != 2 or not logits.size or labels.shape != (len(logits),)
+                    or labels.dtype.kind not in 'iu'):
+                raise ValueError('Expected batched CV logits and one integer label per image')
     if a.keys() != b.keys():
         raise ValueError('Tensor names differ')
     if not a:
@@ -68,8 +76,9 @@ def main():
         step = left['step']
         finite_loss = np.isfinite(left['loss']) and np.isfinite(right['loss'])
         row = dict(step=step, loss_abs=abs(left['loss']-right['loss']) if finite_loss else None)
-        for kind in ('grad', 'state'):
-            row[kind] = compare(a/f'{kind}-{step}.safetensors', b/f'{kind}-{step}.safetensors', args.atol, args.rtol)
+        for kind in ('logits', 'grad', 'state'):
+            name = f'{kind}-{step}.safetensors'
+            row[kind] = compare(a/name, b/name, args.atol, args.rtol, predictions=kind == 'logits')
             passed &= not row[kind]['failed']
         passed &= bool(finite_loss and np.isclose(left['loss'], right['loss'], atol=args.atol, rtol=args.rtol))
         rows.append(row)
