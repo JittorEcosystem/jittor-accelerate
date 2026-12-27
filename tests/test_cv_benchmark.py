@@ -118,6 +118,8 @@ def test_cv_comparison_requires_observations_and_finite_losses(tmp_path, monkeyp
         receipt['records'] = [dict(step=0, batch_index=0, learning_rate=.01,
                                    betas=[.9, .999], loss=float('inf'))]
         (directory/'result.json').write_text(json.dumps(receipt))
+        save_file({'logits': np.ones((1, 2), dtype='float32'), 'labels': np.array([0])},
+                  str(directory/'logits-0.safetensors'))
         for kind in ('grad', 'state'):
             save_file({'weight': np.ones(2, dtype='float32')}, str(directory/f'{kind}-0.safetensors'))
     with pytest.raises(SystemExit) as error:
