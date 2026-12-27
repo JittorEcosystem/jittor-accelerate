@@ -127,3 +127,45 @@ def test_cv_comparison_requires_observations_and_finite_losses(tmp_path, monkeyp
     assert error.value.code == 1
     result = json.loads(output.read_text())
     assert not result['passed'] and result['steps'][0]['loss_abs'] is None
+
+
+@pytest.mark.parametrize('mismatch', [None, 'logits', 'labels'])
+def test_cv_comparison_checks_predictions_even_when_loss_matches(tmp_path, monkeypatch, mismatch):
+    output = tmp_path/'comparison.json'
+    monkeypatch.setattr(sys, 'argv', ['compare_cv', '--reference', str(tmp_path/'torch'),
+                                     '--candidate', str(tmp_path/'jittor'), '--output', str(output)])
+    for backend in ('torch', 'jittor'):
+        directory = tmp_path/backend
+        directory.mkdir()
+        record = dict(step=0, batch_index=0, learning_rate=.01, betas=[.9, .999], loss=1.)
+        receipt = dict(backend=backend, completed=True, frozen_unchanged=True,
+                       rank=0, world_size=1, fallback=0, records=[record])
+        (directory/'result.json').write_text(json.dumps(receipt))
+        for kind in ('grad', 'state'):
+            save_file({'weight': np.ones(2, dtype='float32')}, str(directory/f'{kind}-0.safetensors'))
+        observations = {'logits': np.array([[1., 2.]], dtype='float32'), 'labels': np.array([0])}
+        if backend == 'jittor' and mismatch:
+            observations[mismatch] += 1
+        save_file(observations, str(directory/'logits-0.safetensors'))
+    if mismatch:
+        with pytest.raises(SystemExit) as error:
+            compare_main()
+        assert error.value.code == 1
+    else:
+        compare_main()
+    result = json.loads(output.read_text())
+    assert result['passed'] is (mismatch is None)
+    expected = [dict(name=mismatch, max_abs=1.)] if mismatch else []
+    assert result['steps'][0]['logits']['failed'] == expected
+
+
+@pytest.mark.parametrize('observations', [
+    {'labels': np.array([0])},
+    {'logits': np.empty((0, 2)), 'labels': np.empty(0, dtype='int64')},
+    {'logits': np.ones((1, 2)), 'labels': np.array([0.])},
+])
+def test_cv_comparison_rejects_matching_malformed_predictions(tmp_path, observations):
+    path = tmp_path/'logits-0.safetensors'
+    save_file(observations, str(path))
+    with pytest.raises(ValueError, match='logits'):
+        compare(path, path, predictions=True)
