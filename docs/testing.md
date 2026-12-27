@@ -220,10 +220,12 @@ PIL / NumPy 通路按 pass 和样本索引确定裁剪，使用对数均匀宽�
 排除冷编译的数字也不能代表新机器首次运行或未修改官方脚本的完整总用时。
 
 `tools/cv_parity.py` 接收外部共享 safetensors 权重、真实裁剪 images / labels 数组，
-逐步保存全部分类头梯度、更新参数和 BatchNorm buffer，并验证冻结权重未变化。
+每一步将更新前的 logits 和标签保存到 `logits-N.safetensors`，同时保存全部分类头
+梯度、更新后的参数和 BatchNorm buffer，并验证冻结权重未变化。
 两卡每 rank 选择不同图片 batch，和独立 Torch 的同一 rank 对拍。
-`tools/compare_cv.py` 使用通用 FP32 L2 预算 `atol=1e-5, rtol=1e-4`，整数计数必须
-精确一致；可以另跑严格预算并保留其失败。数值快照与性能测试分别执行。
+`tools/compare_cv.py` 对 logits 等浮点输出使用通用 FP32 L2 预算
+`atol=1e-5, rtol=1e-4`。标签和整数计数必须精确一致。预测快照缺失或为空时，
+对拍失败。可以另跑严格预算并保留其失败。数值快照与性能测试分别执行。
 原生 Torch 的 `--fp64-reference` 仅用于诊断近零梯度的舍入和优化器放大效应，
 不参与 FP32 性能比较；比较工具会拒绝混合 dtype 的轨迹。
 

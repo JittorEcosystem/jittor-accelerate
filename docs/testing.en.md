@@ -274,12 +274,15 @@ throughput without per-step synchronization. Excluding cold compilation also
 does not establish first-run wall time or full unmodified official-script runtime.
 
 `tools/cv_parity.py` takes external shared safetensors weights and real cropped
-images / labels arrays. It saves every classifier gradient, updated parameter
-and BatchNorm buffer and verifies frozen parameters remain unchanged. With two
+images and labels. At every step it saves pre-update logits and labels in
+`logits-N.safetensors`, classifier gradients, updated parameters and BatchNorm
+buffers. It also verifies that frozen parameters remain unchanged. With two
 ranks, each rank selects different images and compares against the independent
 Torch run's same rank. `tools/compare_cv.py` uses general FP32 L2 budgets,
-`atol=1e-5, rtol=1e-4`, with exact integer counters. Stricter runs and their
-failures can be retained separately. Snapshot and timing runs are separate.
+`atol=1e-5, rtol=1e-4`, including for logits. Labels and integer counters must
+match exactly. A missing or empty prediction snapshot fails comparison.
+Keep stricter runs and their failures separate from the default results.
+Collect snapshots separately from timing runs.
 Native Torch `--fp64-reference` diagnoses near-zero gradient rounding and
 optimizer amplification. It is excluded from FP32 timing comparisons, and the
 comparison tool rejects trajectories with different dtypes.
