@@ -172,6 +172,23 @@ def test_historical_patch_stays_bound_to_its_recorded_base_after_repin():
         validate(results,config)
 
 
+def test_superseded_patch_caveat_clears_after_unpatched_repin():
+    config=deepcopy(verify_sources())
+    old_record=patched_record(config)
+    old=config['core_commit']
+    config['core_commit']='f'*40
+    config['previous_core_commits']=[old]
+    new_record=example_record(config)
+    new_record['log_sha256']='2'*64
+    results={'runs':[],'comparison':None,'examples':[old_record],'example_comparisons':[]}
+    _,ledger_before=render(config,results,True)
+    assert 'Bounded by pending Jittor fix' in ledger_before
+    results['examples'].append(new_record)
+    _,ledger_after=render(config,results,True)
+    assert 'Bounded by pending Jittor fix' not in ledger_after
+    assert old_record['log_sha256'] in ledger_after and new_record['log_sha256'] in ledger_after
+
+
 @pytest.mark.parametrize('new_outcome,expected', [('passed', 'verified'), ('failed', 'blocked')])
 def test_current_example_supersedes_prior_pin_per_device(new_outcome, expected):
     config = verify_sources()

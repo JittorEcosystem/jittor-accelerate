@@ -174,7 +174,9 @@ def main():
                   attention_configuration=attention_configuration,
                   torch_file=torch.__file__, torch_version=torch.__version__, cuda_version=torch.version.cuda,
                   core_commit=(subprocess.check_output(
-                      ['git', '-C', str(Path(jt.__file__).resolve().parents[2]), 'rev-parse', 'HEAD'],
+                      ['git', '-C', str(Path(os.environ.get('JITTOR_SOURCE_ROOT')
+                                             or Path(jt.__file__).resolve().parents[2]).resolve()),
+                       'rev-parse', 'HEAD'],
                       text=True).strip() if candidate else None),
                   measurement_sha256={name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
                                       for name in ('cv_parity.py', 'model_profile.py', 'cv_training_step.py')},
