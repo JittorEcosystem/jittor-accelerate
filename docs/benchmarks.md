@@ -77,6 +77,20 @@
 
 Jittor 兼容层在 core `2be8a7ca` 中把 `num_workers>0` 退化为训练线程上的串行获取；原生 PyTorch 用 4 个 worker 进程预取。把两侧都设为串行加载后，每步耗时回到同一水平（Jittor 略快 5%）。因此官方工作流的 cv 差距是**数据加载驱动**的，而不是卷积计算；cuDNN 与 cuBLAS 均已被 Jittor 使用。
 
+### 多进程 DataLoader 复测（core `4498ab1fd689` 与待合入 PR `#19613`）
+
+在单张空闲 NVIDIA GeForce RTX 4090 上，对同一共享权重与裁剪计划（`resnet50d`、Oxford-IIIT Pets 3680 张图像、batch 64、3 epoch × 46 步、4 个非持久化 worker、严格 FP32 且关闭 TF32、`JT_CUDA_KERNEL_MATH=strict`、fallback 计数 0）复测：
+
+| 运行版本 | 均值 | 中位数 | P95 | 吞吐 | 数据等待均值 | Epoch 1/2 重启等待 | 端到端 | 最大 loss 差 |
+|---|---|---|---|---|---|---|---|---|
+| 原生 PyTorch 2.11.0+cu128（eager） | 67.92 ms | 57.14 ms | 109.31 ms | 942.3 img/s | 31.42 ms | 421 / 367 ms | 13.87 s | — |
+| Jittor `4498ab1fd689`（基线） | 100.19 ms | 46.84 ms | 69.98 ms | 638.8 img/s | 53.85 ms | 3308 / 3145 ms | 28.97 s | 4.77e-07 |
+| Jittor `4498ab1fd689` + 待合入 [PR #19613](https://github.com/Jittor/jittor/pull/19613) | 58.15 ms | 46.60 ms | 70.29 ms | 1100.7 img/s | 11.99 ms | 596 / 594 ms | 14.61 s | 4.77e-07 |
+
+- 在 `4498ab1fd689` 上，Jittor 已使用真正的多进程 DataLoader 且稳态计算中位数（46.84 ms）快于原生 PyTorch eager（57.14 ms），但每次 epoch 边界重启 4 个子进程均会重新导入 `jittor` 与 Torch 兼容层，带来约 3.1–3.3 s 停顿。
+- 待合入的 [Jittor PR #19613](https://github.com/Jittor/jittor/pull/19613) 让纯 CPU Jittor 进程在 CUDA 构建下保持单线程，并为默认 DataLoader worker 复用单线程 CPU forkserver，使 epoch 重启等待降至约 0.59 s（约 5.4× 加速），端到端时间降至 14.61 s，均值达到 58.15 ms/步（相对基线 1.72×，相对原生 PyTorch eager 1.17×）。
+- 同一基线 `4498ab1fd689` 上，共享输入 3 步像素输入梯度对拍最大绝对误差已由 `5.95e-04` 降至 `2.14e-08`（PR `#19613` 上为 `2.61e-08`，28,901,376 个元素全部通过，0 fallback）。以上 PR `#19613` 行属于待合入诊断结果，合入并更新主仓 pin 后再作为已固定基线复验。
+
 ## 首次编译
 
 Jittor 按张量形状特化 JIT 编译。空缓存下的第一次运行既构建 core（约 8 分钟，只发生一次），也为每个新形状编译内核：

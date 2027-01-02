@@ -27,8 +27,8 @@ Accelerate 1.10.1 的 Jittor Torch 前端集成、官方测试与可复现 CPU �
 | 组件 | 版本 |
 |---|---|
 | Accelerate | `1.10.1` / [`623cc0ba588d`](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f) |
-| Jittor / jittor-compat | 2.0.2 / `e9f936937565`（本地集成提交） |
-| 原生参考 | PyTorch `2.11.0+cpu` |
+| Jittor / jittor-compat | 2.0.0 / [`4498ab1fd689`](https://github.com/Jittor/jittor/commit/4498ab1fd6893b40d0af588facd1630d68eaec11) |
+| 原生参考 | PyTorch `2.11.0` |
 | Python | 3.11 |
 
 本仓库维护测试与集成。公共 Torch API 问题修回 jittor-compat，计算问题修回 Jittor；确认可复现的上游私有接口不兼容后才增加运行时适配。
