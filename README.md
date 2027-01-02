@@ -27,7 +27,7 @@ Accelerate 1.10.1 的 Jittor Torch 前端集成、官方测试与可复现 CPU �
 | 组件 | 版本 |
 |---|---|
 | Accelerate | `1.10.1` / [`623cc0ba588d`](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f) |
-| Jittor / jittor-compat | 2.0.0 / [`4498ab1fd689`](https://github.com/Jittor/jittor/commit/4498ab1fd6893b40d0af588facd1630d68eaec11) |
+| Jittor / jittor-compat | 2.0.0 / [`57a8ac6af41f`](https://github.com/Jittor/jittor/commit/57a8ac6af41ff5693435e4735bee36487a78eab6) |
 | 原生参考 | PyTorch `2.11.0` |
 | Python | 3.11 |
 

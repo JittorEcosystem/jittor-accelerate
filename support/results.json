@@ -4294,16 +4294,16 @@
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
       "library_version": "1.10.1",
       "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
-      "log_sha256": "6903cc2849dbc086f1b119b6aa99b5591f690e687cea8fd3fd1e56d7880f1b8d",
-      "log_path": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round47/cuda_verify/cv-torch-cuda.log",
-      "duration_seconds": 39.862,
+      "log_sha256": "e53cdb8eae95950293c64709ce2ac9cacaba14c187d8945b2a2d4be9626761f0",
+      "log_path": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round48/m03_e9c108ef8/cv-torch-cuda.log",
+      "duration_seconds": 22.96,
       "hostname": "cscg-qh00",
       "placement": [
         "cuda"
       ],
       "reports": [
         {
-          "pid": 2548868,
+          "pid": 1905731,
           "fallback": null,
           "jittor_version": null,
           "jittor_file": null,
@@ -4317,7 +4317,7 @@
           "accelerator_state_keys": []
         },
         {
-          "pid": 2550520,
+          "pid": 1905789,
           "fallback": null,
           "jittor_version": null,
           "jittor_file": null,
@@ -4348,14 +4348,17 @@
           ]
         }
       ],
-      "gpu": "1",
+      "slurm_job_id": "330105",
+      "gpu": "0",
       "mixed_precision": "no",
       "checkout": "/home/ldy/jittor-lab/accelerate-nlp/upstream",
       "environment": {
         "HF_HOME": "/mnt/atlas/ShareStorage/HF_HOME",
+        "HF_HUB_OFFLINE": "1",
         "OMP_NUM_THREADS": "2",
         "OPENBLAS_NUM_THREADS": "2",
         "NVIDIA_TF32_OVERRIDE": "0",
+        "JT_CUDA_KERNEL_MATH": "strict",
         "DS_ACCELERATOR": "cuda"
       }
     },
@@ -4470,14 +4473,479 @@
         ],
         "manifest_sha256": "1091b110775c9997a0fe05117aa7e8d02a0713e4be14c050f67f35e8493f742d"
       }
+    },
+    {
+      "task": "examples/cv_example.py",
+      "script": "examples/cv_example.py",
+      "backend": "jittor",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/cv_example.py",
+        "--data_dir",
+        "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/datasets/pets",
+        "--mixed_precision",
+        "no"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "e3b7c4ddc7709b9f4f5cb62d538b786d76c7ab129ddf06b219b7ee616382891b",
+      "log_sha256": "e3f54273a3fe12346462ed91427626ee1821e550cc3a367d22b57fd7166512d1",
+      "log_path": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round48/m03_57a8ac6af/cv-jittor-cuda.log",
+      "duration_seconds": 24.062,
+      "hostname": "cscg-qh05",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 2029328,
+          "fallback": 0,
+          "jittor_version": "2.0.0",
+          "jittor_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.0",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_has_acl": false,
+          "probe_device": "cpu",
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": []
+        },
+        {
+          "pid": 2029337,
+          "fallback": 0,
+          "jittor_version": "2.0.0",
+          "jittor_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.0",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 1025354752,
+          "accelerator_device": "cuda",
+          "jittor_has_acl": false,
+          "probe_device": "cpu",
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": [
+            "_cpu",
+            "_mixed_precision",
+            "backend",
+            "debug",
+            "deepspeed_plugins",
+            "device",
+            "device_mesh",
+            "distributed_type",
+            "dynamo_plugin",
+            "fork_launched",
+            "local_process_index",
+            "num_processes",
+            "parallelism_config",
+            "process_index",
+            "torch_tp_plugin",
+            "use_ipex"
+          ]
+        },
+        {
+          "pid": 2029357,
+          "fallback": 0,
+          "jittor_version": "2.0.0",
+          "jittor_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.0",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": false,
+          "cuda_memory": null,
+          "accelerator_device": null,
+          "jittor_has_acl": false,
+          "probe_device": "cpu",
+          "jittor_use_cuda": 0
+        }
+      ],
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_source_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "fallback_delta": 0,
+      "slurm_job_id": "330105",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/ldy/jittor-lab/accelerate-nlp/upstream",
+      "environment": {
+        "HF_HOME": "/mnt/atlas/ShareStorage/HF_HOME",
+        "HF_HUB_OFFLINE": "1",
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JT_CUDA_KERNEL_MATH": "strict",
+        "DS_ACCELERATOR": "cuda"
+      }
+    },
+    {
+      "task": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "script": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "backend": "torch",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/torch-py311/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+        "--mixed_precision",
+        "no",
+        "--model_name_or_path",
+        "bert-base-cased"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "da9d54b144fddabf45b8f8d2e18dbaa9571424806cd87f7e85972c8a561fff91",
+      "log_sha256": "ee75161c4ee9cb879b5fcf383e690c6b6c79ecc34a9c1453af5569069c7294bc",
+      "log_path": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round48/m04_e9c108ef8/fsdp-1gpu-torch-cuda.log",
+      "duration_seconds": 43.902,
+      "hostname": "cscg-qh00",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 1930816,
+          "fallback": null,
+          "jittor_version": null,
+          "jittor_file": null,
+          "torch_version": "2.11.0+cu128",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/torch-py311/lib/python3.11/site-packages/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_has_acl": null,
+          "probe_device": "cpu",
+          "accelerator_state_keys": []
+        },
+        {
+          "pid": 1930951,
+          "fallback": null,
+          "jittor_version": null,
+          "jittor_file": null,
+          "torch_version": "2.11.0+cu128",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/torch-py311/lib/python3.11/site-packages/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 1427461632,
+          "accelerator_device": "cuda",
+          "jittor_has_acl": null,
+          "probe_device": "cpu",
+          "accelerator_state_keys": [
+            "_cpu",
+            "_mixed_precision",
+            "backend",
+            "debug",
+            "deepspeed_plugins",
+            "device",
+            "device_mesh",
+            "distributed_type",
+            "dynamo_plugin",
+            "fork_launched",
+            "local_process_index",
+            "num_processes",
+            "parallelism_config",
+            "process_index",
+            "torch_tp_plugin",
+            "use_ipex"
+          ]
+        }
+      ],
+      "slurm_job_id": "330105",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/ldy/jittor-lab/accelerate-nlp/upstream",
+      "environment": {
+        "HF_HOME": "/mnt/atlas/ShareStorage/HF_HOME",
+        "HF_HUB_OFFLINE": "1",
+        "HF_DATASETS_OFFLINE": "1",
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JT_CUDA_KERNEL_MATH": "strict",
+        "DS_ACCELERATOR": "cuda"
+      }
+    },
+    {
+      "task": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "script": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "backend": "jittor",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+        "--mixed_precision",
+        "no",
+        "--model_name_or_path",
+        "bert-base-cased"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "da9d54b144fddabf45b8f8d2e18dbaa9571424806cd87f7e85972c8a561fff91",
+      "log_sha256": "5814ce584e03bdfed2e2f73f352ee83147707135a303be665c98fde601945699",
+      "log_path": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round48/m04_57a8ac6af/fsdp-1gpu-jittor-cuda.log",
+      "duration_seconds": 55.588,
+      "hostname": "cscg-qh05",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 2030275,
+          "fallback": 0,
+          "jittor_version": "2.0.0",
+          "jittor_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.0",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_has_acl": false,
+          "probe_device": "cpu",
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": []
+        },
+        {
+          "pid": 2030382,
+          "fallback": 0,
+          "jittor_version": "2.0.0",
+          "jittor_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.0",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 1898677248,
+          "accelerator_device": "cuda",
+          "jittor_has_acl": false,
+          "probe_device": "cpu",
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": [
+            "_cpu",
+            "_mixed_precision",
+            "backend",
+            "debug",
+            "deepspeed_plugins",
+            "device",
+            "device_mesh",
+            "distributed_type",
+            "dynamo_plugin",
+            "fork_launched",
+            "local_process_index",
+            "num_processes",
+            "parallelism_config",
+            "process_index",
+            "torch_tp_plugin",
+            "use_ipex"
+          ]
+        }
+      ],
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_source_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "fallback_delta": 0,
+      "slurm_job_id": "330105",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/ldy/jittor-lab/accelerate-nlp/upstream",
+      "environment": {
+        "HF_HOME": "/mnt/atlas/ShareStorage/HF_HOME",
+        "HF_HUB_OFFLINE": "1",
+        "HF_DATASETS_OFFLINE": "1",
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JT_CUDA_KERNEL_MATH": "strict",
+        "DS_ACCELERATOR": "cuda"
+      }
+    },
+    {
+      "task": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "script": "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+      "backend": "jittor",
+      "device": "cuda",
+      "world_size": 1,
+      "precision": "no",
+      "command": [
+        "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate",
+        "launch",
+        "--num_processes",
+        "1",
+        "--mixed_precision",
+        "no",
+        "examples/by_feature/fsdp_with_peak_mem_tracking.py",
+        "--mixed_precision",
+        "no",
+        "--model_name_or_path",
+        "bert-base-cased"
+      ],
+      "exit_code": 0,
+      "outcome": "passed",
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "library_version": "1.10.1",
+      "script_sha256": "da9d54b144fddabf45b8f8d2e18dbaa9571424806cd87f7e85972c8a561fff91",
+      "log_sha256": "510578cdb0166d79c1ac71270bb865fb22b96d804448134bfbe600adbebf7039",
+      "log_path": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round48/m04_57a8ac6af/fsdp-1gpu-warm-jittor-cuda.log",
+      "duration_seconds": 44.97,
+      "hostname": "cscg-qh05",
+      "placement": [
+        "cuda"
+      ],
+      "reports": [
+        {
+          "pid": 2031128,
+          "fallback": 0,
+          "jittor_version": "2.0.0",
+          "jittor_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.0",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 0,
+          "accelerator_device": null,
+          "jittor_has_acl": false,
+          "probe_device": "cpu",
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": []
+        },
+        {
+          "pid": 2031147,
+          "fallback": 0,
+          "jittor_version": "2.0.0",
+          "jittor_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/__init__.py",
+          "torch_version": "2.0.0",
+          "torch_file": "/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/lib/python3.11/site-packages/jittor/compat/shim/resources/torch/__init__.py",
+          "cuda_available": true,
+          "cuda_memory": 1898677248,
+          "accelerator_device": "cuda",
+          "jittor_has_acl": false,
+          "probe_device": "cpu",
+          "jittor_use_cuda": 1,
+          "accelerator_state_keys": [
+            "_cpu",
+            "_mixed_precision",
+            "backend",
+            "debug",
+            "deepspeed_plugins",
+            "device",
+            "device_mesh",
+            "distributed_type",
+            "dynamo_plugin",
+            "fork_launched",
+            "local_process_index",
+            "num_processes",
+            "parallelism_config",
+            "process_index",
+            "torch_tp_plugin",
+            "use_ipex"
+          ]
+        }
+      ],
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_source_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "fallback_delta": 0,
+      "slurm_job_id": "330105",
+      "gpu": "0",
+      "mixed_precision": "no",
+      "checkout": "/home/ldy/jittor-lab/accelerate-nlp/upstream",
+      "environment": {
+        "HF_HOME": "/mnt/atlas/ShareStorage/HF_HOME",
+        "HF_HUB_OFFLINE": "1",
+        "HF_DATASETS_OFFLINE": "1",
+        "OMP_NUM_THREADS": "2",
+        "OPENBLAS_NUM_THREADS": "2",
+        "NVIDIA_TF32_OVERRIDE": "0",
+        "JT_CUDA_KERNEL_MATH": "strict",
+        "DS_ACCELERATOR": "cuda"
+      },
+      "repeat": 1
     }
   ],
   "example_comparisons": [],
-  "example_parity": [],
+  "example_parity": [
+    {
+      "kind": "first-step",
+      "device": "cuda",
+      "backend_pair": [
+        "jittor",
+        "torch"
+      ],
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_source_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "atol": 1e-05,
+      "rtol": 0.0001,
+      "status": "passed",
+      "parameters": 2,
+      "input_grad": true,
+      "batch_sha256": "5f31ae2aec8c72dcafd4487c5bc762743e2d3005ee31f3b19196dd81ab48515b",
+      "init_digest": "1ead9c3bb49c88a3c4383df8a382ef5f16ceafb5799e093491b796fc10920ab4",
+      "candidate_artifact_sha256": "9874cb408406ffe739b7d59e90f7ad7a7a55af3877e25fd8eb1f0938fdfed622",
+      "oracle_artifact_sha256": "1e8f34febc9a0a1de8cfb4a9263c52ec59d826d499f80bf38c34c3c37fa21617",
+      "observations": {
+        "loss": {
+          "scale": 3.622809410095215,
+          "abs_delta": 0.0,
+          "within": true
+        },
+        "logits": {
+          "scale": 36.0,
+          "abs_delta": 0.0,
+          "within": true
+        },
+        "input_grad": {
+          "scale": 0.024203816428780556,
+          "abs_delta": 1.6763806343078613e-08,
+          "within": true
+        },
+        "grad.fc.bias": {
+          "scale": 0.06290800869464874,
+          "abs_delta": 1.4901161193847656e-08,
+          "within": true
+        },
+        "grad.fc.weight": {
+          "scale": 0.1216895654797554,
+          "abs_delta": 3.725290298461914e-09,
+          "within": true
+        },
+        "param.fc.bias": {
+          "scale": 0.022929497063159943,
+          "abs_delta": 1.862645149230957e-09,
+          "within": true
+        },
+        "param.fc.weight": {
+          "scale": 0.0232966560870409,
+          "abs_delta": 5.587935447692871e-09,
+          "within": true
+        }
+      },
+      "max_abs_delta": 1.6763806343078613e-08,
+      "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+      "task": "examples/cv_example.py"
+    }
+  ],
   "framework_payloads": {},
   "integration_runs": [
     {
-      "hardware": "AMD EPYC 9554 64-Core Processor",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
       "python_version": "3.11.17",
       "numpy_version": "1.26.4",
       "measurement_sha256": {
@@ -4492,10 +4960,10 @@
       "torch_version": "2.0.0",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
-      "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
-      "framework_payload_digest": "847205efafca06a3ec9867dc8ed259f11aa33a9a0d2a5c17fbd89946ef325532",
-      "framework_payload_files": 1994,
+      "host": "cscg-qh05",
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_payload_digest": "863ec0f36d81f3a2386f740dc701cfe7663cbaaf3e833bedea94dc6d6afe6cf4",
+      "framework_payload_files": 2044,
       "jittor_version": "2.0.0",
       "cuda_launch_blocking": "0",
       "test_sources_sha256": {
@@ -4980,11 +5448,11 @@
         }
       ],
       "collection_errors": [],
-      "raw_sha256": "8e06a39676ecc04662bb5480351979ce513deb648f68b05bb4e38bca091aa28f",
+      "raw_sha256": "d578ffbfa9913a550414c8d19603624302497f84babd5fda4ea921e55c111f52",
       "status": "passed"
     },
     {
-      "hardware": "AMD EPYC 9554 64-Core Processor",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
       "python_version": "3.11.17",
       "numpy_version": "1.26.4",
       "measurement_sha256": {
@@ -4999,7 +5467,7 @@
       "torch_version": "2.11.0+cu128",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
+      "host": "cscg-qh05",
       "cuda_launch_blocking": "0",
       "test_sources_sha256": {
         "tools/validation/test_accelerate_scaler_protocol.py": "47280b2828a2c9e3944c1d51596abe2475e5e19c901015c28fcd1c851f786184",
@@ -5483,7 +5951,7 @@
         }
       ],
       "collection_errors": [],
-      "raw_sha256": "793214ea4222d13f9e8f585b5abc0de50da7732d1e6084a7fd3db0f5c346a869",
+      "raw_sha256": "38981bb53aec4d989db4859e5715e435c421607446d184aa37c436f54e2f7a92",
       "status": "passed"
     },
     {
@@ -5502,12 +5970,12 @@
       "torch_version": "2.0.0",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
-      "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "host": "cscg-qh05",
+      "gpu_uuid": "b3f6e862-5d46-69bd-5e62-7b125a670c33",
       "tf32": false,
-      "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
-      "framework_payload_digest": "847205efafca06a3ec9867dc8ed259f11aa33a9a0d2a5c17fbd89946ef325532",
-      "framework_payload_files": 1994,
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_payload_digest": "863ec0f36d81f3a2386f740dc701cfe7663cbaaf3e833bedea94dc6d6afe6cf4",
+      "framework_payload_files": 2044,
       "jittor_version": "2.0.0",
       "cuda_launch_blocking": "0",
       "test_sources_sha256": {
@@ -5515,7 +5983,7 @@
         "tools/validation/test_accelerate_training_control.py": "5a50f293ece724b3e8b6de19ece09c9a8212884df6498adde6bce50bcf389e4b"
       },
       "kind": "integration-tests",
-      "exit_code": 1,
+      "exit_code": 0,
       "fallback_before": 0,
       "fallback_after": 0,
       "collected": [
@@ -5987,10 +6455,8 @@
         {
           "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
           "phase": "call",
-          "outcome": "failed",
-          "xfail": false,
-          "assertion": "raise TypeError(\"autocast(): argument 'dtype' must be torch.dtype, not str\")",
-          "error": "TypeError: autocast(): argument 'dtype' must be torch.dtype, not str"
+          "outcome": "passed",
+          "xfail": false
         },
         {
           "nodeid": "tools/validation/test_accelerate_training_control.py::test_fp16_overflow_accumulation_skips_scheduler_then_finite_step_succeeds",
@@ -6000,9 +6466,8 @@
         }
       ],
       "collection_errors": [],
-      "raw_sha256": "86287b4d27a129db0539cccdadbf527e7739272ed51668297b6390472604b88b",
-      "status": "failed",
-      "finding": "autocast._fresh() passes str fast_dtype back into autocast() on decorated calls (regression from #19581; fixed in Jittor/jittor#19619)"
+      "raw_sha256": "9a5de89d37d528d946dc3c667b0330f23024831882007c5d0a925b07acece276",
+      "status": "passed"
     },
     {
       "hardware": "NVIDIA GeForce RTX 4090",
@@ -6020,8 +6485,8 @@
       "torch_version": "2.11.0+cu128",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
-      "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "host": "cscg-qh05",
+      "gpu_uuid": "b3f6e862-5d46-69bd-5e62-7b125a670c33",
       "tf32": false,
       "cuda_launch_blocking": "0",
       "test_sources_sha256": {
@@ -6512,7 +6977,7 @@
         }
       ],
       "collection_errors": [],
-      "raw_sha256": "b40111c4cfd73f4de0e78d72e70279553bc5ff9b503f7c3f1de11f0c77417c9a",
+      "raw_sha256": "a1fe616587955d9c3e724601f77673b6250c865272014c71611e961c4069af46",
       "status": "passed"
     }
   ],
@@ -7685,11 +8150,823 @@
           }
         }
       }
+    },
+    {
+      "runs": [
+        {
+          "hardware": "AMD EPYC 9554 64-Core Processor",
+          "python_version": "3.11.17",
+          "numpy_version": "1.26.4",
+          "measurement_sha256": {
+            "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+            "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+            "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+          },
+          "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+          "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+          "backend": "jittor",
+          "device": "cpu",
+          "torch_version": "2.0.0",
+          "library_version": "1.10.1",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "host": "cscg-qh00",
+          "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
+          "framework_payload_digest": "847205efafca06a3ec9867dc8ed259f11aa33a9a0d2a5c17fbd89946ef325532",
+          "framework_payload_files": 1994,
+          "jittor_version": "2.0.0",
+          "fallback_delta": 0,
+          "kind": "official-tests",
+          "selected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "collected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "reports": [
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "call",
+              "outcome": "failed",
+              "xfail": false,
+              "error": "NotImplementedError: Jittor's torch compatibility layer does not implement torch.compile(fullgraph=True)"
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            }
+          ],
+          "collection_errors": [],
+          "exit_code": 1,
+          "test_source_sha256": {
+            "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+            "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+          },
+          "raw_sha256": "0e9bebb64033a2e843c94baaeef74620e89d9a8755f9414f7945e4dba54c7bbc"
+        },
+        {
+          "hardware": "AMD EPYC 9554 64-Core Processor",
+          "python_version": "3.11.17",
+          "numpy_version": "1.26.4",
+          "measurement_sha256": {
+            "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+            "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+            "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+          },
+          "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+          "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+          "backend": "torch",
+          "device": "cpu",
+          "torch_version": "2.11.0+cu128",
+          "library_version": "1.10.1",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "host": "cscg-qh00",
+          "fallback_delta": null,
+          "kind": "official-tests",
+          "selected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "collected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "reports": [
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            }
+          ],
+          "collection_errors": [],
+          "exit_code": 0,
+          "test_source_sha256": {
+            "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+            "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+          },
+          "raw_sha256": "9ff69115c619c8e0477235b646a5a2216ae2c98b70c5fa7b350209af44cb1acd"
+        },
+        {
+          "hardware": "NVIDIA GeForce RTX 4090",
+          "python_version": "3.11.17",
+          "numpy_version": "1.26.4",
+          "measurement_sha256": {
+            "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+            "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+            "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+          },
+          "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+          "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+          "backend": "jittor",
+          "device": "cuda",
+          "torch_version": "2.0.0",
+          "library_version": "1.10.1",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "host": "cscg-qh00",
+          "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "tf32": false,
+          "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
+          "framework_payload_digest": "847205efafca06a3ec9867dc8ed259f11aa33a9a0d2a5c17fbd89946ef325532",
+          "framework_payload_files": 1994,
+          "jittor_version": "2.0.0",
+          "fallback_delta": 0,
+          "kind": "official-tests",
+          "selected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "collected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "reports": [
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "call",
+              "outcome": "skipped",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "call",
+              "outcome": "failed",
+              "xfail": false,
+              "error": "NotImplementedError: Jittor's torch compatibility layer does not implement torch.compile(fullgraph=True)"
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            }
+          ],
+          "collection_errors": [],
+          "exit_code": 1,
+          "test_source_sha256": {
+            "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+            "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+          },
+          "raw_sha256": "2a909b712968e88aace059d23e9d421b646addc35684c080aa6c7fed335f87b9"
+        },
+        {
+          "hardware": "NVIDIA GeForce RTX 4090",
+          "python_version": "3.11.17",
+          "numpy_version": "1.26.4",
+          "measurement_sha256": {
+            "tools/runtime.py": "4d7ae3f1e2288f3f06895b9578758769796f85ecab46624e30e000a538639f82",
+            "tools/run_upstream_tests.py": "78a47a9a13b136313bd22282565393eb716fa4e2666284840a307654f7217b79",
+            "examples/offline_training.py": "43ae911c5a5bfc1bcaf5615b5993230ad1395d41d153e6f4f4ecb5cc7531011d"
+          },
+          "runtime_payload_digest": "ee451f2e9619fbd01c0d7ff48adaf00c83c3ce3243abbdebc73ce3ce536177c5",
+          "placement_scope": "Explicit device probe; runtime test assertions check workload placement",
+          "backend": "torch",
+          "device": "cuda",
+          "torch_version": "2.11.0+cu128",
+          "library_version": "1.10.1",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "host": "cscg-qh00",
+          "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "tf32": false,
+          "fallback_delta": null,
+          "kind": "official-tests",
+          "selected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "collected": [
+            "tests/test_utils.py::UtilsTester::test_send_to_device",
+            "tests/test_utils.py::UtilsTester::test_listify",
+            "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+            "tests/test_utils.py::UtilsTester::test_honor_type",
+            "tests/test_utils.py::UtilsTester::test_find_device",
+            "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+            "tests/test_utils.py::UtilsTester::test_convert_to_fp32"
+          ],
+          "reports": [
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_send_to_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_listify",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "call",
+              "outcome": "skipped",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_optimizer.py::CPUOptimizerTester::test_accelerated_optimizer_pickling",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_honor_type",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_find_device",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_pad_across_processes",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "setup",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "call",
+              "outcome": "passed",
+              "xfail": false
+            },
+            {
+              "nodeid": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+              "phase": "teardown",
+              "outcome": "passed",
+              "xfail": false
+            }
+          ],
+          "collection_errors": [],
+          "exit_code": 0,
+          "test_source_sha256": {
+            "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
+            "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
+          },
+          "raw_sha256": "0e06a35b205359417fd73a69d5752bd43ee404eb1041e95a3a05a624af751190"
+        }
+      ],
+      "limitations": [
+        {
+          "node": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
+          "zh": "torch.compile(fullgraph=True) 尚未实现",
+          "en": "torch.compile(fullgraph=True) is not implemented",
+          "url": "https://github.com/Jittor/jittor/blob/4498ab1fd6893b40d0af588facd1630d68eaec11/compat/torch/installers/compiler.py"
+        }
+      ],
+      "offline_comparisons": {
+        "cpu": {
+          "device": "cpu",
+          "hardware": "AMD EPYC 9554 64-Core Processor",
+          "host": "cscg-qh00",
+          "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
+          "fallback_delta": 0,
+          "status": "passed",
+          "case": "offline-training",
+          "level": "L3",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "atol": 1e-06,
+          "rtol": 1e-05,
+          "max_abs_error": 0.0,
+          "scalar_observations": 57,
+          "batch": 4,
+          "width": 2,
+          "dtype": "float32",
+          "input_sha256": {
+            "candidate": "52733946b3b4b0fb5835b9f3621c937ee235619564e7b422afcccaa35c36b7c8",
+            "oracle": "df234b3b5fea0d346889bd552e185b0d4d215d872a018cdd61f36306820a1a9a"
+          },
+          "timing": {
+            "runner_sha256": "4451e0c2b7a2503f160502e9dc8f5d80e225cbc83bcb10a43397bb4471652e86",
+            "warmup_steps": 20,
+            "blocks": 9,
+            "steps_per_block": 30,
+            "jittor": {
+              "first_ms": 9935.94096810557,
+              "median_ms": 0.6107468002786239,
+              "raw_sha256": "af84cec0934f0e289c775039107face63db86fd7c4375257e48835dfcd6f9dff"
+            },
+            "torch_eager": {
+              "first_ms": 82.96091295778751,
+              "median_ms": 0.3174414353755613,
+              "max_abs_error": 0.0,
+              "raw_sha256": "78a012627b23137533a86ba60a7f01a3c9967ba361a715608135aaceee16f1a6"
+            },
+            "torch_compile": {
+              "first_ms": 16656.8667270476,
+              "median_ms": 0.41467410046607256,
+              "max_abs_error": 5.960464477539063e-08,
+              "raw_sha256": "64cb158f0e4465e4945dd5704264b69bf563dcf6de3fa5246cf99f9426deff44"
+            }
+          }
+        },
+        "cuda": {
+          "device": "cuda",
+          "hardware": "NVIDIA GeForce RTX 4090",
+          "host": "cscg-qh00",
+          "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+          "tf32": false,
+          "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
+          "fallback_delta": 0,
+          "status": "passed",
+          "case": "offline-training",
+          "level": "L3",
+          "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
+          "atol": 1e-06,
+          "rtol": 1e-05,
+          "max_abs_error": 0.0,
+          "scalar_observations": 57,
+          "batch": 4,
+          "width": 2,
+          "dtype": "float32",
+          "input_sha256": {
+            "candidate": "b1bea0fde1953b0962376e7f1bef64f3f5f9ac7c1f8ab677117173515314be29",
+            "oracle": "4b5ae0361d07406258abdfa3fb0f20603d1b137927eda542e2d3e8121b39c65d"
+          },
+          "timing": {
+            "runner_sha256": "4451e0c2b7a2503f160502e9dc8f5d80e225cbc83bcb10a43397bb4471652e86",
+            "warmup_steps": 20,
+            "blocks": 9,
+            "steps_per_block": 30,
+            "jittor": {
+              "first_ms": 7197.333834017627,
+              "median_ms": 2.2886200652768216,
+              "raw_sha256": "bd9dc8e8ae58da67d95a1b225816f19a230bc5e45b4e6597358f72b9e933223b"
+            },
+            "torch_eager": {
+              "first_ms": 138.87681590858847,
+              "median_ms": 2.235679231428852,
+              "max_abs_error": 0.0,
+              "raw_sha256": "d984af1decc3aa04ccad19c5fff3730e2455acf95cfdfd4815b244b7de2b4563"
+            },
+            "torch_compile": {
+              "first_ms": 4317.897981032729,
+              "median_ms": 2.2625941317528486,
+              "max_abs_error": 5.960464477539063e-08,
+              "raw_sha256": "7800d9669c389975518e678a5ea6f0b897e83b53e68d1129453971cb6486dfb7"
+            }
+          }
+        }
+      }
     }
   ],
   "runs": [
     {
-      "hardware": "AMD EPYC 9554 64-Core Processor",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
       "python_version": "3.11.17",
       "numpy_version": "1.26.4",
       "measurement_sha256": {
@@ -7704,10 +8981,10 @@
       "torch_version": "2.0.0",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
-      "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
-      "framework_payload_digest": "847205efafca06a3ec9867dc8ed259f11aa33a9a0d2a5c17fbd89946ef325532",
-      "framework_payload_files": 1994,
+      "host": "cscg-qh05",
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_payload_digest": "863ec0f36d81f3a2386f740dc701cfe7663cbaaf3e833bedea94dc6d6afe6cf4",
+      "framework_payload_files": 2044,
       "jittor_version": "2.0.0",
       "fallback_delta": 0,
       "kind": "official-tests",
@@ -7864,10 +9141,10 @@
         "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
         "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
       },
-      "raw_sha256": "0e9bebb64033a2e843c94baaeef74620e89d9a8755f9414f7945e4dba54c7bbc"
+      "raw_sha256": "6e746e5dc4e6de3d493f77a99c0ee5e622ff06821ab81223533c62c08b0df399"
     },
     {
-      "hardware": "AMD EPYC 9554 64-Core Processor",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
       "python_version": "3.11.17",
       "numpy_version": "1.26.4",
       "measurement_sha256": {
@@ -7882,7 +9159,7 @@
       "torch_version": "2.11.0+cu128",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
+      "host": "cscg-qh05",
       "fallback_delta": null,
       "kind": "official-tests",
       "selected": [
@@ -8037,7 +9314,7 @@
         "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
         "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
       },
-      "raw_sha256": "9ff69115c619c8e0477235b646a5a2216ae2c98b70c5fa7b350209af44cb1acd"
+      "raw_sha256": "68908be8d452ff657a0a3e16fe10544ac315742425a5aaf2b41f35ac87ab01ea"
     },
     {
       "hardware": "NVIDIA GeForce RTX 4090",
@@ -8055,12 +9332,12 @@
       "torch_version": "2.0.0",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
-      "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "host": "cscg-qh05",
+      "gpu_uuid": "b3f6e862-5d46-69bd-5e62-7b125a670c33",
       "tf32": false,
-      "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
-      "framework_payload_digest": "847205efafca06a3ec9867dc8ed259f11aa33a9a0d2a5c17fbd89946ef325532",
-      "framework_payload_files": 1994,
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
+      "framework_payload_digest": "863ec0f36d81f3a2386f740dc701cfe7663cbaaf3e833bedea94dc6d6afe6cf4",
+      "framework_payload_files": 2044,
       "jittor_version": "2.0.0",
       "fallback_delta": 0,
       "kind": "official-tests",
@@ -8217,7 +9494,7 @@
         "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
         "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
       },
-      "raw_sha256": "2a909b712968e88aace059d23e9d421b646addc35684c080aa6c7fed335f87b9"
+      "raw_sha256": "9087d7486f1b53242f19f02d88094dbe423322a3889bfd82c0bfc560d59cec5d"
     },
     {
       "hardware": "NVIDIA GeForce RTX 4090",
@@ -8235,8 +9512,8 @@
       "torch_version": "2.11.0+cu128",
       "library_version": "1.10.1",
       "upstream_commit": "623cc0ba588d192c77758939a6e340adf07edd4f",
-      "host": "cscg-qh00",
-      "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "host": "cscg-qh05",
+      "gpu_uuid": "b3f6e862-5d46-69bd-5e62-7b125a670c33",
       "tf32": false,
       "fallback_delta": null,
       "kind": "official-tests",
@@ -8392,15 +9669,15 @@
         "tests/test_utils.py": "1d37334294953dd1ae4085b5eb2d1395e238f7e326281dd44d2f6287b69d951b",
         "tests/test_optimizer.py": "624a44a1c69acf32982c7006b1c3c60f354ff53117a81156880b8f00a2f178a6"
       },
-      "raw_sha256": "0e06a35b205359417fd73a69d5752bd43ee404eb1041e95a3a05a624af751190"
+      "raw_sha256": "38816e19f5a65517dff15ed9c02da3cb9aa0634630855a20066a40ff7e6ebf4c"
     }
   ],
   "offline_comparisons": {
     "cpu": {
       "device": "cpu",
-      "hardware": "AMD EPYC 9554 64-Core Processor",
-      "host": "cscg-qh00",
-      "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
+      "hardware": "AMD EPYC 7763 64-Core Processor",
+      "host": "cscg-qh05",
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
       "fallback_delta": 0,
       "status": "passed",
       "case": "offline-training",
@@ -8414,8 +9691,8 @@
       "width": 2,
       "dtype": "float32",
       "input_sha256": {
-        "candidate": "52733946b3b4b0fb5835b9f3621c937ee235619564e7b422afcccaa35c36b7c8",
-        "oracle": "df234b3b5fea0d346889bd552e185b0d4d215d872a018cdd61f36306820a1a9a"
+        "candidate": "fd829c6ef629495b98c904f5664890d390957cac83811eea22bd4b8b908d99f7",
+        "oracle": "a2e8baad891dac7af1512cfb6dc67788bc50249f1361d7ed3b5769e948ccee99"
       },
       "timing": {
         "runner_sha256": "4451e0c2b7a2503f160502e9dc8f5d80e225cbc83bcb10a43397bb4471652e86",
@@ -8423,31 +9700,31 @@
         "blocks": 9,
         "steps_per_block": 30,
         "jittor": {
-          "first_ms": 9935.94096810557,
-          "median_ms": 0.6107468002786239,
-          "raw_sha256": "af84cec0934f0e289c775039107face63db86fd7c4375257e48835dfcd6f9dff"
+          "first_ms": 4598.919702984858,
+          "median_ms": 0.8172258657092849,
+          "raw_sha256": "c704fb430722f35449f68baa8e1a1088cc176642ab463d46c1d5224ac4e49b38"
         },
         "torch_eager": {
-          "first_ms": 82.96091295778751,
-          "median_ms": 0.3174414353755613,
+          "first_ms": 47.348932013846934,
+          "median_ms": 0.40187566773965955,
           "max_abs_error": 0.0,
-          "raw_sha256": "78a012627b23137533a86ba60a7f01a3c9967ba361a715608135aaceee16f1a6"
+          "raw_sha256": "cbee2f6c825c7b37bba8d82d58858a0e1f94195bdcd68540f150043a4883568d"
         },
         "torch_compile": {
-          "first_ms": 16656.8667270476,
-          "median_ms": 0.41467410046607256,
+          "first_ms": 7988.586911000311,
+          "median_ms": 0.5951673665549606,
           "max_abs_error": 5.960464477539063e-08,
-          "raw_sha256": "64cb158f0e4465e4945dd5704264b69bf563dcf6de3fa5246cf99f9426deff44"
+          "raw_sha256": "56ae286672dcfa487238abf34c00ebd1f940892b7bde1f5439e50fe2afa6bfc2"
         }
       }
     },
     "cuda": {
       "device": "cuda",
       "hardware": "NVIDIA GeForce RTX 4090",
-      "host": "cscg-qh00",
-      "gpu_uuid": "cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+      "host": "cscg-qh05",
+      "gpu_uuid": "b3f6e862-5d46-69bd-5e62-7b125a670c33",
       "tf32": false,
-      "core_commit": "4498ab1fd6893b40d0af588facd1630d68eaec11",
+      "core_commit": "57a8ac6af41ff5693435e4735bee36487a78eab6",
       "fallback_delta": 0,
       "status": "passed",
       "case": "offline-training",
@@ -8461,8 +9738,8 @@
       "width": 2,
       "dtype": "float32",
       "input_sha256": {
-        "candidate": "b1bea0fde1953b0962376e7f1bef64f3f5f9ac7c1f8ab677117173515314be29",
-        "oracle": "4b5ae0361d07406258abdfa3fb0f20603d1b137927eda542e2d3e8121b39c65d"
+        "candidate": "8eafe2f2adcc1f03844190a47e738cd4f210882076a588e083746b65ab3e72aa",
+        "oracle": "f26c0f1959f3e503a926d12b8816d8d899afd9083f3e9c4448cbb11ad067735c"
       },
       "timing": {
         "runner_sha256": "4451e0c2b7a2503f160502e9dc8f5d80e225cbc83bcb10a43397bb4471652e86",
@@ -8470,21 +9747,21 @@
         "blocks": 9,
         "steps_per_block": 30,
         "jittor": {
-          "first_ms": 7197.333834017627,
-          "median_ms": 2.2886200652768216,
-          "raw_sha256": "bd9dc8e8ae58da67d95a1b225816f19a230bc5e45b4e6597358f72b9e933223b"
+          "first_ms": 11598.247898975387,
+          "median_ms": 0.8750387001782656,
+          "raw_sha256": "282a3ab8e2678780b0b721934f063815d3485b8705cc3ee08c81ffeee9902b67"
         },
         "torch_eager": {
-          "first_ms": 138.87681590858847,
-          "median_ms": 2.235679231428852,
+          "first_ms": 133.68045398965478,
+          "median_ms": 0.6171089014969766,
           "max_abs_error": 0.0,
-          "raw_sha256": "d984af1decc3aa04ccad19c5fff3730e2455acf95cfdfd4815b244b7de2b4563"
+          "raw_sha256": "eefa45d4937719a8e7176c0257921c652dbf0d7569d8cd23104e921b5af3d32e"
         },
         "torch_compile": {
-          "first_ms": 4317.897981032729,
-          "median_ms": 2.2625941317528486,
+          "first_ms": 5338.839157950133,
+          "median_ms": 0.843675968159611,
           "max_abs_error": 5.960464477539063e-08,
-          "raw_sha256": "7800d9669c389975518e678a5ea6f0b897e83b53e68d1129453971cb6486dfb7"
+          "raw_sha256": "297c31c56a9b4edf8bf393a0f8c584a5e264e34a71b9eaf31bf03857b34416f4"
         }
       }
     }
@@ -8494,7 +9771,7 @@
       "node": "tests/test_utils.py::UtilsTester::test_convert_to_fp32",
       "zh": "torch.compile(fullgraph=True) 尚未实现",
       "en": "torch.compile(fullgraph=True) is not implemented",
-      "url": "https://github.com/Jittor/jittor/blob/4498ab1fd6893b40d0af588facd1630d68eaec11/compat/torch/installers/compiler.py"
+      "url": "https://github.com/Jittor/jittor/blob/57a8ac6af41ff5693435e4735bee36487a78eab6/compat/torch/installers/compiler.py"
     }
   ]
 }
