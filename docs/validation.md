@@ -21,7 +21,7 @@
 
 CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；仅限 CPU 的优化器测试跳过。
 
-- `tests/test_utils.py::UtilsTester::test_convert_to_fp32`: [torch.compile(fullgraph=True) 尚未实现](https://github.com/Jittor/jittor/blob/57a8ac6af41ff5693435e4735bee36487a78eab6/compat/torch/installers/compiler.py)
+- `tests/test_utils.py::UtilsTester::test_convert_to_fp32`: [torch.compile(fullgraph=True) 尚未实现](https://github.com/Jittor/jittor/blob/48f3e726726495df99b4f7e7f9e39869206ed3e7/compat/torch/installers/compiler.py)
 
 <a id="task-7e6f9886bced"></a>
 
@@ -29,8 +29,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -48,8 +48,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `2be8a7ca63a3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `57a8ac6af41f` 1/1 通过；首步数值对拍最大绝对误差 1.68e-08；epoch accuracy/f1 未对比（RNG 流不同） | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `2be8a7ca63a3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `48f3e7267264` 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -65,6 +65,7 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 - `examples/cv_example.py` (torch, cuda, world_size 1, no): **passed**; 23.0s; log `e53cdb8eae95950293c64709ce2ac9cacaba14c187d8945b2a2d4be9626761f0`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/torch-py311/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/datasets/pets --mixed_precision no`
 - `examples/cv_example.py` (jittor, cuda, world_size 1, no，Jittor 来源 `4498ab1fd689`): **passed**; 54.0s; log `259dc18a43cc96c47ff874a98dbf005d6911d837c3d6f387c93bd8b0d9568256`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/datasets/pets --mixed_precision no`
 - `examples/cv_example.py` (jittor, cuda, world_size 1, no，Jittor 来源 `57a8ac6af41f`): **passed**; 24.1s; log `e3f54273a3fe12346462ed91427626ee1821e550cc3a367d22b57fd7166512d1`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/datasets/pets --mixed_precision no`
+- `examples/cv_example.py` (jittor, cuda, world_size 1, no，Jittor 来源 `48f3e7267264`): **passed**; 50.1s; log `87d11e8c9cd46367f11f3eba9a335660a1ad451594e9e32f3aef93d14dce0154`；说明：`1-GPU strict FP32 resnet50d Oxford-IIIT Pets (cold JIT compile included); paired warm bench_cv.py median 45.09 ms vs PyTorch 58.84 ms (1.30x), wall 14.97 s vs 16.59 s (1.11x), max_loss_delta=4.77e-7`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate launch --num_processes 1 --mixed_precision no examples/cv_example.py --data_dir /mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/datasets/pets --mixed_precision no`
 
 - 首步数值对拍（cuda，相同权重与批次，2 个参数梯度及输入梯度）：最大绝对误差 1.68e-08；atol 1e-05，rtol 0.0001；Jittor 来源 `57a8ac6af41f`
 
@@ -76,8 +77,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -96,8 +97,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -115,8 +116,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -134,8 +135,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -153,8 +154,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -172,8 +173,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -191,8 +192,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -210,8 +211,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -229,8 +230,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -247,8 +248,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `57a8ac6af41f` 2/2 通过 | 其他变体与配置 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 2，精度 no | 已验证 | Jittor `48f3e7267264` 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -262,6 +263,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 - `examples/by_feature/fsdp_with_peak_mem_tracking.py` (torch, cuda, world_size 1, no): **passed**; 43.9s; log `ee75161c4ee9cb879b5fcf383e690c6b6c79ecc34a9c1453af5569069c7294bc`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/torch-py311/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --mixed_precision no --model_name_or_path bert-base-cased`
 - `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cuda, world_size 1, no，Jittor 来源 `57a8ac6af41f`): **passed**; 55.6s; log `5814ce584e03bdfed2e2f73f352ee83147707135a303be665c98fde601945699`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --mixed_precision no --model_name_or_path bert-base-cased`
 - `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cuda, world_size 1, no，第 1 次运行，Jittor 来源 `57a8ac6af41f`): **passed**; 45.0s; log `510578cdb0166d79c1ac71270bb865fb22b96d804448134bfbe600adbebf7039`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate launch --num_processes 1 --mixed_precision no examples/by_feature/fsdp_with_peak_mem_tracking.py --mixed_precision no --model_name_or_path bert-base-cased`
+- `examples/by_feature/fsdp_with_peak_mem_tracking.py` (jittor, cuda, world_size 2, no，Jittor 来源 `48f3e7267264`): **passed**; 762.9s; log `455dd907c2a859b21fc49082d7bea11c9e80129cc27de09ee957e3fadefa1bdd`；说明：`2-GPU FSDP2 default auto_flush_ops=128 strict FP32 bert-base-cased; pre-train 206 MB vs PyTorch 210 MB, train peak 2082/2082/2006 MB vs 2503/2544/2550 MB, eval peak 1107 MB vs 1570 MB, epoch 2 acc/F1 0.8333/0.8828 vs 0.8431/0.8904 (cold JIT compile included)`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate launch --num_processes 2 --mixed_precision no --use_fsdp --fsdp_version 2 --main_process_port 29572 examples/by_feature/fsdp_with_peak_mem_tracking.py --mixed_precision no --model_name_or_path bert-base-cased`
+- `examples/by_feature/fsdp_with_peak_mem_tracking.py` (torch, cuda, world_size 2, no): **passed**; 70.2s; log `f1014e641f7a7e756617be8d034ca59cb4b5ef253183c14baeea333f926ccc2e`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/torch-py311/bin/accelerate launch --num_processes 2 --mixed_precision no --use_fsdp --fsdp_version 2 --main_process_port 29543 examples/by_feature/fsdp_with_peak_mem_tracking.py --mixed_precision no --model_name_or_path bert-base-cased`
 
 <a id="task-4c87855a4d6a"></a>
 
@@ -269,8 +272,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -288,8 +291,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -307,8 +310,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -325,8 +328,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 2，精度 bf16 | 已验证 | Jittor `48f3e7267264` 1/1 通过 | 其他变体与配置 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -336,6 +339,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 - `examples/fsdp2/nd_parallel.py` (jittor, cpu, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **failed**; 8.7s; log `f10eb0a35c623651173ada5dd2c443560d86069c5b094d6eb6c07acb7730689d`; error `OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --cpu --num_processes 1 --mixed_precision no examples/fsdp2/nd_parallel.py`
 - `examples/fsdp2/nd_parallel.py` (jittor, cuda, world_size 1, no，Jittor 来源 `8ba6624df0f3`): **failed**; 8.0s; log `c30ca173834fdfa15daded81f6eb95a0be6ee237ce0266d5ce66d0801a9da017`; error `OSError: We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.`; `/home/yizhang/envs/jittor-accelerate/bin/accelerate launch --num_processes 1 --mixed_precision no examples/fsdp2/nd_parallel.py`
+- `examples/fsdp2/nd_parallel.py` (jittor, cuda, world_size 2, bf16，Jittor 来源 `48f3e7267264`): **passed**; 60.6s; log `7a8892b2d1e8edb05ad1f9bbd1ffe50c4f00e0a2f63041db4e0beddc6dd4e3ca`；说明：`2-GPU FSDP2 dp-shard-size=2 bf16 SmolLM2-135M; saved model.safetensors matches PyTorch 2-GPU oracle across all 272/272 tensors (538,090,408 B, max_abs=2.43e-6)`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/jittor-py311/bin/accelerate launch --multi_gpu --num_processes 2 --mixed_precision bf16 --main_process_port 29571 examples/fsdp2/nd_parallel.py --dp-shard-size 2 --sequence-length 128 --num-steps 6 --checkpoint-frequency 100 --model-name HuggingFaceTB/SmolLM2-135M --save-dir /mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round50/m05/out-jittor`
+- `examples/fsdp2/nd_parallel.py` (torch, cuda, world_size 2, bf16): **passed**; 217.0s; log `9d701f0ad3fbd364adbeaf38c0346cf478387b9394c8bb1176b4ad243d594e99`; `/mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/envs/torch-py311/bin/accelerate launch --multi_gpu --num_processes 2 --mixed_precision bf16 --main_process_port 29542 examples/fsdp2/nd_parallel.py --dp-shard-size 2 --sequence-length 128 --num-steps 6 --checkpoint-frequency 100 --model-name HuggingFaceTB/SmolLM2-135M --save-dir /mnt/atlas/ShareStorage/jittor-lab-cache/_state/jittor-accelerate/round48/m05_e9c108ef8/out-torch`
 
 <a id="task-0344e22be5da"></a>
 
@@ -343,8 +348,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -361,8 +366,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -379,8 +384,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -397,8 +402,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -415,8 +420,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -433,8 +438,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -451,8 +456,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -469,8 +474,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -487,8 +492,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 阻塞 | Jittor `8ba6624df0f3` 0/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -505,8 +510,8 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定范围 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
-| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `57a8ac6af41f` 复验 |
+| CPU | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
+| CUDA | 1 个官方示例，world_size 1，精度 no | 已验证 | Jittor `8ba6624df0f3` 1/1 通过 | 待在 `48f3e7267264` 复验 |
 | ROCm | — | 未验证 | — | 待目标硬件执行 |
 | Ascend | — | 未验证 | — | 待目标硬件执行 |
 
@@ -526,24 +531,24 @@ CUDA 指测试环境。官方测试显式创建的 CPU 张量仍在 CPU 上；�
 
 | 芯片 | 选定配置 | 结果 | 证据 | 未覆盖 |
 |---|---|---|---|---|
-| CPU | float32, batch=4, width=2, 3 steps | 部分验证 | L3; max abs error=0; atol=1e-06, rtol=1e-05; fallback=0; `57a8ac6af41f` | 分布式执行及其他规模/精度 |
-| CUDA | float32, batch=4, width=2, 3 steps | 部分验证 | L3; max abs error=0; atol=1e-06, rtol=1e-05; fallback=0; `57a8ac6af41f` | 分布式执行及其他规模/精度 |
-
-CPU：逐步同步，预热 20 步，取 9 × 30 步的分组均值中位数。仅编译前向和损失计算。
-
-| 运行时 | 首步 (ms) | 稳态 (ms/步) | 与 Jittor 的最大绝对误差 |
-|---|---|---|---|
-| jittor | 4598.920 | 0.817 | — |
-| torch_eager | 47.349 | 0.402 | 0 |
-| torch_compile | 7988.587 | 0.595 | 5.96e-08 |
+| CUDA | float32, batch=4, width=2, 3 steps | 部分验证 | L3; max abs error=0; atol=1e-06, rtol=1e-05; fallback=0; `48f3e7267264` | 分布式执行及其他规模/精度 |
+| CPU | float32, batch=4, width=2, 3 steps | 部分验证 | L3; max abs error=0; atol=1e-06, rtol=1e-05; fallback=0; `48f3e7267264` | 分布式执行及其他规模/精度 |
 
 CUDA：逐步同步，预热 20 步，取 9 × 30 步的分组均值中位数。仅编译前向和损失计算。
 
 | 运行时 | 首步 (ms) | 稳态 (ms/步) | 与 Jittor 的最大绝对误差 |
 |---|---|---|---|
-| jittor | 11598.248 | 0.875 | — |
+| jittor | 8462.454 | 0.829 | — |
 | torch_eager | 133.680 | 0.617 | 0 |
 | torch_compile | 5338.839 | 0.844 | 5.96e-08 |
+
+CPU：逐步同步，预热 20 步，取 9 × 30 步的分组均值中位数。仅编译前向和损失计算。
+
+| 运行时 | 首步 (ms) | 稳态 (ms/步) | 与 Jittor 的最大绝对误差 |
+|---|---|---|---|
+| jittor | 4347.761 | 0.758 | — |
+| torch_eager | 47.349 | 0.402 | 0 |
+| torch_compile | 7988.587 | 0.595 | 5.96e-08 |
 
 <a id="training-protocols"></a>
 
@@ -553,19 +558,19 @@ CUDA：逐步同步，预热 20 步，取 9 × 30 步的分组均值中位数。
 
 | 运行时 | 芯片 | 通过 / 跳过 / 失败 | CUDA 同步配置 | 框架来源 | 证据 |
 |---|---|---|---|---|---|
-| jittor | cpu | 23 / 2 / 0 | 0 | `57a8ac6af41ff5693435e4735bee36487a78eab6` | `d578ffbfa9913a550414c8d19603624302497f84babd5fda4ea921e55c111f52` |
 | torch | cpu | 23 / 2 / 0 | 0 | `native` | `38981bb53aec4d989db4859e5715e435c421607446d184aa37c436f54e2f7a92` |
-| jittor | cuda | 25 / 0 / 0 | 0 | `57a8ac6af41ff5693435e4735bee36487a78eab6` | `9a5de89d37d528d946dc3c667b0330f23024831882007c5d0a925b07acece276` |
 | torch | cuda | 25 / 0 / 0 | 0 | `native` | `a1fe616587955d9c3e724601f77673b6250c865272014c71611e961c4069af46` |
+| jittor | cuda | 25 / 0 / 0 | 0 | `48f3e726726495df99b4f7e7f9e39869206ed3e7` | `b9183583d0c78ec4c5b3979c232781b8eade5917df83cdfd0be34c2bf9d38c37` |
+| jittor | cpu | 23 / 2 / 0 | 0 | `48f3e726726495df99b4f7e7f9e39869206ed3e7` | `54e28b597059d4cce3183bcf6ec12622d1421ea4660ddece2e3eb972f1d7b772` |
 
 <a id="execution-results"></a>
 
 ## 执行证据
 
-- CPU jittor：6/7 通过，0 跳过，1 失败; upstream 1.10.1; framework 2.0.0 `57a8ac6af41ff5693435e4735bee36487a78eab6`; AMD EPYC 7763 64-Core Processor cscg-qh05; SHA256 `6e746e5dc4e6de3d493f77a99c0ee5e622ff06821ab81223533c62c08b0df399`.
-- CPU torch：7/7 通过，0 跳过，0 失败; upstream 1.10.1; framework 2.11.0+cu128 `native`; AMD EPYC 7763 64-Core Processor cscg-qh05; SHA256 `68908be8d452ff657a0a3e16fe10544ac315742425a5aaf2b41f35ac87ab01ea`.
-- CUDA jittor：5/7 通过，1 跳过，1 失败; upstream 1.10.1; framework 2.0.0 `57a8ac6af41ff5693435e4735bee36487a78eab6`; NVIDIA GeForce RTX 4090 b3f6e862-5d46-69bd-5e62-7b125a670c33; SHA256 `9087d7486f1b53242f19f02d88094dbe423322a3889bfd82c0bfc560d59cec5d`.
+- CUDA jittor：5/7 通过，1 跳过，1 失败; upstream 1.10.1; framework 2.0.0 `48f3e726726495df99b4f7e7f9e39869206ed3e7`; NVIDIA GeForce RTX 4090 b3f6e862-5d46-69bd-5e62-7b125a670c33; SHA256 `d4971301c85497388a8401f540f67b1118826d798093dd3e5ac607bd2c29d8b2`.
 - CUDA torch：6/7 通过，1 跳过，0 失败; upstream 1.10.1; framework 2.11.0+cu128 `native`; NVIDIA GeForce RTX 4090 b3f6e862-5d46-69bd-5e62-7b125a670c33; SHA256 `38816e19f5a65517dff15ed9c02da3cb9aa0634630855a20066a40ff7e6ebf4c`.
+- CPU jittor：6/7 通过，0 跳过，1 失败; upstream 1.10.1; framework 2.0.0 `48f3e726726495df99b4f7e7f9e39869206ed3e7`; AMD EPYC 7763 64-Core Processor cscg-qh05; SHA256 `d45d816652a4c38499a2bc6da032a81c5e50fb9e41eaed058ba8eb151c943826`.
+- CPU torch：7/7 通过，0 跳过，0 失败; upstream 1.10.1; framework 2.11.0+cu128 `native`; AMD EPYC 7763 64-Core Processor cscg-qh05; SHA256 `68908be8d452ff657a0a3e16fe10544ac315742425a5aaf2b41f35ac87ab01ea`.
 
 历史结果（不计入当前状态）：
 
@@ -588,3 +593,11 @@ CUDA：逐步同步，预热 20 步，取 9 × 30 步的分组均值中位数。
 - CUDA jittor：5/7 通过，1 跳过，1 失败; `4498ab1fd6893b40d0af588facd1630d68eaec11`; SHA256 `2a909b712968e88aace059d23e9d421b646addc35684c080aa6c7fed335f87b9`.
 - CUDA torch：6/7 通过，1 跳过，0 失败; `native`; SHA256 `0e06a35b205359417fd73a69d5752bd43ee404eb1041e95a3a05a624af751190`.
 - `tests/test_utils.py::UtilsTester::test_convert_to_fp32`: [torch.compile(fullgraph=True) 尚未实现](https://github.com/Jittor/jittor/blob/4498ab1fd6893b40d0af588facd1630d68eaec11/compat/torch/installers/compiler.py)
+
+历史结果（不计入当前状态）：
+
+- CPU jittor：6/7 通过，0 跳过，1 失败; `57a8ac6af41ff5693435e4735bee36487a78eab6`; SHA256 `6e746e5dc4e6de3d493f77a99c0ee5e622ff06821ab81223533c62c08b0df399`.
+- CPU torch：7/7 通过，0 跳过，0 失败; `native`; SHA256 `68908be8d452ff657a0a3e16fe10544ac315742425a5aaf2b41f35ac87ab01ea`.
+- CUDA jittor：5/7 通过，1 跳过，1 失败; `57a8ac6af41ff5693435e4735bee36487a78eab6`; SHA256 `9087d7486f1b53242f19f02d88094dbe423322a3889bfd82c0bfc560d59cec5d`.
+- CUDA torch：6/7 通过，1 跳过，0 失败; `native`; SHA256 `38816e19f5a65517dff15ed9c02da3cb9aa0634630855a20066a40ff7e6ebf4c`.
+- `tests/test_utils.py::UtilsTester::test_convert_to_fp32`: [torch.compile(fullgraph=True) 尚未实现](https://github.com/Jittor/jittor/blob/57a8ac6af41ff5693435e4735bee36487a78eab6/compat/torch/installers/compiler.py)
