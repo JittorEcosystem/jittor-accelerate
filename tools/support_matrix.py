@@ -540,7 +540,8 @@ def render(config,results,en):
                 validation += ['- '+('Note: epoch-level accuracy/f1 are not compared because the two frameworks draw the randomly initialised classifier head and the shuffle order from different RNG streams; the first-step parity above isolates numerical equivalence at the declared tolerance.' if en else '说明：两个框架的随机初始化分类头与打乱顺序来自不同的 RNG 流，因此不对 epoch 级 accuracy/f1 做数值对比；上方首步对拍已在声明容差内证明数值等价。'), '']
             patches={}
             compact=[]
-            for r in records:
+            active_runs=[r for _,(_,runs) in selected.items() for r in runs]
+            for r in active_runs:
                 patch=r.get('framework_patch')
                 if patch:
                     sources=[source for source in (patch.get('sources') or [patch.get('source')]) if source]

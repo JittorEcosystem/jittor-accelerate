@@ -341,7 +341,8 @@ def main():
                     for key, runner in runners.items() if hasattr(runner, 'stats')]
         core = None
         if jt is not None:
-            root = Path(jt.__file__).resolve().parents[2]
+            root = Path(os.environ.get('JITTOR_SOURCE_ROOT')
+                        or Path(jt.__file__).resolve().parents[2]).resolve()
             core = dict(commit=subprocess.check_output(['git', '-C', str(root), 'rev-parse', 'HEAD'], text=True).strip(),
                         diff_sha256=hashlib.sha256(subprocess.check_output(['git', '-C', str(root), 'diff', 'HEAD'])).hexdigest())
         assembler = None
