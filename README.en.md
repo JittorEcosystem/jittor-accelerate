@@ -27,8 +27,8 @@ The offline example runs three SGD steps through Accelerator.prepare/backward, c
 | Component | Version |
 |---|---|
 | Accelerate | `1.10.1` / [`623cc0ba588d`](https://github.com/huggingface/accelerate/tree/623cc0ba588d192c77758939a6e340adf07edd4f) |
-| Jittor / jittor-compat | 2.0.2 / `e9f936937565` (local integration) |
-| Native reference | PyTorch `2.11.0+cpu` |
+| Jittor / jittor-compat | 2.0.0 / [`4498ab1fd689`](https://github.com/Jittor/jittor/commit/4498ab1fd6893b40d0af588facd1630d68eaec11) |
+| Native reference | PyTorch `2.11.0` |
 | Python | 3.11 |
 
 This is a testing and integration repository. Public Torch API fixes belong in jittor-compat; computation fixes belong in Jittor. Library-specific runtime patches are added only after a reproducible private-API incompatibility.
