@@ -77,20 +77,23 @@ End-to-end includes process imports, data and model loading, and every training/
 
 The compatibility layer in core `2be8a7ca` turns `num_workers>0` into serial fetching on the training thread; native PyTorch prefetches with four worker processes. With serial loading on both sides the per-step time returns to the same level (Jittor 5% faster). The official-workflow cv gap is therefore **loader-driven**, not convolution compute; Jittor already uses cuDNN and cuBLAS.
 
-### Multi-worker DataLoader update (core `57a8ac6af41f` with merged PR `#19613`)
+### Multi-worker DataLoader and FSDP2 update (core `48f3e7267264` with merged `#19613`/`#19697`/`#19698`/`#19706`/`#19712`/`#19716`)
 
 Paired single-GPU measurements on an exclusive idle NVIDIA GeForce RTX 4090 with shared initial weights and crop schedule (`resnet50d`, 3680 Oxford-IIIT Pets images, batch 64, 3 epochs × 46 steps, 4 non-persistent workers, strict IEEE FP32 with TF32 disabled, `JT_CUDA_KERNEL_MATH=strict`, warm isolated JIT cache, zero backend fallback):
 
 | Runtime | Mean | Median | P95 | Throughput | Mean data wait | Epoch 1/2 restart wait | Wall time | Max loss delta |
 |---|---|---|---|---|---|---|---|---|
-| Native PyTorch 2.11.0+cu128 (eager, paired) | 65.63 ms | 55.98 ms | 76.59 ms | 975.1 img/s | 32.21 ms | 415 / 433 ms | 13.27 s | — |
+| Native PyTorch 2.11.0+cu128 (eager, paired `57a8ac6a` window) | 65.63 ms | 55.98 ms | 76.59 ms | 975.1 img/s | 32.21 ms | 415 / 433 ms | 13.27 s | — |
 | Jittor `4498ab1fd689` (pre-`#19613` baseline) | 100.19 ms | 46.84 ms | 69.98 ms | 638.8 img/s | 53.85 ms | 3308 / 3145 ms | 28.97 s | 4.77e-07 |
 | Jittor `57a8ac6af41f` (unpatched, merged [PR #19613](https://github.com/Jittor/jittor/pull/19613)) | 66.82 ms | 44.99 ms | 131.36 ms | 957.8 img/s | 22.47 ms | 642 / 653 ms | 16.07 s | 4.77e-07 |
+| Native PyTorch 2.11.0+cu128 (eager, paired `48f3e726` window) | 67.86 ms | 58.84 ms | 88.89 ms | 943.1 img/s | 34.45 ms | 428 / 408 ms | 16.59 s | — |
+| Jittor `48f3e7267264` (unpatched, merged `#19613`/`#19697`/`#19698`/`#19706`) | 61.95 ms | 45.09 ms | 106.56 ms | 1033.1 img/s | 16.22 ms | 618 / 674 ms | 14.97 s | 4.77e-07 |
 
-- Merged [Jittor PR #19613](https://github.com/Jittor/jittor/pull/19613) keeps CPU-only Jittor processes single-threaded on CUDA builds and reuses a single-threaded CPU forkserver for default DataLoader workers. On unpatched `57a8ac6af41f`, epoch restart waits drop from `3308 / 3145 ms` to `642 / 653 ms` (~5.0× faster), train+eval wall time drops from 28.97 s to 16.07 s, and steady-state median step latency reaches 44.99 ms (1.24× faster than native PyTorch eager at 55.98 ms).
-- On the same unpatched `57a8ac6af41f` pin:
-  - Official `examples/cv_example.py` end-to-end time drops from 54.0 s to 24.1 s (vs native PyTorch 23.0 s) with 0 fallback; 8-step shared-input parity passes all steps, 3-step raw-pixel input-gradient max abs delta is `2.42e-08` (0 / 28,901,376 elements failed, 0 fallback), and first-step L2 parity max abs delta is `1.68e-08`.
-  - Official single-GPU `examples/by_feature/fsdp_with_peak_mem_tracking.py` (`bert-base-cased`, GLUE/MRPC, 3 epochs, strict FP32) finishes in 44.97 s warm (vs native PyTorch 43.90 s), matching pre-train memory exactly (413 MB vs 413 MB) and tracking train peak memory at 2335 MB (vs 2376–2385 MB), with 0 fallback.
+- Merged [Jittor PR #19613](https://github.com/Jittor/jittor/pull/19613) keeps CPU-only Jittor processes single-threaded on CUDA builds and reuses a single-threaded CPU forkserver for default DataLoader workers. Combined with subsequent merged kernel optimizations (`#19697`/`#19698`/`#19706`), unpatched `48f3e7267264` beats paired native PyTorch eager across mean latency (`61.95 ms` vs `67.86 ms`, `1.10×`), steady-state median (`45.09 ms` vs `58.84 ms`, `1.30×`), throughput (`1033.1` vs `943.1 img/s`), and train+eval wall time (`14.97 s` vs `16.59 s`, `1.11×`), with max loss delta `4.77e-07` and 0 fallback.
+- On the same unpatched `57a8ac6af41f` / `48f3e7267264` pins:
+  - Official `examples/cv_example.py` warm end-to-end time drops from 54.0 s to 24.1 s (vs native PyTorch 23.0 s) with 0 fallback; 8-step shared-input parity passes all steps, 3-step raw-pixel input-gradient max abs delta is `2.42e-08` (0 / 28,901,376 elements failed, 0 fallback), and first-step L2 parity max abs delta is `1.68e-08`.
+  - Official single-GPU `examples/by_feature/fsdp_with_peak_mem_tracking.py` (`bert-base-cased`, GLUE/MRPC, 3 epochs, strict FP32) finishes in 44.97 s warm (vs native PyTorch 43.90 s), matching pre-train memory exactly (413 MB vs 413 MB) and tracking train peak memory at 2335 MB (vs 2376–2385 MB), with 0 fallback. On `48f3e7267264` (merged [PR #19716](https://github.com/Jittor/jittor/pull/19716)), 2-GPU FSDP2 with default `auto_flush_ops=128` passes all 3 epochs with 0 fallback, recording 206 MB pre-train memory (vs PyTorch 210 MB), 2082 / 2082 / 2006 MB train peak memory (vs 2503 / 2544 / 2550 MB), 1107 MB eval peak memory (vs 1570 MB), and epoch 2 accuracy/F1 `0.8333 / 0.8828` (vs `0.8431 / 0.8904`).
+  - Official 2-GPU `examples/fsdp2/nd_parallel.py --dp-shard-size 2` (`SmolLM2-135M`, `bf16`) on unpatched `48f3e7267264` (merged [PR #19712](https://github.com/Jittor/jittor/pull/19712)) completes end-to-end in 60.56 s (vs native PyTorch 2-GPU oracle 216.98 s) with 0 fallback, saving `model.safetensors` matching the PyTorch 2-GPU oracle across all `272/272` tensors (`538,090,408` bytes, max abs diff `2.43e-06`).
 
 ## First compilation
 
